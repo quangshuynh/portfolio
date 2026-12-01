@@ -64,11 +64,11 @@ export const projects = [
     featured: true,
     label: 'Native iOS · Gig-work tracking & earnings',
     takeaway: 'A truthful, local-first record of gig work: what a shift paid, per hour and per mile, without platform integrations.',
-    summary: 'Local-first iOS app for gig and delivery drivers that records shifts, stacked deliveries, routes, earnings, mileage, and expenses on device, and reports only what that recorded history supports.',
+    summary: 'Local-first iOS app for delivery drivers that records shifts, stacked deliveries, routes, earnings, mileage, and expenses on device, and reports only what that recorded history supports.',
     facts: ['2,600+ Swift tests', 'UI journeys run in macOS CI', 'Tagged v0.1.1'],
     highlights: [
-      'Models stacked delivery lifecycles, pickup waits, Park & Resume, corrections, and historical journeys while preserving recorded delivery facts',
-      'Organizes the app into Home, Work, and Money workspaces, with weekly Insights charts, period summaries, and reports that show the coverage behind each figure',
+      'Models stacked delivery lifecycles, pickup waits, Park & Resume, and corrections to shift and delivery times, including a running shift’s start, while preserving recorded delivery facts',
+      'Organizes the app into Home, Work, and Money workspaces: Money summarizes a week, month, or custom range with rates, working time, mileage, a day-by-day chart, and a previous-period comparison, and Insights charts eight weeks of earnings, net, and hourly rates with the coverage behind each figure',
       'Keeps authoritative records separate from estimates and derived per-hour and per-mile metrics, and exports one shift, a period, or all history as JSON and CSV',
       'Uses a Live Activity and App Intents for the running shift, Core Location with When In Use authorization only, and versioned SwiftData schemas with tested migrations; no DoorDash or other platform integration',
       'Domain tests and simulator UI journeys both run in CI on every change; built from source, not yet distributed through the App Store',
@@ -105,7 +105,7 @@ export const projects = [
         width: 1206,
         height: 2622,
         label: 'Money',
-        alt: 'DashPilot Money workspace with the selected week’s recorded earnings, recorded expenses, and net after recorded expenses',
+        alt: 'DashPilot Money workspace for the selected week with recorded gross earnings and their coverage, recorded expenses, net after recorded expenses, gross per working hour, and working time',
         caption: 'Money workspace',
       },
       {

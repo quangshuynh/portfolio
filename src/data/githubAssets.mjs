@@ -19,7 +19,7 @@ export const repositories = {
   gitprofilelens: { owner: 'quangshuynh', repo: 'gitprofilelens', commit: '7501a40b66e6e9aa5fff460052cc8d6454aa1b1c' },
   scribekit: { owner: 'quangshuynh', repo: 'scribekit', commit: '33232da133c71f264d341f0527e11335873d45e4' },
   puzzlepress: { owner: 'quangshuynh', repo: 'puzzlepress', commit: '17ed02ea152455c3699534399ae40451a99aa9d1' },
-  dashpilot: { owner: 'quangshuynh', repo: 'dashpilot', commit: '05861e02c0d93228e0c6083b540ebfc53412cb07' },
+  dashpilot: { owner: 'quangshuynh', repo: 'dashpilot', commit: 'f2e372aa9ed539ac170437f4f8dac97e3400709c' },
   casenotes: { owner: 'quangshuynh', repo: 'casenotes', commit: '46a3f991ad19496b453d3b5c08c4ec4177abf01f' },
   'repo-radar': { owner: 'quangshuynh', repo: 'repo-radar', commit: '3abf290cf33e27aa1d2651591ce5f9185c6a1750' },
   chessed: { owner: 'quangshuynh', repo: 'chessed', commit: '7d5f22f4929ef76f92e39be666cda667011e53df' },
