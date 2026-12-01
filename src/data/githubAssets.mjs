@@ -16,7 +16,7 @@ export const ASSET_HOST = 'cdn.jsdelivr.net';
 export const repositories = {
   ordixa: { owner: 'quangshuynh', repo: 'ordixa', commit: 'f6f9c0b0f7a0ee3017463dee3f462a8b7381f55e' },
   flipper: { owner: 'quangshuynh', repo: 'flipper', commit: '652b25cfbb73fa44d4d47a3dfcf2b228176526aa' },
-  gitprofilelens: { owner: 'quangshuynh', repo: 'gitprofilelens', commit: '7501a40b66e6e9aa5fff460052cc8d6454aa1b1c' },
+  gitprofilelens: { owner: 'quangshuynh', repo: 'gitprofilelens', commit: '820a2b6dc40d910f159d85457c87d189587fbb0d' },
   scribekit: { owner: 'quangshuynh', repo: 'scribekit', commit: '33232da133c71f264d341f0527e11335873d45e4' },
   puzzlepress: { owner: 'quangshuynh', repo: 'puzzlepress', commit: '17ed02ea152455c3699534399ae40451a99aa9d1' },
   dashpilot: { owner: 'quangshuynh', repo: 'dashpilot', commit: 'f2e372aa9ed539ac170437f4f8dac97e3400709c' },
