@@ -56,6 +56,8 @@ The file is plain data with no asset imports, so Node scripts
 
 Logo derivatives are still *derived from GitHub*: `logo.source` records the
 pinned original, and `npm run prepare:images` downloads it and writes the WebP.
+An SVG original (Transcriber's favicon) is rasterized at high density first, so
+a small mark stays sharp.
 
 ### Delivery provider and caching
 

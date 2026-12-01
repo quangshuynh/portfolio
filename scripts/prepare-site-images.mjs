@@ -81,7 +81,9 @@ async function readSource(source) {
 
 await mkdir(outDir, { recursive: true });
 for (const [source, name, edge, encoding, options = {}] of [...localImages, ...projectLogos, ...videoPosters]) {
-  let pipeline = sharp(await readSource(source));
+  // SVG marks (e.g. a 32px favicon) rasterize at their intrinsic size by
+  // default; render them large enough to downscale cleanly to the edge.
+  let pipeline = sharp(await readSource(source), /\.svg$/i.test(source) ? { density: 72 * 32 } : undefined);
   // Trim transparent padding so a small mark fills its 44px ledger slot.
   if (options.trim) pipeline = pipeline.trim();
   if (edge) pipeline = pipeline.resize(edge, edge, { fit: 'inside', withoutEnlargement: true });
