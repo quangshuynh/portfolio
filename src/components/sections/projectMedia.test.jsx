@@ -1,11 +1,11 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HomeLightboxProvider } from '../utilities/homeLightbox';
 import { isPinnedGithubAsset, pinnedAssetUrl } from '../../data/githubAssets.mjs';
 import { featuredProjects, projects } from '../../data/projects.mjs';
 import FeaturedProjects from './featuredProjects';
 import MoreProjects from './moreProjects';
-import { imageSource, ProjectGallery, ProjectScreenshot, ProjectVisual, videoPoster, videoSource } from './projectMedia';
+import { imageSource, ProjectGallery, ProjectScreenshot, ProjectVisual, SLOW_VIDEO_MS, videoPoster, videoSource } from './projectMedia';
 
 const project = (slug) => projects.find((entry) => entry.slug === slug);
 const withLightbox = (ui) => render(<HomeLightboxProvider>{ui}</HomeLightboxProvider>);
@@ -187,6 +187,11 @@ describe('project video (fixture data)', () => {
     },
   };
   const mediaQuery = (reduce) => vi.fn().mockImplementation((query) => ({ matches: reduce && query.includes('reduce'), media: query }));
+  const pressPlay = () => fireEvent.click(screen.getByRole('button', { name: /^Play Fixture launch video/ }));
+  const failWith = (video, code) => {
+    Object.defineProperty(video, 'error', { configurable: true, value: { code } });
+    fireEvent.error(video);
+  };
   let play;
   let matchMedia;
 
@@ -198,6 +203,7 @@ describe('project video (fixture data)', () => {
   afterEach(() => {
     play.mockRestore();
     window.matchMedia = matchMedia;
+    vi.useRealTimers();
   });
 
   test('opens on the video tab, showing only a lazy same-origin poster: no video element, no video request', () => {
@@ -216,13 +222,14 @@ describe('project video (fixture data)', () => {
     // Intrinsic size reserves the 16:9 box before the poster arrives.
     expect(poster).toHaveAttribute('width', '1920');
     expect(poster).toHaveAttribute('height', '1080');
+    expect(play.parentElement).toHaveStyle({ aspectRatio: '1920 / 1080' });
     // The release page is always one link away, even before playing.
     expect(screen.getByRole('link', { name: 'Open Fixture launch video on GitHub' })).toHaveAttribute('href', videoFixture.video.page);
   });
 
   test('pressing play mounts an inline, metadata-only player for the same-origin file, focuses it, and starts it', () => {
     withLightbox(<ProjectGallery project={videoFixture} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Play Fixture launch video/ }));
+    pressPlay();
 
     const video = document.querySelector('video');
     expect(video).toHaveAttribute('src', videoSource(videoFixture.video));
@@ -235,6 +242,7 @@ describe('project video (fixture data)', () => {
     expect(video).toHaveAttribute('width', '1920');
     // Never autoplays on its own; sound starts only from the visitor's press.
     expect(video).not.toHaveAttribute('autoplay');
+    expect(video).not.toHaveAttribute('muted');
     expect(video).toHaveAccessibleName('Fixture launch video');
     expect(document.activeElement).toBe(video);
     expect(play).toHaveBeenCalledTimes(1);
@@ -243,20 +251,120 @@ describe('project video (fixture data)', () => {
   test('with reduced motion the player loads paused and waits for its own controls', () => {
     window.matchMedia = mediaQuery(true);
     withLightbox(<ProjectGallery project={videoFixture} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Play Fixture launch video/ }));
+    pressPlay();
     expect(document.querySelector('video')).toHaveAttribute('controls');
     expect(play).not.toHaveBeenCalled();
   });
 
-  test('a video that cannot play is replaced by a link to the release', () => {
+  test('a failed load says why and offers a retry and the file itself', () => {
     withLightbox(<ProjectGallery project={videoFixture} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Play Fixture launch video/ }));
-    fireEvent.error(document.querySelector('video'));
+    pressPlay();
+    const first = document.querySelector('video');
+    failWith(first, 2);
 
     expect(document.querySelector('video')).toBeNull();
     const status = screen.getByRole('status');
-    expect(status).toHaveTextContent('The video cannot play here.');
-    expect(within(status).getByRole('link', { name: /Watch it on GitHub/ })).toHaveAttribute('href', videoFixture.video.page);
+    expect(status).toHaveTextContent('The video stopped loading because of a network problem.');
+    expect(within(status).getByRole('link', { name: /Open the video file/ })).toHaveAttribute('href', videoSource(videoFixture.video));
+    // Focus was on the player, so it moves to the retry instead of the page.
+    const retry = within(status).getByRole('button', { name: 'Try again' });
+    expect(document.activeElement).toBe(retry);
+
+    fireEvent.click(retry);
+    const second = document.querySelector('video');
+    expect(second).not.toBeNull();
+    expect(second).not.toBe(first);
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  test('an unsupported file is named as such', () => {
+    withLightbox(<ProjectGallery project={videoFixture} />);
+    pressPlay();
+    failWith(document.querySelector('video'), 4);
+    expect(screen.getByRole('status')).toHaveTextContent('This browser could not load the video file.');
+  });
+
+  test('a refused play() keeps the player and says to press its play control', async () => {
+    play.mockRejectedValue(Object.assign(new Error('blocked'), { name: 'NotAllowedError' }));
+    withLightbox(<ProjectGallery project={videoFixture} />);
+    pressPlay();
+    expect(await screen.findByRole('status')).toHaveTextContent('Playback did not start. Press play on the video.');
+    const video = document.querySelector('video');
+    expect(video).toHaveAttribute('controls');
+    fireEvent.playing(video);
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  test('an interrupted play() (retry or tab switch) shows nothing', async () => {
+    play.mockRejectedValue(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+    withLightbox(<ProjectGallery project={videoFixture} />);
+    pressPlay();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(document.querySelector('video')).not.toBeNull();
+  });
+
+  // jsdom does not play media: give the element a clock the test controls.
+  const playingClock = (video) => {
+    const clock = { time: 0 };
+    Object.defineProperty(video, 'paused', { configurable: true, get: () => false });
+    Object.defineProperty(video, 'currentTime', { configurable: true, get: () => clock.time });
+    fireEvent.play(video);
+    return clock;
+  };
+
+  test('playback whose clock stops offers a retry and the file without stopping it', () => {
+    vi.useFakeTimers();
+    withLightbox(<ProjectGallery project={videoFixture} />);
+    pressPlay();
+    const video = document.querySelector('video');
+    const clock = playingClock(video);
+    // Moving time is never slow, however long it plays.
+    for (let second = 1; second <= 20; second += 1) {
+      clock.time = second / 2;
+      act(() => vi.advanceTimersByTime(1000));
+    }
+    expect(screen.queryByRole('status')).toBeNull();
+
+    // Then the data stops arriving (with or without a 'waiting' event).
+    act(() => vi.advanceTimersByTime(SLOW_VIDEO_MS - 1000));
+    expect(screen.queryByRole('status')).toBeNull();
+    act(() => vi.advanceTimersByTime(1000));
+    const notice = screen.getByRole('status');
+    expect(notice).toHaveTextContent('The video is slow to load on this connection.');
+    expect(within(notice).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(within(notice).getByRole('link', { name: /Open the video file/ })).toHaveAttribute('href', videoSource(videoFixture.video));
+    expect(document.querySelector('video')).toBe(video);
+
+    // The note goes as soon as the clock moves again.
+    clock.time += 0.5;
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  test('pausing a stalled video takes the slow-load note away', () => {
+    vi.useFakeTimers();
+    withLightbox(<ProjectGallery project={videoFixture} />);
+    pressPlay();
+    const video = document.querySelector('video');
+    playingClock(video);
+    act(() => vi.advanceTimersByTime(SLOW_VIDEO_MS + 1000));
+    expect(screen.getByRole('status')).toHaveTextContent('slow to load');
+    fireEvent.pause(video);
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  test('a paused player is idle, never slow', () => {
+    vi.useFakeTimers();
+    window.matchMedia = mediaQuery(true);
+    withLightbox(<ProjectGallery project={videoFixture} />);
+    pressPlay();
+    // jsdom's media element stays paused, as a reduced-motion player does.
+    fireEvent.play(document.querySelector('video'));
+    act(() => vi.advanceTimersByTime(SLOW_VIDEO_MS * 2));
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   test('switching tabs stops the video, and other tabs keep working', () => {
