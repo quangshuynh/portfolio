@@ -510,19 +510,29 @@ export const projects = [
     ],
   },
   {
-    slug: 'inboxsweep',
-    name: 'InboxSweep',
-    category: 'Native Applications',
-    tagline: 'Native macOS · Metadata-only Gmail cleanup',
-    summary: 'Privacy-conscious native macOS Gmail cleanup assistant that groups mail by sender, explains each cleanup recommendation, and previews changes before anything happens.',
-    detail: 'Reads only message metadata, using Gmail’s modify scope solely to archive and undo; a deterministic recommendation engine that states its evidence, dry-run previews, archive and undo that only move the Inbox label, safe List-Unsubscribe handling, exact-address sender rules, and a synthetic mailbox for offline UI tests. Released as v1.0.0 (source only, no notarized build).',
-    technologies: ['Swift', 'SwiftUI', 'Gmail API', 'OAuth 2.0', 'Keychain', 'Swift Testing', 'XCTest'],
-    links: { github: 'https://github.com/quangshuynh/inboxsweep', live: 'https://quangshuynh.github.io/inboxsweep/', liveLabel: 'Documentation' },
+    slug: 'chessed',
+    name: 'Chessed',
+    category: 'Web & Product Engineering',
+    tagline: 'Next.js · In-browser Stockfish game review',
+    summary: 'Chess game reviewer that analyzes recent Chess.com games or pasted PGN with Stockfish running in the browser, then explains each move with engine-backed classifications.',
+    detail: 'Cancellable Stockfish analysis in a Web Worker with targeted MultiPV checks, mover-relative evaluation, a documented per-player accuracy score, an evaluation graph, deterministic move explanations, keyboard navigation, and Markdown report export, with regression tests across curated positions. Not affiliated with Chess.com.',
+    technologies: ['Next.js', 'TypeScript', 'Stockfish', 'Web Workers', 'chess.js', 'Vitest', 'Playwright'],
+    links: { github: 'https://github.com/quangshuynh/chessed', live: 'https://chessed.vercel.app/' },
     logo: {
-      file: 'inboxsweep-logo',
-      source: githubAsset('inboxsweep', 'docs/images/inboxsweep-logo.png'),
-      alt: 'InboxSweep project logo',
+      file: 'chessed-logo',
+      source: githubAsset('chessed', 'docs/images/chessed-logo.png'),
+      alt: 'Chessed project logo',
     },
+    // Captured from the live site; the repository has no screenshots yet.
+    screenshots: [
+      {
+        local: 'chessed-review',
+        width: 1440,
+        height: 900,
+        alt: 'Chessed reviewing an analyzed game: the board with accuracy for each player, the engine explanation of the selected move, and a move list with classifications',
+        caption: 'Chessed game review (live site)',
+      },
+    ],
   },
   {
     slug: 'devpulse',
@@ -566,6 +576,31 @@ export const projects = [
     ],
   },
   {
+    slug: 'homemade',
+    name: 'Homemade',
+    category: 'Games & Creative Engineering',
+    tagline: 'Browser game · Offline-first PWA',
+    summary: 'Cozy baking game about combining ingredients to discover recipes, decorating a kitchen, and following story arcs, playable offline in the browser.',
+    detail: 'React 19 and TypeScript with no game engine: IndexedDB saves through a small wrapper with versioned, tested migrations (save format v7), a hand-written service worker for offline play, and sound effects synthesized by a build script. In active development.',
+    technologies: ['React', 'TypeScript', 'Vite', 'IndexedDB', 'Service Worker', 'Vitest'],
+    links: { github: 'https://github.com/quangshuynh/homemade', live: 'https://homemade-bake.vercel.app/', liveLabel: 'Play' },
+    logo: {
+      file: 'homemade-logo',
+      source: githubAsset('homemade', 'docs/images/homemade-logo.png'),
+      alt: 'Homemade game logo',
+    },
+    // Captured from the live game; the repository has no screenshots yet.
+    screenshots: [
+      {
+        local: 'homemade-kitchen',
+        width: 1440,
+        height: 900,
+        alt: 'Homemade kitchen named Sunny Kitchen with the baker level, Marmalade the cat, a mixing bowl on the counter, and Bake, Recipe Book, and Pantry tabs',
+        caption: 'Homemade (live game)',
+      },
+    ],
+  },
+  {
     slug: 'carebridge',
     name: 'CareBridge',
     category: 'Native Applications',
@@ -597,33 +632,27 @@ export const projects = [
     ],
   },
   {
-    slug: 'chessed',
-    name: 'Chessed',
-    category: 'Web & Product Engineering',
-    tagline: 'Next.js · In-browser Stockfish game review',
-    summary: 'Chess game reviewer that analyzes recent Chess.com games or pasted PGN with Stockfish running in the browser, then explains each move with engine-backed classifications.',
-    detail: 'Cancellable Stockfish analysis in a Web Worker with targeted MultiPV checks, mover-relative evaluation, a documented per-player accuracy score, an evaluation graph, deterministic move explanations, keyboard navigation, and Markdown report export, with regression tests across curated positions. Not affiliated with Chess.com.',
-    technologies: ['Next.js', 'TypeScript', 'Stockfish', 'Web Workers', 'chess.js', 'Vitest', 'Playwright'],
-    links: { github: 'https://github.com/quangshuynh/chessed', live: 'https://chessed.vercel.app/' },
+    slug: 'inboxsweep',
+    name: 'InboxSweep',
+    // Off the page since the November 2026 curation: a second macOS app beside ScribeKit, built in three days and unchanged since September. Kept so it can be restored.
+    hidden: true,
+    category: 'Native Applications',
+    tagline: 'Native macOS · Metadata-only Gmail cleanup',
+    summary: 'Privacy-conscious native macOS Gmail cleanup assistant that groups mail by sender, explains each cleanup recommendation, and previews changes before anything happens.',
+    detail: 'Reads only message metadata, using Gmail’s modify scope solely to archive and undo; a deterministic recommendation engine that states its evidence, dry-run previews, archive and undo that only move the Inbox label, safe List-Unsubscribe handling, exact-address sender rules, and a synthetic mailbox for offline UI tests. Released as v1.0.0 (source only, no notarized build).',
+    technologies: ['Swift', 'SwiftUI', 'Gmail API', 'OAuth 2.0', 'Keychain', 'Swift Testing', 'XCTest'],
+    links: { github: 'https://github.com/quangshuynh/inboxsweep', live: 'https://quangshuynh.github.io/inboxsweep/', liveLabel: 'Documentation' },
     logo: {
-      file: 'chessed-logo',
-      source: githubAsset('chessed', 'docs/images/chessed-logo.png'),
-      alt: 'Chessed project logo',
+      file: 'inboxsweep-logo',
+      source: githubAsset('inboxsweep', 'docs/images/inboxsweep-logo.png'),
+      alt: 'InboxSweep project logo',
     },
-    // Captured from the live site; the repository has no screenshots yet.
-    screenshots: [
-      {
-        local: 'chessed-review',
-        width: 1440,
-        height: 900,
-        alt: 'Chessed reviewing an analyzed game: the board with accuracy for each player, the engine explanation of the selected move, and a move list with classifications',
-        caption: 'Chessed game review (live site)',
-      },
-    ],
   },
   {
     slug: 'casenotes',
     name: 'CaseNotes',
+    // Off the page since the November 2026 curation: the same SwiftUI and SwiftData stack as DashPilot, on a generic notes app. Kept so it can be restored.
+    hidden: true,
     category: 'Native Applications',
     tagline: 'Native iOS · Local-first Markdown notes',
     summary: 'Local-first native iOS notes app built with SwiftUI and SwiftData for Markdown writing, nested folders, drawings, file attachments, version history, and export.',
@@ -660,33 +689,10 @@ export const projects = [
     ],
   },
   {
-    slug: 'homemade',
-    name: 'Homemade',
-    category: 'Games & Creative Engineering',
-    tagline: 'Browser game · Offline-first PWA',
-    summary: 'Cozy baking game about combining ingredients to discover recipes, decorating a kitchen, and following story arcs, playable offline in the browser.',
-    detail: 'React 19 and TypeScript with no game engine: IndexedDB saves through a small wrapper with versioned, tested migrations (save format v7), a hand-written service worker for offline play, and sound effects synthesized by a build script. In active development.',
-    technologies: ['React', 'TypeScript', 'Vite', 'IndexedDB', 'Service Worker', 'Vitest'],
-    links: { github: 'https://github.com/quangshuynh/homemade', live: 'https://homemade-bake.vercel.app/', liveLabel: 'Play' },
-    logo: {
-      file: 'homemade-logo',
-      source: githubAsset('homemade', 'docs/images/homemade-logo.png'),
-      alt: 'Homemade game logo',
-    },
-    // Captured from the live game; the repository has no screenshots yet.
-    screenshots: [
-      {
-        local: 'homemade-kitchen',
-        width: 1440,
-        height: 900,
-        alt: 'Homemade kitchen named Sunny Kitchen with the baker level, Marmalade the cat, a mixing bowl on the counter, and Bake, Recipe Book, and Pantry tabs',
-        caption: 'Homemade (live game)',
-      },
-    ],
-  },
-  {
     slug: 'mover-git',
     name: 'Mover-Git',
+    // Off the page since the November 2026 curation: the simplest entry; Ordixa, PuzzlePress, and Flipper already show Python tooling. Kept so it can be restored.
+    hidden: true,
     category: 'Developer Tools & Automation',
     tagline: 'Python desktop utility · Verified file transfers into Git',
     summary: 'Tkinter desktop tool that previews files, moves them into a Git repository, and commits and pushes them in size-limited batches.',
@@ -702,6 +708,8 @@ export const projects = [
   {
     slug: '585photo585',
     name: '585photo585',
+    // Off the page since the November 2026 curation: its live galleries are down (its Supabase project no longer resolves), and 585Dashcam585 shows the same client-site stack. Kept so it can be restored.
+    hidden: true,
     private: true,
     category: 'Web & Product Engineering',
     tagline: 'Photography portfolio & lightweight CMS',

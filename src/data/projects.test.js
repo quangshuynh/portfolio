@@ -25,11 +25,12 @@ test('curation: featured and secondary projects keep their ranked order', () => 
     'dashpilot', 'quangedit', '585dashcam585', 'hymical-forms', 'gitprofilelens', 'ordixa',
   ]);
   expect(moreProjects.map((project) => project.slug)).toEqual([
-    'scribekit', 'puzzlepress', 'flipper', 'inboxsweep', 'devpulse', 'carebridge',
-    'chessed', 'casenotes', 'homemade', 'mover-git', '585photo585',
+    'scribekit', 'puzzlepress', 'flipper', 'chessed', 'devpulse', 'homemade', 'carebridge',
   ]);
-  // Off the page but kept in the data, so it can be restored.
-  expect(projects.filter((project) => project.hidden).map((project) => project.slug)).toEqual(['repo-radar']);
+  // Off the page but kept in the data, so they can be restored.
+  expect(projects.filter((project) => project.hidden).map((project) => project.slug)).toEqual([
+    'inboxsweep', 'casenotes', 'mover-git', '585photo585', 'repo-radar',
+  ]);
 });
 
 test('Ordixa replaces Business Data Automation with its current repository and brand', () => {

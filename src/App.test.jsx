@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within,  } from '@testing-library/react';
 
 import App from './App';
+import { moreProjects } from './data/projects.mjs';
 
 // The homepage is a lazy chunk: load it once, then let each render resolve it.
 beforeAll(() => import('./components/pages/homePage'));
@@ -92,9 +93,11 @@ describe('portfolio homepage', () => {
       'true',
     );
 
+    // The last More project is always behind the collapsed view.
+    const collapsed = moreProjects.at(-1).name;
     expect(
       screen.getByRole('heading', {
-        name: 'CaseNotes',
+        name: collapsed,
       }),
     ).toBeInTheDocument();
 
@@ -106,7 +109,7 @@ describe('portfolio homepage', () => {
 
     expect(
       screen.queryByRole('heading', {
-        name: 'CaseNotes',
+        name: collapsed,
       }),
     ).not.toBeInTheDocument();
   });
