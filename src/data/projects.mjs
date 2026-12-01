@@ -29,7 +29,7 @@ export const PROJECT_CATEGORIES = ['Native Applications', 'Developer Tools & Aut
 
 /** @typedef {{ src?: string, local?: string, width: number, height: number, alt: string, caption: string, label?: string }} ProjectImage */
 /** @typedef {{ file: string, source?: string, width?: number, height?: number, alt: string, className?: string, trim?: boolean }} ProjectLogo */
-/** @typedef {{ src: string, page: string, poster: string, width: number, height: number, duration: number, title: string, caption: string }} ProjectVideo */
+/** @typedef {{ src: string, file?: string, source?: string, page: string, poster: string, width: number, height: number, duration: number, title: string, caption: string }} ProjectVideo */
 /**
  * @typedef {object} Project
  * @property {string} slug lowercase id; `#project-<slug>` anchor and the usual githubAssets.mjs key
@@ -291,6 +291,9 @@ export const projects = [
     // jsDelivr cannot serve it; the tag-versioned release URL is the stable one.
     video: {
       src: 'https://github.com/quangshuynh/ordixa/releases/download/v2.0.0/launch.mp4',
+      // npm run prepare:videos encodes the release attachment into src/assets/video/<file>.mp4.
+      file: 'ordixa-launch',
+      source: 'https://github.com/quangshuynh/ordixa/releases/download/v2.0.0/launch.mp4',
       page: 'https://github.com/quangshuynh/ordixa/releases/tag/v2.0.0',
       poster: githubAsset('ordixa', 'docs/media/thumbnail.jpg'),
       width: 1920,

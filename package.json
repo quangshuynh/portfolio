@@ -22,6 +22,7 @@
     "prepare:photography": "node scripts/prepare-photography.mjs",
     "prepare:hero": "node scripts/render-hero-fallbacks.mjs",
     "prepare:images": "node scripts/prepare-site-images.mjs",
+    "prepare:videos": "node scripts/prepare-project-videos.mjs",
     "check:assets": "node scripts/check-project-assets.mjs",
     "check:photography": "node scripts/check-photography-catalog.mjs",
     "check:photography:viewer": "node scripts/check-photography-viewer.mjs",
