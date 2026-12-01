@@ -41,7 +41,7 @@ test('Ordixa replaces Business Data Automation with its current repository and b
   expect(ordixa.links.live).toBeUndefined();
   expect(ordixa.logo.source).toMatch(/\/gh\/quangshuynh\/ordixa@[0-9a-f]{40}\/docs\/images\/ordixa-logo2\.png$/);
   expect(ordixa.screenshots.map((shot) => shot.src.split('/').pop())).toEqual([
-    'workbook-summary.png', 'workbook-exceptions.png', 'workbook-change-summary.png', 'cli-demo-run.png',
+    'workbook-summary.png', 'workbook-exceptions.png', 'workbook-change-summary.png', 'cli-demo-run.png', 'workspace-results-reconcile.png',
   ]);
   // Public copy states the maturity honestly, never uses the old name, and
   // claims no web dashboard or customers.

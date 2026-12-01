@@ -191,17 +191,20 @@ device check.
 
 ## Ordixa presentation
 
-Ordixa (formerly Business Data Automation, same repository, renamed) is the
-first featured project: v2.0.0 launch video, mark logo
-(`docs/images/ordixa-logo2.png`, trimmed), and four real captures from its
-fictional demos: the reconciliation Summary and Exceptions sheets, the
-comparison change report, and the guided demo run. The copy covers what v2.0.0
-implements: reconcile, clean, and compare workflows, versioned TOML profiles,
-check-profile preflight, exact Decimal parsing, held-back rows with reasons,
-atomic runs, checksummed manifests, and `verify`. It says the tool has been
-exercised on fictional demo data, and claims no web dashboard, hosted app, or
-customers (`docs/images/dashboard.png` in the repository is not used). There is
-no deployed demo, so none is linked.
+Ordixa (formerly Business Data Automation, same repository, renamed) has the
+site's launch video (v2.0.0), a mark logo (`docs/images/ordixa-logo2.png`,
+trimmed), and five real captures from its fictional demos: the reconciliation
+Summary and Exceptions sheets, the comparison change report, the guided demo
+run, and the results page of the local browser workspace. The copy covers what
+v2.0.0 implements (reconcile, clean, and compare workflows, versioned TOML
+profiles, check-profile preflight, exact Decimal parsing, held-back rows with
+reasons, atomic runs, checksummed manifests, and `verify`) and labels the
+workspace as merged after v2.0.0: a page served only on 127.0.0.1 that hands
+runs to the unchanged CLI. It says the tool has been exercised on fictional
+demo data, and claims no hosted app or customers (`docs/images/dashboard.png`,
+from the old Business Data Automation dashboard, is not used). There is no
+deployed demo, so none is linked. The launch video predates the workspace and
+does not show it.
 
 ## Known limitations
 

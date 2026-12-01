@@ -14,7 +14,7 @@ export const ASSET_HOST = 'cdn.jsdelivr.net';
 // only to add a repository. Each pin stays on one line so the script can update
 // a single `commit` value without touching anything else.
 export const repositories = {
-  ordixa: { owner: 'quangshuynh', repo: 'ordixa', commit: 'f6f9c0b0f7a0ee3017463dee3f462a8b7381f55e' },
+  ordixa: { owner: 'quangshuynh', repo: 'ordixa', commit: '04f38a2df7bb6da6cb86ee5e241c5313b8813b00' },
   flipper: { owner: 'quangshuynh', repo: 'flipper', commit: '652b25cfbb73fa44d4d47a3dfcf2b228176526aa' },
   gitprofilelens: { owner: 'quangshuynh', repo: 'gitprofilelens', commit: '820a2b6dc40d910f159d85457c87d189587fbb0d' },
   scribekit: { owner: 'quangshuynh', repo: 'scribekit', commit: '33232da133c71f264d341f0527e11335873d45e4' },
