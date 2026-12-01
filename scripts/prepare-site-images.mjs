@@ -37,6 +37,7 @@ const localImages = [
   ['src/assets/projects/homemade-kitchen.png', 'homemade-kitchen', null, 'lossy'],
   ['src/assets/projects/chessed-review.png', 'chessed-review', null, 'lossless'],
   ['src/assets/projects/devpulse-overview.png', 'devpulse-overview', null, 'lossless'],
+  ['src/assets/projects/devpulse-priorities.png', 'devpulse-priorities', null, 'lossless'],
   ['src/assets/projects/devpulse-trends.png', 'devpulse-trends', null, 'lossless'],
   ['src/assets/projects/devpulse-repo-detail.png', 'devpulse-repo-detail', null, 'lossless'],
   ['src/assets/projects/hymical-forms-architecture.png', 'hymical-forms-architecture', null, 'lossless'],

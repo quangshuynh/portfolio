@@ -530,8 +530,8 @@ export const projects = [
     private: true,
     category: 'Developer Tools & Automation',
     tagline: 'Engineering observatory · Scheduled snapshots & dashboard',
-    summary: 'Automated dashboard that records the state of a set of GitHub repositories twice a day, CI health, releases, open issues and pull requests, and turns those snapshots into daily summaries, trends, and an attention list.',
-    detail: 'Immutable JSON snapshots per check, an attention rules engine, and a React dashboard that labels every figure as an observation with its coverage rather than an estimate. Public exports are built from an allowlist and fail if a withheld repository name appears. Private repository; screenshots use its synthetic fixture data.',
+    summary: 'Automated dashboard that records the state of a set of GitHub repositories twice a day, CI health, releases, open issues and pull requests, and turns those snapshots into daily summaries, trends, weekly and monthly history, an attention list, and suggested next actions.',
+    detail: 'Immutable JSON snapshots per check, an attention rules engine, explainable next-action suggestions, and a React dashboard that labels every figure as an observation with its coverage rather than an estimate. Public exports are built from an allowlist and fail if a withheld repository name appears. Private repository; screenshots use its synthetic fixture data.',
     technologies: ['Python', 'GitHub REST API', 'GitHub Actions', 'React', 'TypeScript', 'pytest'],
     links: {},
     screenshots: [
@@ -539,8 +539,15 @@ export const projects = [
         local: 'devpulse-overview',
         width: 1440,
         height: 900,
-        alt: 'DevPulse overview of nine fixture repositories with summary counts, a fixture-data banner, and an observation timeline of checks per repository',
+        alt: 'DevPulse overview of nine fixture repositories with a fixture-data banner, freshness status, summary counts, and a Next up list of suggested actions',
         caption: 'DevPulse overview (synthetic fixture data)',
+      },
+      {
+        local: 'devpulse-priorities',
+        width: 1440,
+        height: 900,
+        alt: 'DevPulse priorities view with suggestion counts, tier, category, repository, and group filters, and suggested next actions with their reasons',
+        caption: 'DevPulse priorities (synthetic fixture data)',
       },
       {
         local: 'devpulse-trends',
