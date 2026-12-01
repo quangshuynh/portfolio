@@ -5,7 +5,7 @@ import { videoProblems } from '../../scripts/mp4-inspect.mjs';
 import { parsePinnedGithubAsset, repositories } from './githubAssets.mjs';
 import { PROJECT_CATEGORIES } from './projects.mjs';
 
-const LINK_HOSTS = /^https:\/\/([\w-]+\.)*(github\.com|github\.io|vercel\.app|585dashcam585\.com|585photo585\.com|quanghuynh\.com)(\/|$)/;
+const LINK_HOSTS = /^https:\/\/([\w-]+\.)*(github\.com|github\.io|vercel\.app|youtube\.com|585dashcam585\.com|585photo585\.com|quanghuynh\.com)(\/|$)/;
 const REPOSITORY_URL = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)$/;
 // A video's source is a GitHub release attachment at a fixed tag (never
 // /releases/latest/); the site serves its own encode of it.

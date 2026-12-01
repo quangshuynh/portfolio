@@ -49,7 +49,7 @@ The file is plain data with no asset imports, so Node scripts
 | --- | --- | --- |
 | Screenshots of public projects | `cdn.jsdelivr.net/gh/OWNER/REPO@SHA/path` | The repository is the source of truth; no copy lives here |
 | Logos (all projects) | `src/assets/optimized/*.webp`, bundled | Shown at 44px or 260px. The originals are 250 KB to 1.4 MB |
-| Private projects (585Dashcam585, 585photo585, DevPulse) | `src/assets`, through `prepare:images` | Private repositories have no public raw URLs. DevPulse uses only its synthetic fixture captures |
+| Private projects (585Dashcam585, 585photo585, DevPulse, Autos Explained) | `src/assets`, through `prepare:images` | Private repositories have no public raw URLs. DevPulse uses only its synthetic fixture captures; Autos Explained, captures of its local Production Studio |
 | Captures taken for the portfolio (QuangEdit, Chessed, Homemade, the Hymical Forms diagram) | `src/assets/projects`, through `prepare:images` | QuangEdit lives in this repository; Chessed and Homemade have no screenshots in their repositories, so these are captures of their live sites; the diagram is drawn from the hymical/forms source. Move to `githubAsset()` once a repository commits its own screenshots |
 | Video posters | `src/assets/optimized/<file>-poster.webp` (1280 px), bundled; derived from a commit-pinned repository image | Same origin as the page, and 45 KB instead of Ordixa's 221 KB original |
 | Videos (Ordixa launch video) | `src/assets/video/<file>.mp4`, bundled under a content-hashed URL | Encoded from the project's release attachment by `prepare:videos`; served as `video/mp4` with byte ranges |

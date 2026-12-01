@@ -422,7 +422,9 @@ test('private projects render without a repository link or an empty action row',
   expect(devpulse).toHaveTextContent('Private repository');
   const storefront = screen.getByRole('heading', { level: 3, name: '585Dashcam585' }).closest('article');
   expect(within(storefront).getAllByRole('link').map((link) => link.getAttribute('href')).filter((href) => href.includes('github.com'))).toEqual([]);
-  expect(document.body.innerHTML).not.toMatch(/github\.com\/quangshuynh\/(devpulse|585dashcam585|585photo585)/i);
+  expect(document.body.innerHTML).not.toMatch(/github\.com\/quangshuynh\/(devpulse|585dashcam585|585photo585|autosexplained)/i);
+  const autos = screen.getByRole('heading', { level: 3, name: 'Autos Explained' }).closest('article');
+  expect(within(autos).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['https://www.youtube.com/@AutosExplained']);
 });
 
 test('More projects filter by category without losing a project', () => {

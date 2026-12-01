@@ -41,6 +41,10 @@ const localImages = [
   ['src/assets/projects/devpulse-trends.png', 'devpulse-trends', null, 'lossless'],
   ['src/assets/projects/devpulse-repo-detail.png', 'devpulse-repo-detail', null, 'lossless'],
   ['src/assets/projects/hymical-forms-architecture.png', 'hymical-forms-architecture', null, 'lossless'],
+  // Private Autos Explained: captures of its local Production Studio.
+  ['src/assets/projects/autos-explained-episode.png', 'autos-explained-episode', null, 'lossless'],
+  ['src/assets/projects/autos-explained-scene-checks.png', 'autos-explained-scene-checks', null, 'lossless'],
+  ['src/assets/projects/autos-explained-engine-sound.png', 'autos-explained-engine-sound', null, 'lossless'],
 ];
 
 const projectLogos = projects

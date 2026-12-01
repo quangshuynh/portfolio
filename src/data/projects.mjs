@@ -16,8 +16,8 @@
 // - Logos are tiny on the page, so they are served as display-sized WebP
 //   derivatives (`logo.file` in src/assets/optimized). `logo.source` records the
 //   pinned GitHub original that `npm run prepare:images` derives them from.
-// - Private repositories (585dashcam585, 585photo585, devpulse) have no public
-//   raw URLs, so their images stay local: `{ local: '<optimized file name>' }`.
+// - Private repositories (585dashcam585, 585photo585, devpulse, autos-explained)
+//   have no public raw URLs, so their images stay local: `{ local: '<optimized file name>' }`.
 //   Mark them `private: true`; a private card may have no links at all.
 // - Captures the portfolio took itself (QuangEdit, which lives in this
 //   repository; live-site captures of Chessed and Homemade; the Hymical Forms
@@ -506,6 +506,41 @@ export const projects = [
         height: 1800,
         alt: 'Flipper sale detail showing seller revenue, fees, reconciliation state, and provisional realized economics',
         caption: 'Flipper sale reconciliation',
+      },
+    ],
+  },
+  {
+    slug: 'autos-explained',
+    name: 'Autos Explained',
+    private: true,
+    category: 'Games & Creative Engineering',
+    tagline: 'Three.js & Remotion · Video production engine and studio',
+    summary: 'Production engine and local studio behind the @AutosExplained YouTube channel: it carries each car explainer from research and script to approval, and renders code-built 3D scenes frame by frame with Three.js and Remotion.',
+    detail: 'Mechanisms such as gears, differentials, turbochargers, and brakes are animated from tested maths, and one speed and engine trace drives a car’s wheels, its instruments, and a crank-angle engine synthesis, so picture and sound cannot disagree. Every frame is a pure function of its number, QA measures rendered stills, and a fifteen-stage workflow keeps anything unverified, unlicensed, or unapproved from publication. In active development: its code-built 3D pilots are still review renders, not published videos. Private repository; the screenshots are of its local studio.',
+    technologies: ['TypeScript', 'Three.js', 'React Three Fiber', 'Remotion', 'React', 'Zod', 'Python', 'Vitest'],
+    links: { live: 'https://www.youtube.com/@AutosExplained', liveLabel: 'YouTube channel' },
+    // Private repository: captures of its local Production Studio are kept locally.
+    screenshots: [
+      {
+        local: 'autos-explained-episode',
+        width: 1440,
+        height: 900,
+        alt: 'Autos Explained Production Studio showing one episode’s fifteen production stages, seven done, and a publication gate blocked by unverified research, an unchosen storytelling technique, unconfirmed model licences, and a missing export package',
+        caption: 'An episode’s fifteen stages and its publication gate',
+      },
+      {
+        local: 'autos-explained-scene-checks',
+        width: 1440,
+        height: 900,
+        alt: 'Autos Explained scene checks for one episode: twenty-two timed scenes and, for the first, warnings about a model’s draft materials, the driver’s hand and eyes from cabin QA, and a caption’s time on screen',
+        caption: 'Automated checks on rendered scenes',
+      },
+      {
+        local: 'autos-explained-engine-sound',
+        width: 1440,
+        height: 900,
+        alt: 'Autos Explained engine sound tool setting up a cross-plane and a flat-plane V8 side by side for the same rev sweep, with a library of original opening sounds below',
+        caption: 'Synthesized engine sound, compared side by side',
       },
     ],
   },

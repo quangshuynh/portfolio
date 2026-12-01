@@ -25,7 +25,7 @@ test('curation: featured and secondary projects keep their ranked order', () => 
     'dashpilot', 'quangedit', '585dashcam585', 'hymical-forms', 'gitprofilelens', 'ordixa',
   ]);
   expect(moreProjects.map((project) => project.slug)).toEqual([
-    'scribekit', 'puzzlepress', 'flipper', 'chessed', 'devpulse', 'homemade', 'carebridge',
+    'scribekit', 'puzzlepress', 'flipper', 'autos-explained', 'chessed', 'devpulse', 'homemade', 'carebridge',
   ]);
   // Off the page but kept in the data, so they can be restored.
   expect(projects.filter((project) => project.hidden).map((project) => project.slug)).toEqual([
@@ -85,7 +85,7 @@ test('DashPilot keeps its public name until the Worklane rebrand ships', () => {
 
 test('private repositories never get raw GitHub URLs', () => {
   const privateSlugs = projects.filter((entry) => entry.private).map((entry) => entry.slug);
-  expect(privateSlugs).toEqual(['585dashcam585', 'devpulse', '585photo585']);
+  expect(privateSlugs).toEqual(['585dashcam585', 'autos-explained', 'devpulse', '585photo585']);
   for (const slug of privateSlugs) {
     const project = projects.find((entry) => entry.slug === slug);
     expect(project.links.github).toBeUndefined();
