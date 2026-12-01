@@ -24,6 +24,7 @@
     "prepare:images": "node scripts/prepare-site-images.mjs",
     "prepare:videos": "node scripts/prepare-project-videos.mjs",
     "check:assets": "node scripts/check-project-assets.mjs",
+    "check:video": "node scripts/check-project-video.mjs",
     "check:photography": "node scripts/check-photography-catalog.mjs",
     "check:photography:viewer": "node scripts/check-photography-viewer.mjs",
     "check:editor:mobile": "node scripts/check-editor-mobile.mjs",
