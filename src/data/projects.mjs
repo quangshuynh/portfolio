@@ -380,7 +380,7 @@ export const projects = [
     category: 'Native Applications',
     tagline: 'Native macOS · On-device meeting transcription',
     summary: 'Native macOS app that captures selected application audio or a chosen microphone, transcribes it on device with Apple’s speech frameworks, and durably writes timestamped Markdown.',
-    detail: 'ScreenCaptureKit app-audio capture, the SpeechAnalyzer stack with no network fallback, pause and resume, crash recovery, history search, uncertainty review, and a SHA-256 transcript seal that shows whether a saved file changed. Released as v0.2.0 and tested with fault injection and long-duration captures.',
+    detail: 'ScreenCaptureKit app-audio capture, the SpeechAnalyzer stack with no network fallback, pause and resume, crash recovery, history search, uncertainty review, byte-for-byte transcript export, and a SHA-256 seal that shows whether a transcript changed after the meeting closed. Released as v0.2.0 (built from source); export and the seal are on main and not yet released. Tested with fault injection and long-duration captures.',
     technologies: ['Swift', 'SwiftUI', 'ScreenCaptureKit', 'Speech', 'AVFoundation', 'Swift Testing'],
     links: { github: 'https://github.com/quangshuynh/scribekit', live: 'https://quangshuynh.github.io/scribekit/', liveLabel: 'Documentation' },
     logo: {
@@ -424,8 +424,8 @@ export const projects = [
     name: 'PuzzlePress',
     category: 'Developer Tools & Automation',
     tagline: 'Print publishing pipeline · Python engine & React studio',
-    summary: 'Deterministic Python engine and local web studio that takes a themed puzzle or coloring book from an approved plan to verified pages, a print-ready interior and full-wrap cover PDF, preflight checks, and a package for manual KDP upload.',
-    detail: 'Seeded word-search generation with independent solution verification, coloring books from imported line art, ReportLab interiors preflighted against print and KDP structural rules, and covers whose spine width is derived from the interior and checked for bleed, safe areas, and effective DPI. A strictly typed core, CLI, and FastAPI-served React studio, with CI on Ubuntu and Windows across three Python versions. In active development; this describes the software, not published titles.',
+    summary: 'Deterministic Python engine and local web studio that takes a themed word-search book from an approved plan, or a coloring book from imported line art, to verified pages, a print-ready interior and full-wrap cover PDF, preflight checks, and a package for manual KDP upload.',
+    detail: 'Seeded word-search generation with independent solution verification, ReportLab interiors preflighted against print and KDP structural rules, and covers whose spine width is derived from the interior and checked for bleed, safe areas, and effective DPI. A read-only book audit turns an existing book into prioritized, evidence-backed recommendations. A strictly typed core, CLI, and FastAPI-served React studio, with CI on Ubuntu and Windows across three Python versions. In active development; this describes the software, not published titles.',
     technologies: ['Python', 'ReportLab', 'pypdf', 'FastAPI', 'React', 'TypeScript', 'pytest', 'Playwright'],
     links: { github: 'https://github.com/quangshuynh/puzzlepress' },
     logo: {
@@ -470,7 +470,7 @@ export const projects = [
     category: 'Web & Product Engineering',
     tagline: 'Python web app · Resale research, inventory & profit',
     summary: 'Local-first reseller toolkit for researching deals, modeling sourcing economics, managing inventory, and reconciling eBay sales from discovery through realized profit.',
-    detail: 'Separates research estimates from authoritative accounting facts with immutable research snapshots and exact Decimal money; sold comparables, travel economics, and an explainable deal score; read-only eBay listing, order, and Finances APIs for sale reconciliation with explicit unknowns; verified backup and restore. Released as v0.2.1; runs locally.',
+    detail: 'Separates research estimates from authoritative accounting facts with immutable research snapshots and exact Decimal money; sold comparables, travel economics, and an explainable deal score; read-only eBay listing, order, and Finances APIs for sale reconciliation with explicit unknowns; verified backup and restore and deterministic CSV export. Runs locally. Latest release v0.2.1; backup and restore, Quick Listing Prep, and CSV export were merged after it.',
     technologies: ['Python', 'FastAPI', 'SQLite', 'Jinja', 'eBay APIs', 'pytest'],
     links: { github: 'https://github.com/quangshuynh/flipper', live: 'https://quangshuynh.github.io/flipper/', liveLabel: 'Documentation' },
     logo: {
@@ -602,7 +602,7 @@ export const projects = [
     category: 'Web & Product Engineering',
     tagline: 'Next.js · In-browser Stockfish game review',
     summary: 'Chess game reviewer that analyzes recent Chess.com games or pasted PGN with Stockfish running in the browser, then explains each move with engine-backed classifications.',
-    detail: 'Cancellable MultiPV analysis in a Web Worker, mover-relative evaluation, an accuracy score calibrated against a recorded dataset, an evaluation graph, deterministic move explanations, keyboard navigation, and Markdown report export, with regression tests across curated positions. Not affiliated with Chess.com.',
+    detail: 'Cancellable Stockfish analysis in a Web Worker with targeted MultiPV checks, mover-relative evaluation, a documented per-player accuracy score, an evaluation graph, deterministic move explanations, keyboard navigation, and Markdown report export, with regression tests across curated positions. Not affiliated with Chess.com.',
     technologies: ['Next.js', 'TypeScript', 'Stockfish', 'Web Workers', 'chess.js', 'Vitest', 'Playwright'],
     links: { github: 'https://github.com/quangshuynh/chessed', live: 'https://chessed.vercel.app/' },
     logo: {
@@ -690,7 +690,7 @@ export const projects = [
     category: 'Developer Tools & Automation',
     tagline: 'Python desktop utility · Verified file transfers into Git',
     summary: 'Tkinter desktop tool that previews files, moves them into a Git repository, and commits and pushes them in size-limited batches.',
-    detail: 'Built for data safety: hash verification, sources removed only after a verified push, per-file and per-batch size limits, and durable pause, resume, cancel, and crash recovery. Released as v1.0.0, with recovery hardening merged since.',
+    detail: 'Built for data safety: hash verification, sources removed only after a verified push, per-file and per-batch size limits, and durable pause, resume, cancel, and crash recovery, all merged after the v1.0.0 release and not yet in a new one.',
     technologies: ['Python', 'Tkinter', 'Git', 'pytest'],
     links: { github: 'https://github.com/quangshuynh/mover-git' },
     logo: {

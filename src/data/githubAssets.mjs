@@ -15,18 +15,18 @@ export const ASSET_HOST = 'cdn.jsdelivr.net';
 // a single `commit` value without touching anything else.
 export const repositories = {
   ordixa: { owner: 'quangshuynh', repo: 'ordixa', commit: '04f38a2df7bb6da6cb86ee5e241c5313b8813b00' },
-  flipper: { owner: 'quangshuynh', repo: 'flipper', commit: '652b25cfbb73fa44d4d47a3dfcf2b228176526aa' },
+  flipper: { owner: 'quangshuynh', repo: 'flipper', commit: '2dfa4271ec1f116a910aeb995d0ed7fdc2a13ff1' },
   gitprofilelens: { owner: 'quangshuynh', repo: 'gitprofilelens', commit: '820a2b6dc40d910f159d85457c87d189587fbb0d' },
-  scribekit: { owner: 'quangshuynh', repo: 'scribekit', commit: '33232da133c71f264d341f0527e11335873d45e4' },
-  puzzlepress: { owner: 'quangshuynh', repo: 'puzzlepress', commit: '17ed02ea152455c3699534399ae40451a99aa9d1' },
+  scribekit: { owner: 'quangshuynh', repo: 'scribekit', commit: '3e49acec60e0d35ca25f47fd65437fe0f0f9e2cc' },
+  puzzlepress: { owner: 'quangshuynh', repo: 'puzzlepress', commit: 'e9b8a72a27198248abebcf36f09ecd96ff30058a' },
   dashpilot: { owner: 'quangshuynh', repo: 'dashpilot', commit: 'f2e372aa9ed539ac170437f4f8dac97e3400709c' },
   casenotes: { owner: 'quangshuynh', repo: 'casenotes', commit: '46a3f991ad19496b453d3b5c08c4ec4177abf01f' },
   'repo-radar': { owner: 'quangshuynh', repo: 'repo-radar', commit: '3abf290cf33e27aa1d2651591ce5f9185c6a1750' },
-  chessed: { owner: 'quangshuynh', repo: 'chessed', commit: '7d5f22f4929ef76f92e39be666cda667011e53df' },
+  chessed: { owner: 'quangshuynh', repo: 'chessed', commit: 'a2c1704bbaf77a9d1b9b95e3e7dc3a0d30e7ce11' },
   inboxsweep: { owner: 'quangshuynh', repo: 'inboxsweep', commit: 'a2429fb1d23eb3b06a8dd9e5c65ee30952ba292f' },
   carebridge: { owner: 'quangshuynh', repo: 'carebridge', commit: 'b1a9c140c2181ae617ca60ef3b68a488cb62ba7f' },
   homemade: { owner: 'quangshuynh', repo: 'homemade', commit: 'f8a8cc1a66bef923c3277040aa4f5546700aaa78' },
-  'mover-git': { owner: 'quangshuynh', repo: 'mover-git', commit: '1039517e97edd4d0be88a943ab32cdd0bb55f4d6' },
+  'mover-git': { owner: 'quangshuynh', repo: 'mover-git', commit: 'cee70f926784ee8f3b247f2c971a10f42dfdf917' },
   'hymical-forms': { owner: 'hymical', repo: 'forms', commit: '4384419ce903528644d27fa41a8b90245ee04ecd' },
 };
 
