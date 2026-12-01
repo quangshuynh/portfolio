@@ -133,11 +133,12 @@ export const projects = [
     private: true,
     label: 'Production commerce platform',
     takeaway: 'Production checkout and order processing with reliable payment finalization.',
-    summary: 'Built and deployed a full-stack commerce platform for a family-owned Rochester automotive services business, replacing its hosted website with a custom production application.',
+    summary: 'Built and deployed a full-stack commerce platform for a family-owned Rochester dashcam and installation business, replacing its hosted website with a custom production application.',
+    // Live Stripe mode is set in the deployment's secrets, not the repository (owner-confirmed, 2026-11-30).
     facts: ['In production', 'Live Stripe payments', 'Built for a local business'],
     highlights: [
-      'Runs guest and authenticated checkout with server-authoritative pricing, live Stripe payments, signed webhooks, and idempotent PostgreSQL order finalization',
-      'Provides customer accounts, persistent carts and wishlists, order history, and a protected admin CRM for customers, fulfillment, catalog data, and analytics',
+      'Runs guest and authenticated checkout through live Stripe Checkout with server-authoritative pricing, signed webhooks, and idempotent PostgreSQL order finalization',
+      'Provides customer accounts, wishlists, order history, and a browser-saved cart, with a protected admin CRM for customers, fulfillment, catalog data, and analytics',
       'Sends transactional email through Resend with database-backed delivery state, retry handling, stale-claim recovery, and duplicate-delivery protection',
       'Deployed with Cloudflare Workers and Static Assets, Supabase authentication and RLS, least-privilege credentials, and privacy-conscious Cloudflare analytics',
     ],
@@ -698,7 +699,7 @@ export const projects = [
     category: 'Web & Product Engineering',
     tagline: 'Photography portfolio & lightweight CMS',
     summary: 'Custom photography portfolio and lightweight CMS built and deployed for a family-owned Rochester photography business.',
-    detail: 'Responsive editorial galleries, progressive loading, and full-screen lightbox navigation, with a protected admin workflow for direct uploads to private storage, metadata and alt text, publishing, and drag-to-reorder gallery management, secured by Supabase row-level security.',
+    detail: 'Responsive editorial galleries for photographs and video clips, lazy loading, and full-screen lightbox navigation, with a protected admin workflow for direct uploads to private storage, metadata and alt text, publishing, and drag-to-reorder gallery management, secured by Supabase row-level security.',
     technologies: ['React', 'Vite', 'Supabase', 'PostgreSQL', 'Storage', 'Auth & RLS'],
     links: { live: 'https://www.585photo585.com', liveLabel: 'Live Site' },
     // Private repository: logo and capture are kept locally.
