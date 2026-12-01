@@ -27,7 +27,7 @@ export const repositories = {
   carebridge: { owner: 'quangshuynh', repo: 'carebridge', commit: 'b1a9c140c2181ae617ca60ef3b68a488cb62ba7f' },
   homemade: { owner: 'quangshuynh', repo: 'homemade', commit: 'f8a8cc1a66bef923c3277040aa4f5546700aaa78' },
   'mover-git': { owner: 'quangshuynh', repo: 'mover-git', commit: '1039517e97edd4d0be88a943ab32cdd0bb55f4d6' },
-  'hymical-forms': { owner: 'hymical', repo: 'forms', commit: '235f8afe0c056449f3226250854a03d6a82cb7b6' },
+  'hymical-forms': { owner: 'hymical', repo: 'forms', commit: '4384419ce903528644d27fa41a8b90245ee04ecd' },
 };
 
 const COMMIT = /^[0-9a-f]{40}$/;
