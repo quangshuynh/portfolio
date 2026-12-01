@@ -22,7 +22,7 @@ test('sections list every visible project exactly once, featured first, in array
 
 test('curation: featured and secondary projects keep their ranked order', () => {
   expect(featuredProjects.map((project) => project.slug)).toEqual([
-    'dashpilot', '585dashcam585', 'quangedit', 'hymical-forms', 'gitprofilelens', 'ordixa',
+    'dashpilot', 'quangedit', '585dashcam585', 'hymical-forms', 'gitprofilelens', 'ordixa',
   ]);
   expect(moreProjects.map((project) => project.slug)).toEqual([
     'scribekit', 'puzzlepress', 'flipper', 'inboxsweep', 'devpulse', 'carebridge',

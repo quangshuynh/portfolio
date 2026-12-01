@@ -127,35 +127,6 @@ export const projects = [
     ],
   },
   {
-    slug: '585dashcam585',
-    name: '585Dashcam585',
-    featured: true,
-    private: true,
-    label: 'Production commerce platform',
-    takeaway: 'Production checkout and order processing with reliable payment finalization.',
-    summary: 'Built and deployed a full-stack commerce platform for a family-owned Rochester dashcam and installation business, replacing its hosted website with a custom production application.',
-    // Live Stripe mode is set in the deployment's secrets, not the repository (owner-confirmed, 2026-11-30).
-    facts: ['In production', 'Live Stripe payments', 'Built for a local business'],
-    highlights: [
-      'Runs guest and authenticated checkout through live Stripe Checkout with server-authoritative pricing, signed webhooks, and idempotent PostgreSQL order finalization',
-      'Provides customer accounts, wishlists, order history, and a browser-saved cart, with a protected admin CRM for customers, fulfillment, catalog data, and analytics',
-      'Sends transactional email through Resend with database-backed delivery state, retry handling, stale-claim recovery, and duplicate-delivery protection',
-      'Deployed with Cloudflare Workers and Static Assets, Supabase authentication and RLS, least-privilege credentials, and privacy-conscious Cloudflare analytics',
-    ],
-    technologies: ['React', 'Vite', 'JavaScript', 'Cloudflare Workers', 'Supabase', 'PostgreSQL', 'Stripe', 'Resend', 'Vitest'],
-    links: { live: 'https://www.585dashcam585.com' },
-    // Private repository: the storefront capture is kept locally.
-    screenshots: [
-      {
-        local: '585dashcam585-storefront',
-        width: 1487,
-        height: 1214,
-        alt: '585Dashcam585 storefront showing dashcam products and local installation options',
-        caption: '585Dashcam585 storefront',
-      },
-    ],
-  },
-  {
     slug: 'quangedit',
     name: 'QuangEdit',
     featured: true,
@@ -197,6 +168,35 @@ export const projects = [
         label: 'Mobile',
         alt: 'QuangEdit mobile workspace with a lakeshore photograph above a tool picker for Light, Color, Detail, Crop, Masks, Layers, and more, and Photos, Adjust, and Export navigation',
         caption: 'QuangEdit on a phone',
+      },
+    ],
+  },
+  {
+    slug: '585dashcam585',
+    name: '585Dashcam585',
+    featured: true,
+    private: true,
+    label: 'Production commerce platform',
+    takeaway: 'Production checkout and order processing with reliable payment finalization.',
+    summary: 'Built and deployed a full-stack commerce platform for a family-owned Rochester dashcam and installation business, replacing its hosted website with a custom production application.',
+    // Live Stripe mode is set in the deployment's secrets, not the repository (owner-confirmed, 2026-11-30).
+    facts: ['In production', 'Live Stripe payments', 'Built for a local business'],
+    highlights: [
+      'Runs guest and authenticated checkout through live Stripe Checkout with server-authoritative pricing, signed webhooks, and idempotent PostgreSQL order finalization',
+      'Provides customer accounts, wishlists, order history, and a browser-saved cart, with a protected admin CRM for customers, fulfillment, catalog data, and analytics',
+      'Sends transactional email through Resend with database-backed delivery state, retry handling, stale-claim recovery, and duplicate-delivery protection',
+      'Deployed with Cloudflare Workers and Static Assets, Supabase authentication and RLS, least-privilege credentials, and privacy-conscious Cloudflare analytics',
+    ],
+    technologies: ['React', 'Vite', 'JavaScript', 'Cloudflare Workers', 'Supabase', 'PostgreSQL', 'Stripe', 'Resend', 'Vitest'],
+    links: { live: 'https://www.585dashcam585.com' },
+    // Private repository: the storefront capture is kept locally.
+    screenshots: [
+      {
+        local: '585dashcam585-storefront',
+        width: 1487,
+        height: 1214,
+        alt: '585Dashcam585 storefront showing dashcam products and local installation options',
+        caption: '585Dashcam585 storefront',
       },
     ],
   },
