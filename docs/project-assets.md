@@ -24,7 +24,7 @@ or update a project.
 | `links` | both | `github`, `live`, `liveLabel` (More), `documentation` and `release` (Featured) |
 | `logo` | both | `{ file, source?, width?, height?, alt, className?, trim? }` |
 | `screenshots[]` | both | `{ src \| local, width, height, alt, caption, label? }` |
-| `video` | Featured | `{ src, page, poster, width, height, duration, title, caption }`; see [Project videos](#project-videos) |
+| `video` | Featured | `{ file, source, page, poster, width, height, duration, title, caption }`; see [Project videos](#project-videos) |
 | `tallScreenshots` | Featured | caps portrait captures at 440px and frames them like a device |
 | `facts` | Featured | two to four verifiable facts, at most 40 characters each, shown as chips |
 | `category` | More | one of `PROJECT_CATEGORIES` in `projects.mjs`; drives the filter chips |
@@ -51,8 +51,8 @@ The file is plain data with no asset imports, so Node scripts
 | Logos (all projects) | `src/assets/optimized/*.webp`, bundled | Shown at 44px or 260px. The originals are 250 KB to 1.4 MB |
 | Private projects (585Dashcam585, 585photo585, DevPulse) | `src/assets`, through `prepare:images` | Private repositories have no public raw URLs. DevPulse uses only its synthetic fixture captures |
 | Captures taken for the portfolio (QuangEdit, Chessed, Homemade, the Hymical Forms diagram) | `src/assets/projects`, through `prepare:images` | QuangEdit lives in this repository; Chessed and Homemade have no screenshots in their repositories, so these are captures of their live sites; the diagram is drawn from the hymical/forms source. Move to `githubAsset()` once a repository commits its own screenshots |
-| Video posters | `cdn.jsdelivr.net/gh/OWNER/REPO@SHA/path`, like screenshots | Committed to the project repository |
-| Videos (Ordixa launch video) | `github.com/OWNER/REPO/releases/download/TAG/FILE` | Release attachment, not committed; jsDelivr cannot serve it |
+| Video posters | `src/assets/optimized/<file>-poster.webp` (1280 px), bundled; derived from a commit-pinned repository image | Same origin as the page, and 45 KB instead of Ordixa's 221 KB original |
+| Videos (Ordixa launch video) | `src/assets/video/<file>.mp4`, bundled under a content-hashed URL | Encoded from the project's release attachment by `prepare:videos`; served as `video/mp4` with byte ranges |
 
 Logo derivatives are still *derived from GitHub*: `logo.source` records the
 pinned original, and `npm run prepare:images` downloads it and writes the WebP.
@@ -128,47 +128,66 @@ deploying) are in [PROJECT_MAINTENANCE.md](PROJECT_MAINTENANCE.md).
 
 A featured project may have one `video`, shown as the first gallery tab.
 
-**Hosting.** jsDelivr's GitHub endpoint serves files *committed* to a
-repository; GitHub Release attachments are not in the repository tree, so it
-cannot serve them (`/gh/quangshuynh/ordixa@<sha>/launch.mp4` and
-`.../docs/media/launch.mp4` both return 404). Ordixa's `launch.mp4` (6.9 MB,
-1920x1080, H.264 + AAC, faststart) is deliberately not committed: the Ordixa
-repository caps tracked files at 5 MB. So the video uses the release download
-URL for a fixed tag:
+**Hosting.** The site serves its own copy. `npm run prepare:videos` encodes
+the release attachment recorded as `video.source` (a tag-versioned
+`releases/download/<tag>/` URL from the project's own repository) into
+`src/assets/video/<video.file>.mp4`, and the build ships it under a
+content-hashed `/assets/` URL: Vercel answers `video/mp4` with byte ranges
+(`206`) and a one-year immutable cache, GitHub Pages `video/mp4` with byte
+ranges.
 
-```text
-https://github.com/quangshuynh/ordixa/releases/download/v2.0.0/launch.mp4
-```
+Ordixa's video used to be hot-linked from
+`github.com/quangshuynh/ordixa/releases/download/v2.0.0/launch.mp4`. That URL
+answers `302` to a signed URL on `release-assets.githubusercontent.com` that
+expires within an hour, and the file comes back as
+`application/octet-stream` with `Content-Disposition: attachment`. Desktop
+Chrome, Firefox, and WebKit played it, but a declared media type and no
+cross-origin redirect are what iPhone Safari can be relied on to accept, and a
+page left open past the signature's expiry could no longer seek. The
+validator now rejects a `video.src`.
 
-That URL answers `302` to a short-lived signed URL on
-`release-assets.githubusercontent.com`, which serves the file with
-`Accept-Ranges: bytes` (`206` for range requests) and
-`Content-Type: application/octet-stream`; Chromium plays it (checked in the
-browser). The validator accepts only `releases/download/<tag>/` URLs from the
-project's own repository, never `releases/latest/`, so a later release cannot
-change what the page plays. Copying the MP4 into this repository would
-duplicate 6.9 MB of media for no gain; do that only if the release URL proves
-unreliable for a browser you care about.
+**Encoding.** H.264 High@4.0 with at most 4 reference frames, 4:2:0 8-bit,
+keyframes every 2 s, colour tagged, AAC-LC 144 kbps at 48 kHz stereo, and the
+index before the media data (`+faststart`). That sits inside Apple's published
+iPhone envelope (High@4.1, AAC-LC up to 160 kbps) and the Level 4.x limit of
+many Android hardware decoders. The release file was High@5.0 with 5
+reference frames, 196 kbps audio, untagged colour, and keyframes up to 5.2 s
+apart. Colour is described, not converted: the Ordixa frames were converted
+from RGB with ffmpeg's default BT.601 matrix, so that matrix is tagged
+(converting to BT.709 measurably moved the colours further from the poster).
+`npm test` inspects every bundled file offline with `scripts/mp4-inspect.mjs`:
+faststart, codec, profile, level, chroma, colour tags, keyframe gap, audio, an
+8 MB budget, and the `width`, `height`, and `duration` in `projects.mjs`.
 
 **Poster.** `poster` is a commit-pinned jsDelivr image from the repository
-(Ordixa: `docs/media/thumbnail.jpg`, 1920x1080, 221 KB), so it follows the same
-pin as the screenshots. `assets:refresh` checks it and, with
-`--update-dimensions`, keeps `video.width`/`height` equal to its size. Ordixa's
-README GIF (`docs/media/ordixa-loop.gif`, 830 KB) is not used: it repeats the
-video's content at a larger cost than the poster.
+(Ordixa: `docs/media/thumbnail.jpg`, 1920x1080, 221 KB). `prepare:images`
+derives `<file>-poster.webp` (1280 px, 45 KB), which the page and the player
+use; the validator requires it to have the video's shape. `assets:refresh`
+checks that the original exists and says when it changed, as for a logo.
+Ordixa's README GIF (`docs/media/ordixa-loop.gif`, 830 KB) is not used: it
+repeats the video's content at a larger cost than the poster.
 
 **Loading.** Only the poster (lazy, with intrinsic size) loads with the page.
 The `<video>` element (with `controls`, `playsInline`, `preload="metadata"`)
 is created when the visitor presses play, and playback with sound starts from
 that press; nothing autoplays. With `prefers-reduced-motion: reduce` the player
 loads paused and waits for its own controls. Poster, player, and fallback share
-one 16:9 frame, so nothing shifts. If the video cannot play, a link to the
-release page replaces it, and the caption always links there too.
+one frame with the video's aspect ratio, so nothing shifts.
 
-**Checks.** `npm run check:assets` probes the video with a 1 KB range request:
-it fails on a 4xx or a file that does not start like an MP4/WebM, warns when the
-host ignores byte ranges, and prints the size. The full file is never
-downloaded.
+**Errors.** A failed load says why (network, decoding, or a file the browser
+cannot load) and offers **Try again** (a fresh element and request) and **Open
+the video file** (the MP4 itself, which a phone's own player can open); the
+frame grows to fit that message on a narrow phone instead of clipping it.
+Waiting more than 12 s for data shows the same two actions under the player
+without stopping it. If the browser refuses `play()`, a note asks for a press
+on the player's own control. The caption always links the release page.
+
+**Checks.** `npm test` runs the file checks above; `npm run check:assets`
+prints each encode and confirms its release source still exists; `npm run
+check:video` plays each video in real engines (see
+[PROJECT_MAINTENANCE.md](PROJECT_MAINTENANCE.md#adding-a-project-video)).
+Emulated phones are not phones: iPhone Safari and Android Chrome need a real
+device check.
 
 ## Ordixa presentation
 
@@ -194,12 +213,13 @@ no deployed demo, so none is linked.
   about 350 KB to 500 KB in total (108 to 131 KB each), within the guideline,
   so no resizing step was added.
 - jsDelivr's GitHub endpoint has file-size limits. Screenshots should stay far below them anyway.
-- Release videos depend on GitHub's release download service, which has no SLA
-  and serves `application/octet-stream`. Chromium plays it; Safari and Firefox
-  were not tested here. If a browser refuses it, the release link takes over.
-- A release attachment can be deleted and re-uploaded under the same tag and
-  name. The URL would not change, so `check:assets` prints the file size to make
-  such a swap visible.
+- A bundled video adds its size to the repository and every deploy (Ordixa:
+  5.5 MB). Keep each under the 8 MB budget; a long video would need a
+  streaming host instead.
+- `prepare:videos` downloads a release attachment once into
+  `node_modules/.cache/project-videos`. An attachment replaced under the same
+  tag and name keeps its URL, so `check:assets` prints the source size to make
+  such a swap visible; delete the cached copy to re-encode from it.
 - `prepare:images`, `check:assets`, and `assets:refresh` need network access.
   `npm run build` and `npm test` do not.
 - `assets:refresh` follows each repository's default branch only. To pin a

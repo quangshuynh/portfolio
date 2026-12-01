@@ -16,8 +16,10 @@ model, why assets are served from jsDelivr, and screenshot guidelines is in
 | `npm run assets:refresh -- --project <key>` | yes | Moves one repository's pin to its verified latest commit |
 | `npm run assets:refresh -- --project <key> --update-dimensions` | yes | Same, and accepts screenshots whose size changed (same shape) |
 | `npm run assets:refresh` | yes | Refreshes every repository |
-| `npm run prepare:images` | yes | Regenerates the WebP logo and local-image derivatives |
-| `npm run check:assets` | yes | Validates data, fetches every remote image, and probes release videos |
+| `npm run prepare:images` | yes | Regenerates the WebP logo, video poster, and local-image derivatives |
+| `npm run prepare:videos` | first run | Encodes each project video into `src/assets/video` with ffmpeg (on PATH) from its release attachment; `--project K --input FILE` encodes a local copy instead |
+| `npm run check:assets` | yes | Validates data and bundled videos, fetches every remote image, and confirms each video's release source still exists |
+| `npm run check:video` | no | Builds the site and plays each project video in Chrome (installed channel), Firefox, and WebKit: desktop, Android and iPhone emulation at 320–430 px, throttled networks (1.6 Mbit/s and 400 kbit/s), and a missing file (message, retry, file link). Fails unless playback starts, time advances, a seek lands, and pause and resume hold. `VIDEO_RUNS=a,b` (`--list`), `VIDEO_SKIP_BUILD=1`, `VIDEO_SHOTS_DIR`, `--url <deployment>`. Emulation only: check real phones separately |
 | `npm run measure:photography` | no | After `npm run build`: LCP, CLS, image bytes, full-scroll file choice, viewer open/step timings (first file and the sharp file), viewer bytes and blank frames, editor startup and first preview (`MEASURE_SCENARIOS=load,scroll,viewer,editor`), p50/p95 over `MEASURE_RUNS`, Chromium broadband and slow 4G, Firefox, WebKit. `MEASURE_PROFILES` (`desktop,desktop-2x,mobile`, also `mobile-2x`) and `MEASURE_NETWORKS` narrow a run; `--dist <dir>` compares another build; `--url` measures a deployment; `RAW_COMPAT_DIR` adds RAW previews. The viewer scenario also logs requests (gallery traffic while the viewer is open, cancellations, scroll restore); `MEASURE_VIEWER_SLOW_PAGE=1` throttles the whole visit, `MEASURE_THROTTLE=server` throttles in the server for every engine; `MEASURE_SCENARIOS=sessions` opens the viewer 30 times (`MEASURE_SESSIONS`) and samples heap, DOM nodes and listeners |
 | `npm run check:photography` | no | Validates the photography catalog and its derivatives ([photography-catalog.md](photography-catalog.md)) |
 | `npm run check:photography:viewer` | no | Builds the site and checks the gallery viewer's fullscreen in Playwright WebKit (iPhone 13 emulation, desktop), Chromium (Pixel 7 emulation, desktop) and Firefox: stage fills the viewport, portrait/landscape/square/panoramic photos fit uncropped, a 4× pinch uses the whole viewport and stays anchored, pans stop at the edges, double tap, Reset zoom, rotation, previous/next, swipes (a zoomed drag only pans), no DOM changes during pinch and pan (cost per move printed), Esc, page never scrolls and closing restores its scroll; a history stress run (hundreds of rapid steps, immediate closes, Back/Forward, reload) asserts no refused writes and at most 60 per 10 s. `VIEWER_ENGINES=webkit-iphone,…` limits runs; `SHOTS_DIR` saves screenshots |
@@ -78,7 +80,8 @@ Everything about a project lives in two files:
    npm run assets:refresh -- --project flipper --update-dimensions
    ```
 
-4. If the report says `logo changed`, run `npm run prepare:images`.
+4. If the report says `logo changed` or `video poster changed`, run
+   `npm run prepare:images`.
 5. `npm test`, `npm run check:assets`, look at it with `npm run dev`, review
    `git diff`, commit, and open a pull request.
 
@@ -335,22 +338,25 @@ placeholder.
 
 ## Adding a project video
 
-Featured projects only. The video file stays a GitHub Release attachment (do
-not commit large MP4s here or in the project repository); its poster is a
+Featured projects only. The source video is a GitHub Release attachment of the
+project repository; this site serves its own encode of it from
+`src/assets/video` (never a hot-linked release URL, which redirects to
+short-lived storage that answers `application/octet-stream`). Its poster is a
 committed image.
 
-1. Attach the video (H.264 + AAC MP4 with faststart) to a tagged release of the
-   project repository, and commit a poster frame (JPEG, same size) under
-   `docs/media/` or `docs/images/`. Push.
+1. Attach the video to a tagged release of the project repository, and commit a
+   poster frame (JPEG, the video's shape) under `docs/media/` or
+   `docs/images/`. Push.
 2. Refresh the pin so the poster is reachable:
    `npm run assets:refresh -- --project <key> --dry-run`, then without
    `--dry-run`.
-3. Add the entry, using the tag-versioned download URL (never
-   `releases/latest/`):
+3. Add the entry, recording the tag-versioned download URL (never
+   `releases/latest/`) as `source`:
 
    ```js
    video: {
-     src: 'https://github.com/quangshuynh/<repo>/releases/download/v1.0.0/launch.mp4',
+     file: '<key>-launch', // src/assets/video/<file>.mp4 and its <file>-poster derivative
+     source: 'https://github.com/quangshuynh/<repo>/releases/download/v1.0.0/launch.mp4',
      page: 'https://github.com/quangshuynh/<repo>/releases/tag/v1.0.0',
      poster: githubAsset('<key>', 'docs/media/thumbnail.jpg'),
      width: 1920,
@@ -361,14 +367,18 @@ committed image.
    },
    ```
 
-4. `npm test` and `npm run check:assets` (the video probe prints its size and
-   whether byte ranges work). Press play in `npm run dev`, with and without
-   reduced motion.
+4. `npm run prepare:videos -- --project <key>` (ffmpeg on PATH) writes the
+   encode and refuses one that misses the rules in
+   [project-assets.md](project-assets.md#project-videos);
+   `npm run prepare:images` writes the poster derivative. Commit both.
+5. `npm test` (checks the MP4 offline against `width`, `height`, and
+   `duration`), `npm run check:assets`, and `npm run check:video`. Press play
+   in `npm run dev`, with and without reduced motion, and on a real phone
+   through the pull request's preview deployment.
 
-For a new release, change the tag in `src` and `page` together; the validator
-rejects a page for a different tag. See
-[project-assets.md](project-assets.md#project-videos) for why release URLs are
-used instead of jsDelivr.
+For a new release, change the tag in `source` and `page` together (the
+validator rejects a page for a different tag), delete the cached download in
+`node_modules/.cache/project-videos`, and rerun `prepare:videos`.
 
 ## Verifying jsDelivr URLs
 

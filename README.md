@@ -33,7 +33,9 @@ npm run dev        # http://localhost:5173
 | `npm run preview` | Serve the production build locally |
 | `npm run check:assets` | Validate project data, then fetch every remote project image |
 | `npm run assets:refresh -- --dry-run` | Propose moving project image pins to each repository's verified latest commit |
-| `npm run prepare:images` | Regenerate WebP logo and local image derivatives |
+| `npm run prepare:images` | Regenerate WebP logo, video poster, and local image derivatives |
+| `npm run prepare:videos` | Encode project videos into `src/assets/video` (needs FFmpeg on PATH) |
+| `npm run check:video` | Play each project video in Chrome, Firefox, and WebKit at desktop and phone sizes |
 | `npm run check:photography` | Validate the photography catalog and its derivatives |
 | `npm run cms` | Local photography CMS on 127.0.0.1 (see [docs/photography-cms.md](docs/photography-cms.md)) |
 
