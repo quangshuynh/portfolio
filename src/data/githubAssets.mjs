@@ -28,6 +28,8 @@ export const repositories = {
   homemade: { owner: 'quangshuynh', repo: 'homemade', commit: 'f8a8cc1a66bef923c3277040aa4f5546700aaa78' },
   'mover-git': { owner: 'quangshuynh', repo: 'mover-git', commit: 'cee70f926784ee8f3b247f2c971a10f42dfdf917' },
   'hymical-forms': { owner: 'hymical', repo: 'forms', commit: '4384419ce903528644d27fa41a8b90245ee04ecd' },
+  transcriber: { owner: 'quangshuynh', repo: 'transcriber', commit: 'c8404bf865c0c547116eeaf7a7863ff4284d4275' },
+  mediagrab: { owner: 'quangshuynh', repo: 'mediagrab', commit: '36de293b6b13a3e6a904b5050fdeafaff9b218d5' },
 };
 
 const COMMIT = /^[0-9a-f]{40}$/;

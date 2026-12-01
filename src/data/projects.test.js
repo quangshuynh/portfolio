@@ -25,7 +25,7 @@ test('curation: featured and secondary projects keep their ranked order', () => 
     'dashpilot', 'quangedit', '585dashcam585', 'hymical-forms', 'gitprofilelens', 'ordixa',
   ]);
   expect(moreProjects.map((project) => project.slug)).toEqual([
-    'scribekit', 'puzzlepress', 'flipper', 'autos-explained', 'chessed', 'devpulse', 'homemade', 'carebridge',
+    'transcriber', 'scribekit', 'puzzlepress', 'mediagrab', 'flipper', 'autos-explained', 'chessed', 'devpulse', 'homemade', 'carebridge',
   ]);
   // Off the page but kept in the data, so they can be restored.
   expect(projects.filter((project) => project.hidden).map((project) => project.slug)).toEqual([
