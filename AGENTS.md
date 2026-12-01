@@ -12,7 +12,8 @@ read it before changing projects or project assets.
 | `src/data/projects.mjs` | Single source of truth for homepage projects. Plain data, no asset imports (Node scripts read it). Array order is display order. |
 | `src/data/githubAssets.mjs` | One commit pin per public project repository; `githubAsset(key, path)` builds pinned jsDelivr URLs. |
 | `src/data/validateProjects.mjs` | Deterministic metadata checks, run by `npm test` and `check:assets`. |
-| `src/components/sections/projectMedia.jsx` | Video/screenshot gallery (opens on the product, never the logo); `homeLightbox.jsx` is the image trigger, fallback, and viewer. |
+| `src/components/sections/projectMedia.jsx` | Video/screenshot gallery (opens on the product, never the logo); the video player's error, retry, and slow-load handling; `homeLightbox.jsx` is the image trigger, fallback, and viewer. |
+| `scripts/prepare-project-videos.mjs`, `mp4-inspect.mjs`, `check-project-video.mjs` | Project videos are served by the site (`src/assets/video`, never hot-linked releases): `npm run prepare:videos` encodes them, `mp4-inspect.mjs` checks them offline in `npm test`, `npm run check:video` plays them in real engines. Rules and rationale in `docs/project-assets.md` (Project videos). |
 | `scripts/asset-refresh.mjs` | Logic for `npm run assets:refresh` (CLI: `refresh-project-assets.mjs`). |
 | `scripts/check-project-assets.mjs` | `npm run check:assets`: validation plus network probe of every remote image. |
 | `scripts/photography-responsive.mjs` | Build-time 1600 px photography derivative (from the viewer file, cached in `node_modules/.cache`); `npm run measure:photography` measures page, viewer and editor loading. |

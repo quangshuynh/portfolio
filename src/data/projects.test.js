@@ -1,10 +1,11 @@
 // @vitest-environment node
 import { readDerivatives } from '../../scripts/optimized-images.mjs';
+import { readVideos } from '../../scripts/project-videos.mjs';
 import { pinnedAssetUrl, repositories } from './githubAssets.mjs';
 import { featuredProjects, moreProjects, projects } from './projects.mjs';
 import { unusedPins, validateProjects } from './validateProjects.mjs';
 
-const derivatives = await readDerivatives();
+const derivatives = { ...(await readDerivatives()), videos: readVideos() };
 
 test('project data passes every deterministic asset and metadata check', () => {
   expect(validateProjects(projects, derivatives)).toEqual([]);
@@ -21,14 +22,15 @@ test('sections list every visible project exactly once, featured first, in array
 
 test('curation: featured and secondary projects keep their ranked order', () => {
   expect(featuredProjects.map((project) => project.slug)).toEqual([
-    'dashpilot', '585dashcam585', 'quangedit', 'hymical-forms', 'gitprofilelens', 'ordixa',
+    'dashpilot', 'quangedit', '585dashcam585', 'hymical-forms', 'gitprofilelens', 'ordixa',
   ]);
   expect(moreProjects.map((project) => project.slug)).toEqual([
-    'scribekit', 'puzzlepress', 'flipper', 'inboxsweep', 'devpulse', 'carebridge',
-    'chessed', 'casenotes', 'homemade', 'mover-git', '585photo585',
+    'scribekit', 'puzzlepress', 'flipper', 'autos-explained', 'chessed', 'devpulse', 'homemade', 'carebridge',
   ]);
-  // Off the page but kept in the data, so it can be restored.
-  expect(projects.filter((project) => project.hidden).map((project) => project.slug)).toEqual(['repo-radar']);
+  // Off the page but kept in the data, so they can be restored.
+  expect(projects.filter((project) => project.hidden).map((project) => project.slug)).toEqual([
+    'inboxsweep', 'casenotes', 'mover-git', '585photo585', 'repo-radar',
+  ]);
 });
 
 test('Ordixa replaces Business Data Automation with its current repository and brand', () => {
@@ -40,7 +42,7 @@ test('Ordixa replaces Business Data Automation with its current repository and b
   expect(ordixa.links.live).toBeUndefined();
   expect(ordixa.logo.source).toMatch(/\/gh\/quangshuynh\/ordixa@[0-9a-f]{40}\/docs\/images\/ordixa-logo2\.png$/);
   expect(ordixa.screenshots.map((shot) => shot.src.split('/').pop())).toEqual([
-    'workbook-summary.png', 'workbook-exceptions.png', 'workbook-change-summary.png', 'cli-demo-run.png',
+    'workbook-summary.png', 'workbook-exceptions.png', 'workbook-change-summary.png', 'cli-demo-run.png', 'workspace-results-reconcile.png',
   ]);
   // Public copy states the maturity honestly, never uses the old name, and
   // claims no web dashboard or customers.
@@ -50,13 +52,20 @@ test('Ordixa replaces Business Data Automation with its current repository and b
   expect(JSON.stringify(ordixa)).not.toMatch(/dashboard|customers|clients/i);
 });
 
-test('the Ordixa launch video is the tag-versioned release asset with a pinned poster', () => {
+test('the Ordixa launch video is served by this site, encoded from the tag-versioned release asset', () => {
   const { video } = projects.find((project) => project.slug === 'ordixa');
-  // launch.mp4 is a release attachment, which jsDelivr's GitHub endpoint cannot serve.
-  expect(video.src).toBe('https://github.com/quangshuynh/ordixa/releases/download/v2.0.0/launch.mp4');
+  // The release download redirects to short-lived storage serving application/octet-stream;
+  // the page plays the site's own encode instead and keeps the release as its source.
+  expect(video.src).toBeUndefined();
+  expect(video.file).toBe('ordixa-launch');
+  expect(video.source).toBe('https://github.com/quangshuynh/ordixa/releases/download/v2.0.0/launch.mp4');
   expect(video.page).toBe('https://github.com/quangshuynh/ordixa/releases/tag/v2.0.0');
   expect(video.poster).toMatch(/^https:\/\/cdn\.jsdelivr\.net\/gh\/quangshuynh\/ordixa@[0-9a-f]{40}\/docs\/media\/thumbnail\.jpg$/);
   expect(video).toMatchObject({ width: 1920, height: 1080, duration: 23 });
+  const encoded = derivatives.videos.get('ordixa-launch');
+  expect(encoded.video[0]).toMatchObject({ codec: 'avc1.640028', profileName: 'High', level: 4, width: 1920, height: 1080 });
+  expect(encoded.audio[0]).toMatchObject({ codec: 'mp4a.40.2', sampleRate: 48000, channels: 2 });
+  expect(encoded.faststart).toBe(true);
 });
 
 test('the public build never names private repositories or private hosts', () => {
@@ -76,7 +85,7 @@ test('DashPilot keeps its public name until the Worklane rebrand ships', () => {
 
 test('private repositories never get raw GitHub URLs', () => {
   const privateSlugs = projects.filter((entry) => entry.private).map((entry) => entry.slug);
-  expect(privateSlugs).toEqual(['585dashcam585', 'devpulse', '585photo585']);
+  expect(privateSlugs).toEqual(['585dashcam585', 'autos-explained', 'devpulse', '585photo585']);
   for (const slug of privateSlugs) {
     const project = projects.find((entry) => entry.slug === slug);
     expect(project.links.github).toBeUndefined();
@@ -90,13 +99,16 @@ describe('validator catches bad entries', () => {
   const problemsFor = (patch) => validateProjects([{ ...valid, ...patch }], derivatives);
   const shot = (patch) => ({ screenshots: [{ ...valid.screenshots[0], ...patch }, ...valid.screenshots.slice(1)] });
   const otherRepo = pinnedAssetUrl(repositories.ordixa, 'docs/images/workbook-summary.png');
+  // `file` names the real bundled encode (and its poster derivative), so the
+  // file checks run against it; everything else is fixture data.
   const video = {
-    src: 'https://github.com/quangshuynh/dashpilot/releases/download/v1.0.0/launch.mp4',
+    file: 'ordixa-launch',
+    source: 'https://github.com/quangshuynh/dashpilot/releases/download/v1.0.0/launch.mp4',
     page: 'https://github.com/quangshuynh/dashpilot/releases/tag/v1.0.0',
     poster: pinnedAssetUrl(repositories.dashpilot, 'docs/images/screenshots/work-workspace.png'),
     width: 1920,
     height: 1080,
-    duration: 30,
+    duration: 23,
     title: 'Fixture video',
     caption: 'A fixture video',
   };
@@ -124,9 +136,14 @@ describe('validator catches bad entries', () => {
     ['a demoted project that keeps a documentation link', { featured: false, detail: 'Supporting line.' }, /documentation links only render on featured cards/],
     ['a release link on a More project', { ...secondary, links: { ...secondary.links, release: `${valid.links.github}/releases/tag/v1.0.0` } }, /release links only render on featured cards/],
     ['a video on a More project', { ...secondary, video }, /videos only render on featured cards/],
-    ['a video from the latest release instead of a tag', { video: { ...video, src: 'https://github.com/quangshuynh/dashpilot/releases/latest/download/launch.mp4' } }, /tag-versioned GitHub release download/],
-    ['a video served from a branch', { video: { ...video, src: 'https://cdn.jsdelivr.net/gh/quangshuynh/dashpilot@main/launch.mp4' } }, /tag-versioned GitHub release download/],
-    ['a video from another repository', { video: { ...video, src: 'https://github.com/quangshuynh/ordixa/releases/download/v1.0.0/launch.mp4' } }, /video comes from quangshuynh\/ordixa/],
+    ['a video sourced from the latest release instead of a tag', { video: { ...video, source: 'https://github.com/quangshuynh/dashpilot/releases/latest/download/launch.mp4' } }, /tag-versioned GitHub release download/],
+    ['a video sourced from a branch', { video: { ...video, source: 'https://cdn.jsdelivr.net/gh/quangshuynh/dashpilot@main/launch.mp4' } }, /tag-versioned GitHub release download/],
+    ['a video from another repository', { video: { ...video, source: 'https://github.com/quangshuynh/ordixa/releases/download/v1.0.0/launch.mp4' } }, /video comes from quangshuynh\/ordixa/],
+    ['a hot-linked release video', { video: { ...video, src: video.source } }, /video src is not used: the site serves src\/assets\/video/],
+    ['a video file that was never encoded', { video: { ...video, file: 'no-such-video' } }, /src\/assets\/video\/no-such-video\.mp4 is missing; run npm run prepare:videos[\s\S]*no-such-video-poster\.webp is missing/],
+    ['a video length that differs from the file', { video: { ...video, duration: 30 } }, /video ordixa-launch\.mp4: runs 23\.\d+ s, projects\.mjs records 30 s/],
+    ['a video size that differs from the file', { video: { ...video, width: 1280, height: 720 } }, /video ordixa-launch\.mp4: video is 1920x1080, projects\.mjs records 1280x720/],
+    ['a square video with a 16:9 poster', { video: { ...video, width: 1080, height: 1080 } }, /ordixa-launch-poster\.webp is 1280x720, a different shape from the 1080x1080 video/],
     ['a video page for a different tag', { video: { ...video, page: 'https://github.com/quangshuynh/dashpilot/releases/tag/v9.9.9' } }, /release page for tag v1\.0\.0/],
     ['an unpinned video poster', { video: { ...video, poster: 'https://raw.githubusercontent.com/quangshuynh/dashpilot/main/poster.jpg' } }, /video poster is not a commit-pinned/],
     ['too few facts on a featured project', { facts: ['One fact'] }, /two to four facts/],
@@ -158,7 +175,7 @@ describe('validator catches bad entries', () => {
     expect(validateProjects([resized], derivatives).join('\n')).toMatch(/screenshot 1 records 1600x\d+, but 585dashcam585-storefront\.webp is \d+x\d+/);
   });
 
-  test('accepts a tag-versioned release video on a featured project', () => {
+  test('accepts a same-origin video encoded from a tag-versioned release on a featured project', () => {
     expect(problemsFor({ video })).toEqual([]);
   });
 

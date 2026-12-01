@@ -435,17 +435,25 @@
 .gallery-controls button:hover { color: var(--text-primary); }
 .gallery-controls button[aria-pressed='true'] { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 2px 0 var(--accent); }
 
-/* Project video (ProjectVideo): poster, player, and fallback share one 16:9
-   frame sized from the video's width/height, so nothing shifts between them. */
+/* Project video (ProjectVideo): poster, player, and fallback share one frame
+   whose aspect ratio comes from the video's width/height (inline style), so
+   nothing shifts between them. */
 .gallery-stage--video { place-items: stretch; }
-.project-video { display: grid; gap: .75rem; width: 100%; margin: 0; }
+.project-video { display: grid; gap: .75rem; width: 100%; min-width: 0; margin: 0; }
 .project-video__frame {
   position: relative;
+  /* Always the column's width: as a grid item with an aspect ratio, a frame
+     made taller by its content would otherwise widen past a phone's screen. */
+  width: 100%;
+  min-width: 0;
   overflow: hidden;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-sm);
   background: var(--surface-elevated);
 }
+/* A failure message may need more height than the video on a narrow phone:
+   the frame grows to fit it instead of clipping it. */
+.project-video__frame--failed { overflow: visible; }
 .project-video__frame img,
 .project-video__frame video {
   display: block;
@@ -489,17 +497,53 @@
 .project-video__play svg { width: .8em; height: .8em; }
 .project-video__poster:hover .project-video__play,
 .project-video__poster:focus-visible .project-video__play { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); }
-.project-video__fallback img { filter: blur(2px) brightness(.45); }
-.project-video__fallback p {
-  position: absolute;
-  inset: auto 1rem 50% 1rem;
-  margin: 0;
+/* Poster and message stack in one grid cell; the cell is as tall as the
+   taller of the two. */
+.project-video__fallback { display: grid; min-height: 100%; border-radius: inherit; }
+.project-video__fallback > * { grid-area: 1 / 1; }
+.project-video__fallback img { border-radius: inherit; filter: blur(2px) brightness(.4); }
+.project-video__fallback-body {
+  /* Positioned so it paints above the poster, whose filter makes it a stacking context. */
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .75rem;
+  padding: 1rem;
   color: #fff;
   text-align: center;
-  transform: translateY(50%);
 }
-.project-video__fallback a { display: inline-flex; align-items: center; gap: .35em; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
-.project-video__fallback a svg { position: static; width: .8em; height: .8em; }
+.project-video__actions { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem 1rem; }
+.project-video__actions button,
+.project-video__file {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  min-height: 2.75rem;
+  padding: 0 .9rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.project-video__actions button:hover,
+.project-video__file:hover { border-color: var(--accent); color: var(--accent); }
+.project-video__fallback .project-video__actions button:hover,
+.project-video__fallback .project-video__file:hover { color: #fff; background: rgb(255 255 255 / .12); }
+.project-video__actions svg { width: .8em; height: .8em; flex: none; }
+/* Slow-loading and blocked-playback notes sit under the player, never over its controls. */
+.project-video__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  color: var(--text-secondary);
+  font-size: var(--step--1);
+}
 .project-video__caption {
   display: flex;
   flex-wrap: wrap;

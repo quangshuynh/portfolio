@@ -112,8 +112,8 @@ describe('expected assets', () => {
     expect(expected.ordixa).toContainEqual(expect.objectContaining({
       path: 'docs/images/workbook-summary.png', kind: 'screenshot', width: ordixa.screenshots[0].width, height: ordixa.screenshots[0].height,
     }));
-    // The release video itself is not in the repository; its poster is, with the video's size.
-    expect(expected.ordixa).toContainEqual({ path: 'docs/media/thumbnail.jpg', slug: 'ordixa', kind: 'poster', width: ordixa.video.width, height: ordixa.video.height });
+    // The video is served by this site; its poster's original is checked like a logo, with no recorded size.
+    expect(expected.ordixa).toContainEqual({ path: 'docs/media/thumbnail.jpg', slug: 'ordixa', kind: 'poster' });
     const remote = projects.filter((project) => !project.hidden)
       .flatMap((project) => [project.logo?.source, project.video?.poster, ...(project.screenshots ?? []).map((shot) => shot.src)]).filter(Boolean);
     expect(Object.values(expected).flat()).toHaveLength(new Set(remote).size);
@@ -235,6 +235,14 @@ describe('planning a refresh', () => {
   test('asks for prepare:images when the logo changed', async () => {
     const { deps } = fakeGithub({ files: allPresent, compare: ['docs/images/demo-logo.png'] });
     expect((await planRepository('demo', pin, assets, deps)).notes).toContain('logo changed: run npm run prepare:images to regenerate its WebP derivative');
+  });
+
+  test('asks for prepare:images when a video poster changed, whatever its size', async () => {
+    const posterAssets = [...assets, { path: 'docs/media/poster.jpg', slug: 'demo', kind: 'poster' }];
+    const { deps } = fakeGithub({ files: { ...allPresent, 'docs/media/poster.jpg': { width: 1280, height: 720, format: 'jpeg' } }, compare: ['docs/media/poster.jpg'] });
+    const plan = await planRepository('demo', pin, posterAssets, deps);
+    expect(plan.notes).toContain('video poster changed: run npm run prepare:images to regenerate its WebP derivative');
+    expect(plan.dimensions).toEqual([]);
   });
 });
 
@@ -380,13 +388,11 @@ describe('writing screenshot sizes', () => {
     expect(changedLines(applyDimensions(source, 'flipper', updates))).toHaveLength(flipper.screenshots.length * 2);
   });
 
-  test('changes only the video size when its poster is resized', () => {
+  test('never rewrites a video size from its poster: the video file records its own', () => {
     const { video } = projects.find((project) => project.slug === 'ordixa');
-    const next = applyDimensions(source, 'ordixa', [
+    expect(() => applyDimensions(source, 'ordixa', [
       { path: 'docs/media/thumbnail.jpg', from: { width: video.width, height: video.height }, to: { width: 1280, height: 720 } },
-    ]);
-    expect(changedLines(next).map(([line]) => line.trim())).toEqual(['width: 1280,', 'height: 720,']);
-    expect(next.slice(next.indexOf('docs/media/thumbnail.jpg'), next.indexOf('docs/media/thumbnail.jpg') + 120)).toContain('width: 1280');
+    ])).toThrow(/expected one screenshot src in projects\.mjs, found 0/);
   });
 
   test('refuses to write when the recorded size is not what the plan saw', () => {
@@ -396,7 +402,7 @@ describe('writing screenshot sizes', () => {
 
   test('refuses unknown or ambiguous screenshots and invalid sizes', () => {
     const size = { from: { width: 1, height: 1 }, to: { width: 2, height: 2 } };
-    expect(() => applyDimensions(source, 'flipper', [{ path: 'docs/images/nope.png', ...size }])).toThrow(/expected one screenshot src or video poster in projects\.mjs, found 0/);
+    expect(() => applyDimensions(source, 'flipper', [{ path: 'docs/images/nope.png', ...size }])).toThrow(/expected one screenshot src in projects\.mjs, found 0/);
     // The logo source is not a screenshot entry.
     expect(() => applyDimensions(source, 'flipper', [{ path: 'docs/images/flipper-logo2.png', ...size }])).toThrow(/found 0/);
     const twice = `${source}\nconst x = [{ src: githubAsset('flipper', '${researchPath}'), width: 1, height: 1 }];`;

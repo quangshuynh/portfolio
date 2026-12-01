@@ -1,11 +1,14 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { FaExternalLinkAlt, FaPlay } from 'react-icons/fa';
+import { FaExternalLinkAlt, FaPlay, FaRedo } from 'react-icons/fa';
 import { HomeImageTrigger } from '../utilities/homeLightbox';
 
 // Display-sized WebP derivatives written by `npm run prepare:images`: every
-// project logo plus the screenshots of private repositories.
+// project logo, video poster, and the screenshots of private repositories.
 const optimizedImages = import.meta.glob('../../assets/optimized/*.webp', { eager: true, import: 'default' });
+// Project videos encoded by `npm run prepare:videos`. The build serves them from
+// this site under content-hashed URLs, as video/mp4 with byte ranges.
+const bundledVideos = import.meta.glob('../../assets/video/*.mp4', { eager: true, query: '?url', import: 'default' });
 
 /**
  * resolves a bundled derivative by file name
@@ -70,34 +73,136 @@ const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion:
 export const formatDuration = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 /**
+ * resolves a project video to the URL the site serves it from
+ * :param video: project video entry
+ * :returns: bundled MP4 URL, or undefined when src/assets/video has no such file
+ */
+export function videoSource(video) {
+  return bundledVideos[`../../assets/video/${video.file}.mp4`];
+}
+
+/**
+ * resolves a project video's poster: its same-origin derivative, else the pinned original
+ * :param video: project video entry
+ * :returns: image URL
+ */
+export function videoPoster(video) {
+  return optimizedImage(`${video.file}-poster`) ?? video.poster;
+}
+
+// How long playing video may go without moving before the player offers a
+// retry and the file itself. Progress is watched directly: engines do not all
+// report a stall with a 'waiting' event.
+export const SLOW_VIDEO_MS = 12_000;
+const PROGRESS_CHECK_MS = 1_000;
+
+// HTMLMediaElement error codes, in words a visitor can act on.
+const MEDIA_ERRORS = {
+  1: 'Loading the video was interrupted.',
+  2: 'The video stopped loading because of a network problem.',
+  3: 'This browser could not decode the video.',
+  4: 'This browser could not load the video file.',
+};
+
+/**
  * renders a project video behind its poster: only the poster is fetched until
  * the visitor presses play, so the page never downloads video it does not
  * show. Sound only ever starts from that press; with reduced motion the player
- * loads paused instead. If the browser cannot play the file, a link to the
- * release page takes its place.
+ * loads paused instead. A load that fails says why and offers a retry and the
+ * file itself; one that stalls on a slow connection offers the same without
+ * stopping it.
  * :param project: project entry with a `video`
  * :returns: video figure markup
  */
 export function ProjectVideo({ project }) {
   const { video } = project;
+  const src = videoSource(video);
+  const poster = videoPoster(video);
   const [stage, setStage] = useState('poster');
+  // A new key per attempt gives a retry a fresh element and a fresh request.
+  const [attempt, setAttempt] = useState(0);
+  const [problem, setProblem] = useState('');
+  const [notice, setNotice] = useState('');
   const player = useRef(null);
+  const retry = useRef(null);
+  const watchdog = useRef(0);
+  const lastProgress = useRef({ time: 0, at: 0 });
   const label = `${video.title} (${formatDuration(video.duration)}, with sound)`;
+
+  const clearSlow = () => setNotice((current) => (current === 'slow' ? '' : current));
+  const stopWatching = () => {
+    clearInterval(watchdog.current);
+    watchdog.current = 0;
+  };
+  useEffect(() => stopWatching, []);
+
+  // While the video is meant to be playing, notice when its clock stops.
+  const watchProgress = () => {
+    stopWatching();
+    lastProgress.current = { time: player.current?.currentTime ?? 0, at: Date.now() };
+    watchdog.current = setInterval(() => {
+      const element = player.current;
+      if (!element || element.paused || element.ended) return;
+      if (element.currentTime !== lastProgress.current.time) {
+        lastProgress.current = { time: element.currentTime, at: Date.now() };
+        clearSlow();
+      } else if (Date.now() - lastProgress.current.at >= SLOW_VIDEO_MS) {
+        setNotice('slow');
+      }
+    }, PROGRESS_CHECK_MS);
+  };
+  const halted = () => {
+    stopWatching();
+    clearSlow();
+  };
 
   const start = () => {
     // Mount the player inside the click so play() keeps the user gesture
     // (Safari drops it across an effect), and move focus off the vanished button.
-    flushSync(() => setStage('player'));
-    player.current?.focus({ preventScroll: true });
-    if (!prefersReducedMotion()) player.current?.play()?.catch(() => {});
+    stopWatching();
+    flushSync(() => {
+      setStage('player');
+      setAttempt((count) => count + 1);
+      setProblem('');
+      setNotice('');
+    });
+    const element = player.current;
+    element?.focus({ preventScroll: true });
+    if (!element || prefersReducedMotion()) return;
+    element.play()?.catch((error) => {
+      // NotAllowedError: the browser wants a press on its own play control.
+      // AbortError (a retry or tab switch replaced the load) and
+      // NotSupportedError (also reported by the error event) need nothing here.
+      if (error?.name === 'NotAllowedError') setNotice('blocked');
+    });
   };
+
+  const fail = () => {
+    const hadFocus = Boolean(player.current) && document.activeElement === player.current;
+    stopWatching();
+    flushSync(() => {
+      setProblem(MEDIA_ERRORS[player.current?.error?.code] ?? 'The video could not be played.');
+      setNotice('');
+      setStage('failed');
+    });
+    if (hadFocus) retry.current?.focus({ preventScroll: true });
+  };
+
+  const openFile = (
+    <a className="project-video__file" href={src} type="video/mp4" target="_blank" rel="noreferrer">
+      Open the video file <FaExternalLinkAlt aria-hidden="true" />
+    </a>
+  );
 
   return (
     <figure className="project-video">
-      <div className="project-video__frame">
+      <div
+        className={`project-video__frame${stage === 'failed' ? ' project-video__frame--failed' : ''}`}
+        style={{ aspectRatio: `${video.width} / ${video.height}` }}
+      >
         {stage === 'poster' && (
           <button type="button" className="project-video__poster" onClick={start} aria-label={`Play ${label}`}>
-            <img src={video.poster} width={video.width} height={video.height} alt="" loading="lazy" decoding="async" />
+            <img src={poster} width={video.width} height={video.height} alt="" loading="lazy" decoding="async" />
             <span className="project-video__play" aria-hidden="true">
               <FaPlay />
               <span>Play <span className="mono">{formatDuration(video.duration)}</span></span>
@@ -106,9 +211,10 @@ export function ProjectVideo({ project }) {
         )}
         {stage === 'player' && (
           <video
+            key={attempt}
             ref={player}
-            src={video.src}
-            poster={video.poster}
+            src={src}
+            poster={poster}
             width={video.width}
             height={video.height}
             controls
@@ -118,21 +224,43 @@ export function ProjectVideo({ project }) {
             playsInline
             preload="metadata"
             aria-label={video.title}
-            onError={() => setStage('failed')}
+            // Only playback the visitor asked for can be slow: a paused player
+            // (reduced motion, or iOS deferring the load) is just idle.
+            onPlay={watchProgress}
+            onPlaying={() => setNotice((current) => (current === 'blocked' ? '' : current))}
+            onPause={halted}
+            onEnded={halted}
+            onError={fail}
           >
-            <a href={video.page} target="_blank" rel="noreferrer">Watch {video.title} on GitHub</a>
+            <a href={src}>Open {video.title} (MP4)</a>
           </video>
         )}
         {stage === 'failed' && (
           <div className="project-video__fallback" role="status">
-            <img src={video.poster} width={video.width} height={video.height} alt="" loading="lazy" decoding="async" />
-            <p>
-              The video cannot play here.{' '}
-              <a href={video.page} target="_blank" rel="noreferrer">Watch it on GitHub <FaExternalLinkAlt aria-hidden="true" /></a>
-            </p>
+            <img src={poster} width={video.width} height={video.height} alt="" loading="lazy" decoding="async" />
+            <div className="project-video__fallback-body">
+              <p>{problem}</p>
+              <div className="project-video__actions">
+                <button ref={retry} type="button" onClick={start}>
+                  <FaRedo aria-hidden="true" /> Try again
+                </button>
+                {openFile}
+              </div>
+            </div>
           </div>
         )}
       </div>
+      {notice && (
+        <p className="project-video__notice" role="status">
+          {notice === 'slow' ? 'The video is slow to load on this connection.' : 'Playback did not start. Press play on the video.'}
+          {notice === 'slow' && (
+            <span className="project-video__actions">
+              <button type="button" onClick={start}><FaRedo aria-hidden="true" /> Try again</button>
+              {openFile}
+            </span>
+          )}
+        </p>
+      )}
       <figcaption className="project-video__caption">
         <span>{video.caption}</span>
         <a className="text-link" href={video.page} target="_blank" rel="noreferrer" aria-label={`Open ${video.title} on GitHub`}>
