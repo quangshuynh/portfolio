@@ -1,20 +1,23 @@
-// Network check for every remote project image and video: `npm run check:assets`.
+// Network check for every remote project image: `npm run check:assets`.
 //
-// Runs the deterministic validator first, then requests each commit-pinned
+// Runs the deterministic validator first (including the offline checks of
+// each bundled video in src/assets/video), then requests each commit-pinned
 // jsDelivr URL. A definite answer that the asset is broken (4xx, a non-image
 // content type) fails the run. Being unable to reach the CDN at all (offline,
 // timeout, 5xx) only warns, so a CDN hiccup never blocks local work or CI.
-// Release videos are probed with a 1 KB range request (never downloaded in
-// full): the file must exist, answer byte ranges (needed for seeking and
-// Safari), and start like an MP4/WebM file.
+// Videos are served by the site itself; their recorded release source is
+// probed with a 1 KB range request only to show it still exists (a missing
+// source warns: the site keeps playing its own encode).
 import { projects } from '../src/data/projects.mjs';
 import { unusedPins, validateProjects } from '../src/data/validateProjects.mjs';
 import { readDerivatives } from './optimized-images.mjs';
+import { readVideos } from './project-videos.mjs';
 
 const LARGE_BYTES = 1024 * 1024;
 const TIMEOUT_MS = 20_000;
 
-const problems = validateProjects(projects, await readDerivatives());
+const bundledVideos = readVideos();
+const problems = validateProjects(projects, { ...(await readDerivatives()), videos: bundledVideos });
 unusedPins(projects).forEach((key) => problems.push(`githubAssets.mjs: ${key} is pinned but no project uses it; remove the pin`));
 if (problems.length) {
   console.error(`Project data is invalid:\n  ${problems.join('\n  ')}`);
@@ -35,11 +38,11 @@ async function probe(url) {
   return { status: response.status, type: response.headers.get('content-type') ?? '', bytes, cache: response.headers.get('cache-control') ?? '' };
 }
 
-const videos = projects.filter((project) => !project.hidden && project.video).map((project) => [project.slug, project.video.src]);
+const videos = projects.filter((project) => !project.hidden && project.video).map((project) => [project.slug, project.video.source, project.video.file]);
 
 /**
- * requests the first kilobyte of a release video, following GitHub's redirect
- * to its signed storage URL
+ * requests the first kilobyte of a video's release source, following GitHub's
+ * redirect to its signed storage URL
  * :param url: release download URL
  * :returns: { status, total, signature } where signature names the container the bytes start with
  */
@@ -70,16 +73,20 @@ await Promise.all(urls.map(async ([slug, what, url]) => {
   }
 }));
 
-await Promise.all(videos.map(async ([slug, url]) => {
+await Promise.all(videos.map(async ([slug, url, file]) => {
+  const encoded = bundledVideos.get(file);
+  if (encoded) {
+    const [video] = encoded.video;
+    console.log(`video ${slug}: served by the site as ${file}.mp4, ${(encoded.bytes / 1024 / 1024).toFixed(1)} MB, ${video.codec} + ${encoded.audio[0]?.codec ?? 'no audio'}, faststart (loaded only when played)`);
+  }
   try {
     const { status, total, signature } = await probeVideo(url);
-    if (status >= 500) return void warnings.push(`${slug} video: HTTP ${status} (not checked) ${url}`);
-    if (status !== 206 && status !== 200) return void failures.push(`${slug} video: HTTP ${status} ${url}`);
-    if (status === 200) warnings.push(`${slug} video: the host ignored the byte range; seeking may not work and Safari may refuse to play it`);
-    if (signature !== url.split('.').pop()) return void failures.push(`${slug} video: does not start like a ${url.split('.').pop()} file (${signature}) ${url}`);
-    console.log(`video ${slug}: ${(total / 1024 / 1024).toFixed(1)} MB, byte ranges ${status === 206 ? 'supported' : 'not supported'} (loaded only when played)`);
+    if (status >= 400 && status < 500) return void warnings.push(`${slug} video source: HTTP ${status}; the release attachment is gone, so prepare:videos needs --input next time ${url}`);
+    if (status !== 206 && status !== 200) return void warnings.push(`${slug} video source: HTTP ${status} (not checked) ${url}`);
+    if (signature === 'unknown') return void warnings.push(`${slug} video source: does not start like a video file ${url}`);
+    console.log(`video ${slug}: release source ${(total / 1024 / 1024).toFixed(1)} MB still available`);
   } catch (error) {
-    warnings.push(`${slug} video: unreachable (${error.cause?.code ?? error.name}) ${url}`);
+    warnings.push(`${slug} video source: unreachable (${error.cause?.code ?? error.name}) ${url}`);
   }
 }));
 

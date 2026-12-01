@@ -5,7 +5,7 @@ import { isPinnedGithubAsset, pinnedAssetUrl } from '../../data/githubAssets.mjs
 import { featuredProjects, projects } from '../../data/projects.mjs';
 import FeaturedProjects from './featuredProjects';
 import MoreProjects from './moreProjects';
-import { imageSource, ProjectGallery, ProjectScreenshot, ProjectVisual } from './projectMedia';
+import { imageSource, ProjectGallery, ProjectScreenshot, ProjectVisual, videoPoster, videoSource } from './projectMedia';
 
 const project = (slug) => projects.find((entry) => entry.slug === slug);
 const withLightbox = (ui) => render(<HomeLightboxProvider>{ui}</HomeLightboxProvider>);
@@ -170,10 +170,13 @@ describe('gallery (real project data)', () => {
 });
 
 describe('project video (fixture data)', () => {
+  // `file` names a real bundled MP4 (the components resolve it through the
+  // build), but every other field is fixture data.
   const videoFixture = {
     ...fixture,
     video: {
-      src: 'https://github.com/example/fixture/releases/download/v1.0.0/launch.mp4',
+      file: 'ordixa-launch',
+      source: 'https://github.com/example/fixture/releases/download/v1.0.0/launch.mp4',
       page: 'https://github.com/example/fixture/releases/tag/v1.0.0',
       poster: pinnedAssetUrl(fixturePin, 'docs/media/poster.jpg'),
       width: 1920,
@@ -197,7 +200,7 @@ describe('project video (fixture data)', () => {
     window.matchMedia = matchMedia;
   });
 
-  test('opens on the video tab, showing only a lazy poster: no video element, no video request', () => {
+  test('opens on the video tab, showing only a lazy same-origin poster: no video element, no video request', () => {
     withLightbox(<ProjectGallery project={videoFixture} />);
     const group = screen.getByRole('group', { name: 'Fixture gallery' });
     expect(within(group).getAllByRole('button').map((button) => button.textContent)).toEqual(['Video', 'One', 'Two', 'Three']);
@@ -206,7 +209,9 @@ describe('project video (fixture data)', () => {
 
     const play = screen.getByRole('button', { name: 'Play Fixture launch video (1:23, with sound)' });
     const poster = play.querySelector('img');
-    expect(poster).toHaveAttribute('src', videoFixture.video.poster);
+    // The site's own 1280px derivative, not the full-size repository original.
+    expect(poster).toHaveAttribute('src', videoPoster(videoFixture.video));
+    expect(poster.getAttribute('src')).toMatch(/^\/.*ordixa-launch-poster.*\.webp$/);
     expect(poster).toHaveAttribute('loading', 'lazy');
     // Intrinsic size reserves the 16:9 box before the poster arrives.
     expect(poster).toHaveAttribute('width', '1920');
@@ -215,13 +220,15 @@ describe('project video (fixture data)', () => {
     expect(screen.getByRole('link', { name: 'Open Fixture launch video on GitHub' })).toHaveAttribute('href', videoFixture.video.page);
   });
 
-  test('pressing play mounts an inline, metadata-only player with controls, focuses it, and starts it', () => {
+  test('pressing play mounts an inline, metadata-only player for the same-origin file, focuses it, and starts it', () => {
     withLightbox(<ProjectGallery project={videoFixture} />);
     fireEvent.click(screen.getByRole('button', { name: /^Play Fixture launch video/ }));
 
     const video = document.querySelector('video');
-    expect(video).toHaveAttribute('src', videoFixture.video.src);
-    expect(video).toHaveAttribute('poster', videoFixture.video.poster);
+    expect(video).toHaveAttribute('src', videoSource(videoFixture.video));
+    // Served by the site itself, never a GitHub release redirect.
+    expect(video.getAttribute('src')).toMatch(/^\/.*ordixa-launch.*\.mp4$/);
+    expect(video).toHaveAttribute('poster', videoPoster(videoFixture.video));
     expect(video).toHaveAttribute('controls');
     expect(video).toHaveAttribute('playsinline');
     expect(video).toHaveAttribute('preload', 'metadata');
@@ -270,6 +277,9 @@ test('the Ordixa case file leads with its launch video, release link, and honest
   expect(card).toHaveAttribute('id', 'project-ordixa');
   expect(within(card).getByRole('button', { name: 'Play Ordixa v2.0.0 launch video (0:23, with sound)' })).toBeInTheDocument();
   expect(card.querySelector('video')).toBeNull();
+  // The video and its poster are this site's own files.
+  expect(videoSource(ordixa.video)).toMatch(/^\/.*ordixa-launch.*\.mp4$/);
+  expect(within(card).getByRole('button', { name: /^Play Ordixa/ }).querySelector('img').getAttribute('src')).toMatch(/^\/.*ordixa-launch-poster.*\.webp$/);
   expect(card).toHaveTextContent(/fictional demo data/);
   expect(within(card).getByRole('link', { name: 'View Ordixa code' })).toHaveAttribute('href', 'https://github.com/quangshuynh/ordixa');
   expect(within(card).getByRole('link', { name: 'Open Ordixa release notes' })).toHaveAttribute('href', ordixa.links.release);

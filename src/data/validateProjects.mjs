@@ -1,13 +1,16 @@
 // Deterministic checks on src/data/projects.mjs. Runs in `npm test` (and so in
 // CI) with no network access; `npm run check:assets` reuses it before probing
 // the remote URLs. Returns a list of human-readable problems (empty when valid).
+import { videoProblems } from '../../scripts/mp4-inspect.mjs';
 import { parsePinnedGithubAsset, repositories } from './githubAssets.mjs';
 import { PROJECT_CATEGORIES } from './projects.mjs';
 
 const LINK_HOSTS = /^https:\/\/([\w-]+\.)*(github\.com|github\.io|vercel\.app|585dashcam585\.com|585photo585\.com|quanghuynh\.com)(\/|$)/;
 const REPOSITORY_URL = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)$/;
-// A video is a GitHub release attachment at a fixed tag (never /releases/latest/).
-const RELEASE_VIDEO = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/releases\/download\/([\w.-]+)\/[\w.-]+\.(mp4|webm)$/;
+// A video's source is a GitHub release attachment at a fixed tag (never
+// /releases/latest/); the site serves its own encode of it.
+const RELEASE_VIDEO = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/releases\/download\/([\w.-]+)\/[\w.-]+\.(mp4|mov|webm)$/;
+const FILE_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const blank = (value) => typeof value !== 'string' || value.trim() === '';
 const positiveInteger = (value) => Number.isInteger(value) && value > 0;
@@ -16,11 +19,12 @@ const sameRepo = (a, b) => `${a.owner}/${a.repo}`.toLowerCase() === `${b.owner}/
 /**
  * validates project metadata and asset references
  * :param projects: project entries
- * :param options: { optimizedFiles, derivativeSizes } where optimizedFiles is the set of
- *   derivative names in src/assets/optimized and derivativeSizes maps a name to its { width, height }
+ * :param options: { optimizedFiles, derivativeSizes, videos } where optimizedFiles is the set of
+ *   derivative names in src/assets/optimized, derivativeSizes maps a name to its { width, height },
+ *   and videos maps a src/assets/video file name to its inspectMp4() description
  * :returns: array of problem strings
  */
-export function validateProjects(projects, { optimizedFiles, derivativeSizes } = {}) {
+export function validateProjects(projects, { optimizedFiles, derivativeSizes, videos } = {}) {
   const problems = [];
   const seen = { slug: new Set(), name: new Set(), src: new Set(), local: new Set() };
   const repoUrls = new Set(Object.values(repositories).map(({ owner, repo }) => `https://github.com/${owner}/${repo}`));
@@ -108,14 +112,26 @@ export function validateProjects(projects, { optimizedFiles, derivativeSizes } =
     if (project.video) {
       const { video } = project;
       if (!project.featured) fail('videos only render on featured cards');
-      const asset = video.src?.match(RELEASE_VIDEO);
-      if (!asset) fail(`video src must be a tag-versioned GitHub release download (https://github.com/OWNER/REPO/releases/download/TAG/FILE.mp4): ${video.src}`);
+      // Served by this site, never hot-linked: release downloads redirect to
+      // short-lived storage that answers application/octet-stream.
+      if (video.src !== undefined) fail('video src is not used: the site serves src/assets/video/<file>.mp4 (record the release attachment as source)');
+      if (blank(video.file) || !FILE_NAME.test(video.file)) fail('video needs a file name (lowercase words joined by hyphens) for src/assets/video/<file>.mp4');
+      else if (videos && !videos.has(video.file)) fail(`video file src/assets/video/${video.file}.mp4 is missing; run npm run prepare:videos`);
+      else if (videos) videoProblems(videos.get(video.file), video).forEach((problem) => fail(`video ${video.file}.mp4: ${problem}`));
+      const asset = video.source?.match(RELEASE_VIDEO);
+      if (!asset) fail(`video source must be a tag-versioned GitHub release download (https://github.com/OWNER/REPO/releases/download/TAG/FILE.mp4): ${video.source}`);
       else {
         if (!ownRepo || !sameRepo({ owner: asset[1], repo: asset[2] }, { owner: ownRepo[1], repo: ownRepo[2] })) fail(`video comes from ${asset[1]}/${asset[2]}, not the project's own repository`);
         if (video.page !== `https://github.com/${asset[1]}/${asset[2]}/releases/tag/${asset[3]}`) fail(`video page must be the release page for tag ${asset[3]}: ${video.page}`);
       }
       if (blank(video.poster)) fail('video needs a poster');
       else checkPinned('video poster', video.poster);
+      const posterName = `${video.file}-poster`;
+      if (!blank(video.file) && optimizedFiles && !optimizedFiles.has(posterName)) fail(`video poster derivative ${posterName}.webp is missing; run npm run prepare:images`);
+      const posterSize = derivativeSizes?.get(posterName);
+      if (posterSize && positiveInteger(video.width) && positiveInteger(video.height) && Math.abs(posterSize.width / posterSize.height - video.width / video.height) > 0.01) {
+        fail(`video poster ${posterName}.webp is ${posterSize.width}x${posterSize.height}, a different shape from the ${video.width}x${video.height} video`);
+      }
       if (!(positiveInteger(video.width) && positiveInteger(video.height))) fail('video needs integer width and height to reserve layout space');
       if (!positiveInteger(video.duration)) fail('video needs a duration in whole seconds');
       if (blank(video.title)) fail('video needs a title');

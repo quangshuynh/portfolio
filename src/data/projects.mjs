@@ -8,9 +8,11 @@
 //   so delete entries that must not be public). See docs/PROJECT_MAINTENANCE.md.
 // - Screenshots of public projects are commit-pinned jsDelivr URLs built by
 //   githubAsset(); see docs/project-assets.md.
-// - A `video` is a file attached to a GitHub release (jsDelivr cannot serve
-//   release assets), referenced by its tag-versioned download URL. Its poster is
-//   a commit-pinned repository image like any screenshot.
+// - A `video` is served by this site itself: `npm run prepare:videos` encodes
+//   the release attachment recorded as `video.source` into
+//   src/assets/video/<video.file>.mp4, which the build ships same-origin under a
+//   hashed URL. Its poster is a commit-pinned repository image, served as the
+//   `<video.file>-poster` WebP derivative that `npm run prepare:images` writes.
 // - Logos are tiny on the page, so they are served as display-sized WebP
 //   derivatives (`logo.file` in src/assets/optimized). `logo.source` records the
 //   pinned GitHub original that `npm run prepare:images` derives them from.
@@ -29,7 +31,7 @@ export const PROJECT_CATEGORIES = ['Native Applications', 'Developer Tools & Aut
 
 /** @typedef {{ src?: string, local?: string, width: number, height: number, alt: string, caption: string, label?: string }} ProjectImage */
 /** @typedef {{ file: string, source?: string, width?: number, height?: number, alt: string, className?: string, trim?: boolean }} ProjectLogo */
-/** @typedef {{ src: string, file?: string, source?: string, page: string, poster: string, width: number, height: number, duration: number, title: string, caption: string }} ProjectVideo */
+/** @typedef {{ file: string, source: string, page: string, poster: string, width: number, height: number, duration: number, title: string, caption: string }} ProjectVideo */
 /**
  * @typedef {object} Project
  * @property {string} slug lowercase id; `#project-<slug>` anchor and the usual githubAssets.mjs key
@@ -287,11 +289,10 @@ export const projects = [
     ],
     technologies: ['Python', 'pandas', 'openpyxl', 'TOML', 'CSV & Excel', 'pytest', 'GitHub Actions'],
     links: { github: 'https://github.com/quangshuynh/ordixa', release: 'https://github.com/quangshuynh/ordixa/releases/tag/v2.0.0' },
-    // launch.mp4 is attached to the v2.0.0 release, not committed (6.9 MB), so
-    // jsDelivr cannot serve it; the tag-versioned release URL is the stable one.
+    // Encoded from the v2.0.0 release attachment and served from this site:
+    // the release URL redirects to short-lived storage that answers
+    // application/octet-stream, which phones cannot be relied on to play.
     video: {
-      src: 'https://github.com/quangshuynh/ordixa/releases/download/v2.0.0/launch.mp4',
-      // npm run prepare:videos encodes the release attachment into src/assets/video/<file>.mp4.
       file: 'ordixa-launch',
       source: 'https://github.com/quangshuynh/ordixa/releases/download/v2.0.0/launch.mp4',
       page: 'https://github.com/quangshuynh/ordixa/releases/tag/v2.0.0',

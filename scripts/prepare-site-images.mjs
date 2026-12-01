@@ -52,9 +52,19 @@ const projectLogos = projects
     { trim: project.logo.trim },
   ]);
 
+// Video posters fill a gallery frame at most ~640 CSS px wide, so 1280 px
+// covers 2x screens; the site serves them itself instead of the full-size
+// repository original.
+const VIDEO_POSTER_WIDTH = 1280;
+const videoPosters = projects
+  .filter((project) => project.video?.poster)
+  .map((project) => [project.video.poster, `${project.video.file}-poster`, VIDEO_POSTER_WIDTH, 'poster']);
+
 const encodings = {
   lossless: { lossless: true, effort: 6 },
   lossy: { quality: 90, alphaQuality: 100, smartSubsample: true, effort: 6 },
+  // Shown only until playback starts, so a lighter encode than screenshots.
+  poster: { quality: 82, smartSubsample: true, effort: 6 },
 };
 
 async function readSource(source) {
@@ -65,7 +75,7 @@ async function readSource(source) {
 }
 
 await mkdir(outDir, { recursive: true });
-for (const [source, name, edge, encoding, options = {}] of [...localImages, ...projectLogos]) {
+for (const [source, name, edge, encoding, options = {}] of [...localImages, ...projectLogos, ...videoPosters]) {
   let pipeline = sharp(await readSource(source));
   // Trim transparent padding so a small mark fills its 44px ledger slot.
   if (options.trim) pipeline = pipeline.trim();

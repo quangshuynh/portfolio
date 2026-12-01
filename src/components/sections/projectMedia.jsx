@@ -4,8 +4,11 @@ import { FaExternalLinkAlt, FaPlay } from 'react-icons/fa';
 import { HomeImageTrigger } from '../utilities/homeLightbox';
 
 // Display-sized WebP derivatives written by `npm run prepare:images`: every
-// project logo plus the screenshots of private repositories.
+// project logo, video poster, and the screenshots of private repositories.
 const optimizedImages = import.meta.glob('../../assets/optimized/*.webp', { eager: true, import: 'default' });
+// Project videos encoded by `npm run prepare:videos`. The build serves them from
+// this site under content-hashed URLs, as video/mp4 with byte ranges.
+const bundledVideos = import.meta.glob('../../assets/video/*.mp4', { eager: true, query: '?url', import: 'default' });
 
 /**
  * resolves a bundled derivative by file name
@@ -70,6 +73,24 @@ const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion:
 export const formatDuration = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 /**
+ * resolves a project video to the URL the site serves it from
+ * :param video: project video entry
+ * :returns: bundled MP4 URL, or undefined when src/assets/video has no such file
+ */
+export function videoSource(video) {
+  return bundledVideos[`../../assets/video/${video.file}.mp4`];
+}
+
+/**
+ * resolves a project video's poster: its same-origin derivative, else the pinned original
+ * :param video: project video entry
+ * :returns: image URL
+ */
+export function videoPoster(video) {
+  return optimizedImage(`${video.file}-poster`) ?? video.poster;
+}
+
+/**
  * renders a project video behind its poster: only the poster is fetched until
  * the visitor presses play, so the page never downloads video it does not
  * show. Sound only ever starts from that press; with reduced motion the player
@@ -80,6 +101,8 @@ export const formatDuration = (seconds) => `${Math.floor(seconds / 60)}:${String
  */
 export function ProjectVideo({ project }) {
   const { video } = project;
+  const src = videoSource(video);
+  const poster = videoPoster(video);
   const [stage, setStage] = useState('poster');
   const player = useRef(null);
   const label = `${video.title} (${formatDuration(video.duration)}, with sound)`;
@@ -97,7 +120,7 @@ export function ProjectVideo({ project }) {
       <div className="project-video__frame">
         {stage === 'poster' && (
           <button type="button" className="project-video__poster" onClick={start} aria-label={`Play ${label}`}>
-            <img src={video.poster} width={video.width} height={video.height} alt="" loading="lazy" decoding="async" />
+            <img src={poster} width={video.width} height={video.height} alt="" loading="lazy" decoding="async" />
             <span className="project-video__play" aria-hidden="true">
               <FaPlay />
               <span>Play <span className="mono">{formatDuration(video.duration)}</span></span>
@@ -107,8 +130,8 @@ export function ProjectVideo({ project }) {
         {stage === 'player' && (
           <video
             ref={player}
-            src={video.src}
-            poster={video.poster}
+            src={src}
+            poster={poster}
             width={video.width}
             height={video.height}
             controls
@@ -125,7 +148,7 @@ export function ProjectVideo({ project }) {
         )}
         {stage === 'failed' && (
           <div className="project-video__fallback" role="status">
-            <img src={video.poster} width={video.width} height={video.height} alt="" loading="lazy" decoding="async" />
+            <img src={poster} width={video.width} height={video.height} alt="" loading="lazy" decoding="async" />
             <p>
               The video cannot play here.{' '}
               <a href={video.page} target="_blank" rel="noreferrer">Watch it on GitHub <FaExternalLinkAlt aria-hidden="true" /></a>
