@@ -106,6 +106,7 @@ screen recording or saved edit JSON if shareable; never private originals.
 | `scripts/check-editor-hdr.mjs` | `npm run check:editor:hdr`: HDR parity, Merge HDR flow and exports in Chromium, Firefox and WebKit; genuine A7 III files with `HDR_FIXTURE_DIR`. |
 | `scripts/check-editor-detail.mjs` | `npm run check:editor:detail`: Detail controls, preview, PNG export and 1:1 inspection against the Node reference, 24 MP export timing, iPhone emulation; a genuine ARW with `DETAIL_FIXTURE_DIR`. |
 | `scripts/check-editor-raw.mjs` | `npm run check:editor:raw`: RAW parity, import, white balance, exports in Chromium, Firefox and WebKit; genuine ARW with `RAW_FIXTURE_DIR`. |
+| `scripts/check-editor-raw-convert.mjs` | `npm run check:editor:raw-convert`: RAW to JPG with genuine files in `RAW_CONVERT_DIR` (see [RAW to JPG](#raw-to-jpg)). |
 | `public/photography/third-party-notices.txt` | Licence notices for the RAW decoder, linked from the inspector. |
 
 The route is `EDITOR_ROUTE` in `src/seo/site.mjs`: its own static HTML,
@@ -345,6 +346,54 @@ wrapper, LibRaw under CDDL-1.0, Little CMS, IJG libjpeg, zlib) is a separate
 `public/photography/third-party-notices.txt`. Licence decisions:
 [dependencies-licensing.md](photography-platform/dependencies-licensing.md).
 
+## RAW to JPG
+
+**RAW to JPG** (library header; **Convert RAW files to JPG** on an empty workspace) converts
+camera RAW files without opening each one (`ui/RawConvertDialog.jsx`, `model/rawConvert.mjs`).
+
+- **Adding files.** **Add RAW files…** imports through the normal path (content sniffing,
+  limits, duplicates); RAW photos already in the workspace are listed too, ticked (or only the
+  selected ones when a selection exists). Non-RAW files are listed as "not a camera RAW file";
+  refused formats (SRF, Nikon HE NEF, unvalidated makers) show their reason. Conversion waits
+  until every file has been read. HDR merges are not offered.
+- **Each row:** a thumbnail developed from the sensor data, output name, camera, full output
+  size and megapixels, planned Auto Exposure; while converting, the stage and progress, Cancel;
+  afterwards the saved size or the error with Retry.
+- **Output:** JPEG only (the shared export format is not changed), quality (default 92) and
+  size (full sensor size by default, or long edge, width, height, percentage), one ZIP (split
+  into parts like batch export) or separate files, named `<name>-quangedit.jpg`.
+- **Match the camera's brightness** (on by default) applies each photo's Auto Exposure
+  suggestion ([Camera Natural v2 and Auto Exposure](raw-compatibility.md#camera-natural-v2-and-auto-exposure-interval-221))
+  as one undoable batch step before converting. Existing edits and profiles are kept, and an
+  Auto Exposure that has already been applied is not changed.
+- **Pipeline:** the batch export queue (`startBatchExport` with forced JPEG settings): one
+  photo at a time, full-size LibRaw decode in a worker, banded render workers, the same memory
+  limits and messages as any RAW export. Embedded camera previews are never used.
+- **Metadata:** every JPEG exported from a RAW file (here or in Export) gets an EXIF block from
+  `io/jpegExif.mjs`. It holds make, model, lens, exposure time, f-number, ISO, focal length, the
+  capture time as the camera recorded it, pixel size, Orientation 1 (pixels are already
+  upright), sRGB colour space and Software. It has no GPS, serial numbers, maker notes or
+  thumbnail. Lens names are LibRaw's (A7 III with the Tamron: "E 28-75mm F2.8 A063"). Other
+  exports still copy no metadata.
+
+Measured with `npm run check:editor:raw-convert` (`RAW_CONVERT_DIR`, 12 genuine files of the
+12 formats plus SRF and a text file; i7-9700, Windows 11):
+
+| Browser | Read 14 files | Convert 12 at full size (ZIP) | Longest frame gap | Result |
+| --- | --- | --- | --- | --- |
+| Chromium 141 (GPU) | 37 s | 92 s | 1.0 s | 12/12, EXIF and sizes correct |
+| Firefox 142 | 81 s | 407 s | 1.8 s | 12/12, EXIF and sizes correct |
+
+Before the X-Trans budget, Firefox took over 120 s to demosaic the 26 MP X-T4 RAF in one run and
+the watchdog stopped it (11/12). Full RAF decodes now get 12 s/MP
+(`RAW_WATCHDOG.syncSecondsPerMegapixel.xTrans`). Headless
+Chromium without a GPU (SwiftShader) stalls the page for seconds on WebGL readbacks; use
+`CHECK_GPU=1`.
+
+**Limits:** 50 photos per workspace; each file is decoded twice (half size on import, full size
+when converting); phone browsers cap canvases at about 16.7 MP, so phones are warned to pick a
+smaller size; JPEG output is 8-bit sRGB, with no TIFF, DNG or 16-bit output.
+
 ## Merge HDR
 
 **Capturing a bracket.** Three frames of one scene, 2 EV apart (−2, 0, +2), ideally on
@@ -478,7 +527,7 @@ ghosts), outdoor scenes, Firefox and WebKit timings for genuine files.
   ARW 5.6 → 3.9 s (peak 1.42 → 1.14 GB, LibRaw's heap is freed before rendering);
   Chromium, heavy tone and colour edits without Detail. One export runs at
   a time. JPEG output is flattened onto white in linear light. Metadata (EXIF,
-  GPS) is not copied. If the browser cannot encode the format, or cannot hold a
+  GPS) is not copied, except camera EXIF in JPEGs from RAW files ([RAW to JPG](#raw-to-jpg)). If the browser cannot encode the format, or cannot hold a
   canvas of the export size (iOS Safari caps canvases at about 16.7 MP), the
   export fails with a message instead of falling back or shrinking the image.
 
