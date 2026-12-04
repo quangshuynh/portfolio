@@ -641,18 +641,53 @@
 .more-card h3 { font-family: var(--font-display); font-size: var(--step-1); letter-spacing: -.02em; line-height: 1.15; }
 .more-card__tagline { margin: -.35rem 0 0; color: var(--text-secondary); font-size: .85rem; }
 .more-card__summary { margin: 0; color: var(--text-primary); font-size: .92rem; line-height: 1.55; }
+/* Native details/summary keeps keyboard, touch, expanded state and find-in-page;
+   the whole row is the hit target and a chevron (the featured toggle's) shows
+   the state. */
 .more-card__detail summary {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  gap: .5rem;
+  width: 100%;
   min-height: 2.75rem;
+  list-style: none;
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: var(--step--2);
   letter-spacing: .06em;
   text-transform: uppercase;
   cursor: pointer;
+  transition: color var(--dur-fast) ease;
 }
-.more-card__detail summary:hover { color: var(--accent); }
+.more-card__detail summary::-webkit-details-marker { display: none; }
+.more-card__detail summary:hover,
+.more-card__detail[open] summary { color: var(--accent); }
+.more-card__detail summary:focus-visible { outline-offset: 4px; }
+.more-card__chevron {
+  flex: none;
+  width: .75rem;
+  height: .75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.more-card__detail:not([open]) summary:hover .more-card__chevron { transform: translateY(1px); }
+.more-card__detail[open] .more-card__chevron { transform: rotate(180deg); }
+/* Animate the reveal where ::details-content exists; elsewhere it opens at once. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(::details-content) {
+    .more-card__detail { interpolate-size: allow-keywords; }
+    .more-card__detail::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition: block-size var(--dur-base) var(--ease-out), content-visibility var(--dur-base) allow-discrete;
+    }
+    .more-card__detail[open]::details-content { block-size: auto; }
+  }
+}
 .more-card__detail .more-highlight { margin: .25rem 0 .5rem; color: var(--text-secondary); font-size: .88rem; line-height: 1.6; }
 .more-card .tag-list { margin-top: auto; padding-top: .5rem; }
 .tag-list {

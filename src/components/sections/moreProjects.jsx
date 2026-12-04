@@ -132,7 +132,12 @@ function MoreProjects() {
                 {project.tagline && <p className="more-card__tagline">{project.tagline}</p>}
                 <p className="more-card__summary">{project.summary}</p>
                 <details className="more-card__detail">
-                  <summary>How it’s built</summary>
+                  <summary aria-describedby={`more-${project.slug}-title`}>
+                    <span>How it’s built</span>
+                    <svg className="more-card__chevron" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                      <path d="M2.5 4.5 6 8l3.5-3.5" />
+                    </svg>
+                  </summary>
                   <p className="more-highlight">{project.detail}</p>
                 </details>
                 <ul className="tag-list" aria-label={`${project.name} technologies`}>
