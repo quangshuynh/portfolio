@@ -377,7 +377,7 @@ camera RAW files without opening each one (`ui/RawConvertDialog.jsx`, `model/raw
   exports still copy no metadata.
 
 Measured with `npm run check:editor:raw-convert` (`RAW_CONVERT_DIR`, 12 genuine files of the
-12 formats plus SRF and a text file; i7-9700, Windows 11):
+12 formats plus SRF and a text file; i7-9700, Windows 11, with a GPU-heavy application running, so these are upper bounds):
 
 | Browser | Read 14 files | Convert 12 at full size (ZIP) | Longest frame gap | Result |
 | --- | --- | --- | --- | --- |
