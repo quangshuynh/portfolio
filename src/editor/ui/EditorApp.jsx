@@ -51,7 +51,10 @@ import BatchPanel from './BatchPanel';
 import ExportPanel from './ExportPanel';
 import HdrMergeDialog from './HdrMergeDialog';
 import PhotoThumb from './PhotoThumb';
+import RawConvertDialog from './RawConvertDialog';
 import RecipeDialog from './RecipeDialog';
+import { autoExposurePlan, convertSettings, isConvertible } from '../model/rawConvert.mjs';
+import { withRawExif } from '../io/jpegExif.mjs';
 import { createRefiner, layerOwnerKey, maskOwner, photoOwnerKey, refinedMapsOf, refinedMask, refinedValues, refinementsOf } from '../segment/refineClient.mjs';
 import { REFINE_VERSION } from '../segment/refine.mjs';
 import { RECOVER_VERSION } from '../segment/recover.mjs';
@@ -267,6 +270,8 @@ function EditorWorkspace({ host }) {
   const [batchRun, setBatchRun] = useState(null);
   const [batchDialog, setBatchDialog] = useState(null);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  // RAW to JPG (RawConvertDialog): the photos it started with, the files it added, what it refused.
+  const [convert, setConvert] = useState(null);
   // Copied settings (Copy edits): parameters only, with what kind of photo they came from.
   const [clipboard, setClipboard] = useState(null);
   // Touch selection mode: taps add or remove photos instead of opening them.
@@ -498,7 +503,8 @@ function EditorWorkspace({ host }) {
     }
   }, [worker, raws]);
 
-  const importFiles = useCallback(async (fileList) => {
+  /** :param options: { onAdded(entries) } called with the new rows before they are read */
+  const importFiles = useCallback(async (fileList, { onAdded } = {}) => {
     const files = Array.from(fileList ?? []);
     if (!files.length) return;
     const room = LIMITS.maxPhotos - stateRef.current.photos.length;
@@ -507,6 +513,7 @@ function EditorWorkspace({ host }) {
     const entries = accepted.map((file) => ({ id: newId(), name: file.name, size: file.size, lastModified: file.lastModified }));
     entries.forEach((entry, index) => resources.current.set(entry.id, { file: accepted[index] }));
     dispatch({ type: 'photosAdded', photos: entries });
+    onAdded?.(entries);
     for (const entry of entries) await importOne(entry);
   }, [importOne]);
 
@@ -1263,7 +1270,9 @@ function EditorWorkspace({ host }) {
         },
       });
       if (rawJob.cancelled) throw Object.assign(new Error('Cancelled.'), { code: 'cancelled' });
-      return marked({ ...result, raw: true });
+      // JPEGs keep the camera's EXIF (camera, lens, exposure, capture time; never GPS or serials).
+      const blob = settings.format === 'jpeg' ? await withRawExif(result.blob, resource.raw, { width: result.width, height: result.height }) : result.blob;
+      return marked({ ...result, blob, raw: true });
     }
     const client = createImageWorker();
     const signal = { cancelled: false };
@@ -1313,12 +1322,13 @@ function EditorWorkspace({ host }) {
   /**
    * Batch export of photos by id: names from batchFileNames (ZIP entries and downloads
    * alike), one export at a time from the originals, each delivered as it finishes.
-   * :param options: { mode: 'zip' | 'files', customNames: { id: name } }
+   * :param options: { mode: 'zip' | 'files', customNames: { id: name }, settings (instead of the
+   *   shared export settings), adjustments: Map id -> settings just applied (before a render shows them) }
    */
-  const startBatchExport = useCallback(async (ids, { mode, customNames = {} }) => {
+  const startBatchExport = useCallback(async (ids, { mode, customNames = {}, settings: forced = null, adjustments: applied = null }) => {
     if (batchRef.current || exportJob.current) return;
     const current = stateRef.current;
-    const settings = current.exportSettings;
+    const settings = forced ?? current.exportSettings;
     const photos = current.photos.filter((photo) => photo.status === 'ready' && ids.includes(photo.id));
     const names = batchFileNames(selectedPhotos(current).concat(photos.filter((photo) => !current.selectedIds.includes(photo.id)))
       .map(({ id, name }) => ({ id, name, customName: customNames[id] })), settings);
@@ -1341,8 +1351,10 @@ function EditorWorkspace({ host }) {
       exportOne: (item, hooks) => {
         const photo = stateRef.current.photos.find(({ id }) => id === item.id);
         if (!photo) throw Object.assign(new Error('Removed from the workspace.'), { code: 'cancelled' });
-        exported.set(item.id, photo.history.present);
-        return exportPhoto(photo, settings, hooks);
+        const values = applied?.get(item.id);
+        const target = values ? { ...photo, history: { ...photo.history, present: values } } : photo;
+        exported.set(item.id, target.history.present);
+        return exportPhoto(target, settings, hooks);
       },
       deliver: async (item, result) => {
         if (!zip) { downloadBlob(result.blob, item.fileName); return; }
@@ -1387,6 +1399,45 @@ function EditorWorkspace({ host }) {
   }, [exportPhoto, exportBlocker]);
 
   const cancelExport = useCallback(() => exportJob.current?.cancel(), []);
+
+  // RAW to JPG: opens on the selected RAW photos (or all of them); added files go through the
+  // workspace import (identified by content), anything that is not a RAW file is refused here.
+  const openConvert = useCallback(() => {
+    const current = stateRef.current;
+    const selectedRaw = selectedPhotos(current).filter(isConvertible).map(({ id }) => id);
+    setConvert({ initialSelection: selectedRaw, added: [], rejected: [] });
+  }, []);
+  const addConvertFiles = useCallback(async (fileList) => {
+    const files = Array.from(fileList ?? []);
+    const raw = [];
+    const rejected = [];
+    for (const file of files) {
+      const head = new Uint8Array(await file.slice(0, RAW_SNIFF_BYTES).arrayBuffer());
+      if (isRawContainer(head)) raw.push(file);
+      else rejected.push({ name: file.name, reason: 'not a camera RAW file (JPEG, PNG and WebP photos are edited and exported, not converted).' });
+    }
+    setConvert((current) => current && { ...current, rejected: [...current.rejected, ...rejected] });
+    await importFiles(raw, { onAdded: (entries) => setConvert((current) => current && { ...current, added: [...current.added, ...entries.map(({ id }) => id)] }) });
+  }, [importFiles]);
+  const startConversion = useCallback(async ({ ids, mode, autoExposure }) => {
+    if (batchRef.current || exportJob.current) return;
+    const current = stateRef.current;
+    const targets = current.photos.filter((item) => item.status === 'ready' && ids.includes(item.id) && isConvertible(item));
+    let adjustmentsById = null;
+    if (autoExposure) {
+      const { changes } = autoExposurePlan(targets);
+      if (changes.length) {
+        dispatch({ type: 'applyBatch', label: 'Auto Exposure for RAW to JPG', changes: changes.map(({ id, after }) => ({ id, after })) });
+        adjustmentsById = new Map(changes.map(({ id, after }) => [id, after]));
+      }
+    }
+    await startBatchExport(targets.map(({ id }) => id), { mode, settings: convertSettings(current.exportSettings), adjustments: adjustmentsById });
+  }, [startBatchExport]);
+  const closeConvert = useCallback(() => {
+    if (batchRef.current) return;
+    setConvert(null);
+    setBatchRun(null);
+  }, []);
 
   // Host (CMS) integration: load the host's photo and saved edits once; the edits wait as
   // pending edits and apply when the same file (by SHA-256) finishes importing.
@@ -1680,7 +1731,7 @@ function EditorWorkspace({ host }) {
     return true;
   } : null;
   const dialogOpenRef = useRef(false);
-  dialogOpenRef.current = Boolean(batchDialog || exportDialogOpen || recipeDialog);
+  dialogOpenRef.current = Boolean(batchDialog || exportDialogOpen || recipeDialog || convert);
   // Keyboard shortcuts. Text fields keep their own undo and arrow keys.
   useEffect(() => {
     const onKey = (event) => {
@@ -1924,6 +1975,7 @@ function EditorWorkspace({ host }) {
         <div className="pe-panel__head">
           <h2 id="pe-library-title">Photos <span className="pe-count mono">{readyCount}</span></h2>
           <span className="pe-library__actions">
+            <button type="button" className="pe-button" onClick={openConvert} title="Develop RAW files into full-size JPEGs">RAW to JPG</button>
             <button type="button" className="pe-button" onClick={() => setHdrOpen(true)} title="Merge three exposures into one photo">Merge HDR</button>
             <button type="button" className="pe-button pe-button--primary" onClick={openPicker}>Import</button>
           </span>
@@ -2034,6 +2086,7 @@ function EditorWorkspace({ host }) {
             <p className="pe-empty__title">Edit photographs in your browser</p>
             <p>JPEG, PNG, WebP and supported camera RAW files.</p>
             <button type="button" className="pe-button pe-button--primary pe-button--large" onClick={openPicker}>Choose photos</button>
+            <button type="button" className="pe-text-button" onClick={openConvert}>Convert RAW files to JPG</button>
             {narrow && <button type="button" className="pe-text-button" onClick={() => setHdrOpen(true)}>Merge HDR</button>}
             <details className="pe-empty__formats"><summary>Supported RAW formats</summary><p>{RAW_EXTENSION_LIST}</p></details>
             <p className="pe-note">Your photographs are decoded, edited and exported on this device. They are never uploaded, and no account is needed.</p>
@@ -2344,6 +2397,31 @@ function EditorWorkspace({ host }) {
           onCancelItem={(id) => batchRef.current?.cancelItem(id)}
           onRetry={(ids, options) => startBatchExport(ids, options)}
           onClose={() => { if (!batchRun?.running) { setExportDialogOpen(false); setBatchRun(null); } }}
+        />
+      )}
+      {convert && (
+        <RawConvertDialog
+          photos={state.photos.filter((item) => item.status === 'ready' && isConvertible(item))}
+          pending={state.photos.filter((item) => convert.added.includes(item.id) && item.status !== 'ready').map(({ id, name, status, progress, error }) => ({ id, name, status, progress, error }))}
+          rejected={convert.rejected}
+          initialSelection={convert.initialSelection}
+          settings={state.exportSettings}
+          dispatch={dispatch}
+          unsupportedFormats={unsupportedFormats}
+          blockerFor={(item) => exportBlocker(item, convertSettings(state.exportSettings))}
+          outputOf={outputOf}
+          thumbnailOf={thumbnailOf}
+          lutFor={lutFor}
+          run={batchRun}
+          constrained={constrainedDevice()}
+          accept={RAW_ACCEPT.join(',')}
+          formats={RAW_EXTENSION_LIST}
+          onAddFiles={addConvertFiles}
+          onStart={startConversion}
+          onCancel={() => batchRef.current?.cancel()}
+          onCancelItem={(id) => batchRef.current?.cancelItem(id)}
+          onRetry={(ids, options) => startBatchExport(ids, { ...options, settings: convertSettings(state.exportSettings) })}
+          onClose={closeConvert}
         />
       )}
       {hdrOpen && (

@@ -268,6 +268,12 @@ output.pe-adjust__value { display: inline-flex; align-items: center; justify-con
 .pe-batch-plan__meta .pe-photo__detail { white-space: normal; overflow-wrap: anywhere; font-size: .75rem; }
 .pe-batch-plan__meta progress { width: 100%; height: .35rem; }
 .pe-batch-plan__actions { display: flex; flex: none; gap: .2rem; }
+/* RAW to JPG: the batch plan with a tick box per file. */
+.pe-convert__add { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .6rem; }
+.pe-convert__rejected { display: grid; gap: .2rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+.pe-convert__pick { display: grid; flex: none; place-items: center; min-width: 2rem; min-height: 2.75rem; cursor: pointer; }
+.pe-dialog--convert .pe-batch-plan__item[data-excluded] { opacity: .5; }
+.pe-dialog--convert .pe-batch-settings { margin-top: .6rem; }
 .pe-dialog__summary { flex: 1; margin: 0; min-width: 0; }
 
 /* ---------- QuangEdit Recipes ---------- */
