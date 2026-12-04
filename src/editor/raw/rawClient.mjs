@@ -71,8 +71,9 @@ export function createRawQueue({ spawn = spawnRawWorker, limit = 1, timers = glo
     const trace = job.trace;
     const checkpoint = (stage, detail = {}) => {
       Object.assign(state, { stage, inStage: 0, silent: 0 });
-      state.budget = RAW_STAGES[stage]?.sync ? syncBudgetSeconds({ megapixels: detail.megapixels ?? state.megapixels ?? 0, full: detail.full ?? state.full }, limits) : null;
+      state.budget = RAW_STAGES[stage]?.sync ? syncBudgetSeconds({ megapixels: detail.megapixels ?? state.megapixels ?? 0, full: detail.full ?? state.full, xTrans: detail.xTrans ?? state.xTrans }, limits) : null;
       if (detail.megapixels) state.megapixels = detail.megapixels;
+      if (detail.xTrans !== undefined) state.xTrans = detail.xTrans;
       if (detail.full !== undefined) state.full = detail.full;
       trace.checkpoints.push({ stage, at: Math.round(now() - job.startedAt), worker: detail.ms ?? null, wasmMb: toMb(detail.wasmBytes) });
       job.onStage?.(stage);

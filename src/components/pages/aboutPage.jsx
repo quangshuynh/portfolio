@@ -149,14 +149,14 @@ const hikingGallery = [
 ];
 
 const carsGallery = [
-  { src: subaru25rs, width: 1500, height: 2000, alt: 'Blue Subaru Impreza 2.5RS parked beside the waterfront', caption: 'My Subaru Impreza 2.5RS', shape: 'portrait' },
+  { src: subaru25rs, width: 1440, height: 1800, alt: 'Blue Subaru Impreza 2.5RS parked beside the waterfront', caption: 'My Subaru Impreza 2.5RS', shape: 'portrait' },
   { src: subaruEngineBay, width: 2000, height: 1500, alt: 'Engine bay of a blue Subaru Impreza 2.5RS during maintenance', caption: 'Learning my way around the EJ25 engine', shape: 'landscape' },
   { src: carShowPorsche, width: 1400, height: 984, alt: 'A black Singer Porsche 930 displayed at Little Speed Shop Cars & Coffee', caption: 'Singer Porsche 930 at Cars & Coffee', shape: 'landscape' },
   { src: carShowSubaruEngine, width: 1400, height: 889, alt: 'Modified blue Blobeye STI with its engine bay open at a car show', caption: 'A closer look at this Blobeye STI', shape: 'landscape' },
-  { src: carShowCrowd, width: 2048, height: 1536, alt: 'Crowded Cars & Coffee meet with sports cars on display', caption: 'Cars & Coffee in full swing', shape: 'landscape' },
-  { src: nobleM12, width: 1536, height: 2048, alt: 'Gray Noble M12 displayed at Cars & Coffee', caption: 'Noble M12 at Cars & Coffee', shape: 'portrait' },
-  { src: audiR8, width: 1536, height: 2048, alt: 'Black Audi R8 displayed at Cars & Coffee', caption: 'Audi R8 at Cars & Coffee', shape: 'portrait' },
-  { src: toyotaSupraMk3, width: 1536, height: 2048, alt: 'Black Mk3 Toyota Supra displayed at Cars & Coffee', caption: 'Mk3 Toyota Supra at Cars & Coffee', shape: 'portrait' }
+  { src: carShowCrowd, width: 1400, height: 1050, alt: 'Crowded Cars & Coffee meet with sports cars on display', caption: 'Cars & Coffee in full swing', shape: 'landscape' },
+  { src: nobleM12, width: 1050, height: 1400, alt: 'Gray Noble M12 displayed at Cars & Coffee', caption: 'Noble M12 at Cars & Coffee', shape: 'portrait' },
+  { src: audiR8, width: 1050, height: 1400, alt: 'Black Audi R8 displayed at Cars & Coffee', caption: 'Audi R8 at Cars & Coffee', shape: 'portrait' },
+  { src: toyotaSupraMk3, width: 1050, height: 1400, alt: 'Black Mk3 Toyota Supra displayed at Cars & Coffee', caption: 'Mk3 Toyota Supra at Cars & Coffee', shape: 'portrait' }
 ];
 
 const technologyGallery = [

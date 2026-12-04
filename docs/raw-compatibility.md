@@ -189,6 +189,17 @@ the RAW worker decodes the preview in Chromium and Firefox (`check:editor:raw`: 
 which has no preview. Every validated file and both refusals pass `check:raw:compat`, and
 `check:editor:raw-formats` (20/20 in Chromium and Firefox, mixed-profile batch ZIP, reopen).
 
+## RAW to JPG (December 2026)
+
+`check:editor:raw-convert` converted one genuine file per format at full size in Chromium 141
+with the GPU: 5D Mark IV CR2 6744×4502, EOS D60 CRW 3088×2056, EOS R CR3 6742×4498, A7 III ARW
+6024×4024, X-T4 RAF 6246×4170, COOLPIX P1000 NRW 4624×3470, Z 6 NEF 6064×4040, OM-1 ORF
+5220×3912, G9 RW2 5208×3904, GR III DNG 6020×4024, DSC-R1 SR2 3924×2608, K-5 PEF 4950×3284.
+Every JPEG carried the camera make and model, exposure, ISO and capture time. The lens appears
+where LibRaw reads one: CR2, CR3, ARW, RAF, NEF and ORF did; CRW, NRW, RW2, DNG, SR2 and PEF did
+not. No JPEG carried GPS. The F828 SRF was refused. Behaviour, timings and limits are in
+[photography-editor.md](photography-editor.md#raw-to-jpg).
+
 ## CMS
 
 `check:cms:editor` with `CMS_RAW_FORMATS_DIR` (Chromium) attaches one file per validated format

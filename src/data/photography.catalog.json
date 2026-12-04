@@ -312,6 +312,16 @@
       ]
     },
     {
+      "id": "DSC00342",
+      "slug": "birdhouse",
+      "status": "published",
+      "sourceFilename": "DSC00342.JPG",
+      "caption": "Birdhouse",
+      "alt": "A weathered wooden birdhouse with several rows of compartments on a metal pole, seen from below against an overcast sky",
+      "shape": "landscape",
+      "category": "Places"
+    },
+    {
       "id": "suzuki-bandit",
       "slug": "suzuki-bandit",
       "status": "published",
@@ -571,6 +581,16 @@
       ]
     },
     {
+      "id": "DSC00331",
+      "slug": "clothespins",
+      "status": "published",
+      "sourceFilename": "DSC00331.JPG",
+      "caption": "Clothespins",
+      "alt": "Yellow and pink clothespins marked with the number 15, clipped to a rope tied around a thin tree, with blurred autumn branches behind",
+      "shape": "landscape",
+      "category": "Places"
+    },
+    {
       "id": "DSC09766",
       "slug": "pikachu-nova",
       "status": "published",
@@ -637,6 +657,16 @@
       "alt": "A blue Nissan 370Z leading a line of cars along a roadside in low morning sun, with autumn trees and power lines beyond; licence plates are blurred",
       "shape": "landscape",
       "category": "Automotive"
+    },
+    {
+      "id": "DSC00351",
+      "slug": "carved-dog",
+      "status": "published",
+      "sourceFilename": "DSC00351.JPG",
+      "caption": "Carved dog",
+      "alt": "A wooden carving of a seated dog on a tree stump in front of a white house with steep gables",
+      "shape": "portrait",
+      "category": "Places"
     },
     {
       "id": "waves-on-rocks",

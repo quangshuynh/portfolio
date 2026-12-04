@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FaSearchPlus, FaTimes } from 'react-icons/fa';
 import useOverlayLock from '../utilities/overlayLock';
@@ -71,6 +71,7 @@ export function InterestCard({ icon: Icon, title, copy, photos, gallery, gallery
     gallery && galleryItems?.some(({ src }) => !visibleSources.has(src))
   );
   const featuredImage = photos?.[0];
+  const titleId = useId();
   // Photos are display-cropped only; `position` keeps the subject in frame and the viewer shows the whole image.
   const media = photos && (
     <div className={`interest-card-media${photos.length > 1 ? ' interest-card-media-pair' : ''}`}>
@@ -88,12 +89,12 @@ export function InterestCard({ icon: Icon, title, copy, photos, gallery, gallery
       </div>
       <div className="interest-card-body">
         {kicker && <p className="interest-card-kicker">{kicker}</p>}
-        <h3><Icon aria-hidden="true" />{title}</h3>
+        <h3 id={titleId}><Icon aria-hidden="true" />{title}</h3>
         <p>{copy}</p>
         {(hasAdditionalContent || extra) && (
           <div className="interest-card-actions">
             {hasAdditionalContent && (
-              <button className="interest-view-more" type="button" aria-haspopup="dialog" onClick={(event) => onOpen(gallery, event.currentTarget)}>
+              <button className="interest-view-more" type="button" aria-haspopup="dialog" aria-describedby={titleId} onClick={(event) => onOpen(gallery, event.currentTarget)}>
                 {gallery === 'music' ? 'View listening' : 'View more'}
               </button>
             )}

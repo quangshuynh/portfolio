@@ -14,7 +14,7 @@ function PhotographyContact() {
         <h2 id="contact-title">Questions about a photograph?</h2>
         <p className="contact-lede">Email me about any of these photographs, or just to say hello.</p>
         <div className="contact-links">
-          <a className="button" href="mailto:quang@quanghuynh.com?subject=Your%20photography" target="_blank" rel="noreferrer">
+          <a className="button" href="mailto:quang@quanghuynh.com?subject=Your%20photography">
             <FaEnvelope aria-hidden="true" /> Email me
           </a>
           <a className="button button-secondary" href={aboutHref}>About Quang</a>
@@ -45,7 +45,7 @@ function Footer({ variant = 'default' }) {
           </p>
 
           <div className="contact-links" data-reveal>
-            <a className="button" href={emailHref} target="_blank" rel="noreferrer">
+            <a className="button" href={emailHref}>
               <FaEnvelope aria-hidden="true" /> Email me
             </a>
             <a className="button button-secondary" href="https://github.com/quangshuynh" target="_blank" rel="noreferrer">

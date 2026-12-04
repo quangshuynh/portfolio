@@ -17,6 +17,7 @@ import { RAW_EXTENSION_LIST, isRawContainer, isTiff, sniffRaw, unsupportedRawLab
 import { readImageHeader } from '../io/imageHeader.mjs';
 import { createRawHandlers, needsFullDecode } from './rawTasks.mjs';
 import { constrainedDevice, createRawQueue } from './rawClient.mjs';
+import { syncBudgetSeconds } from './rawTrace.mjs';
 import { ROLLOFF_KNEE, deriveParams, developRaw, highlightRolloff } from '../pipeline/spec.mjs';
 import { encodeSrgb8, renderRawRgba8, renderRgba8 } from '../pipeline/cpuRenderer.mjs';
 import { neutralAdjustments, normalizeAdjustments } from '../model/adjustments.mjs';
@@ -470,7 +471,7 @@ describe('RAW job queue', () => {
   });
 
   describe('watchdog', () => {
-    const LIMITS = { startupSeconds: 30, silenceSeconds: 20, syncFloorSeconds: 120, syncSecondsPerMegapixel: { half: 1.5, full: 4 }, tickMs: 1000, maxTickSeconds: 2 };
+    const LIMITS = { startupSeconds: 30, silenceSeconds: 20, syncFloorSeconds: 120, syncSecondsPerMegapixel: { half: 1.5, full: 4, xTrans: 12 }, tickMs: 1000, maxTickSeconds: 2 };
     const setup = ({ visible = () => true } = {}) => {
       const { spawn, started } = fakeWorkers();
       const timers = fakeTimers();
@@ -526,6 +527,21 @@ describe('RAW job queue', () => {
       started[1].progress({ checkpoint: 'decoding', megapixels: 24, full: false });
       timers.advance(121);
       await expect(late.promise).rejects.toMatchObject({ code: 'stalled', stage: 'decoding' });
+    });
+
+    test('a full X-Trans decode gets the slower demosaic budget; a half-size one does not', async () => {
+      const { queue, started, timers } = setup();
+      const slow = queue.run('export', {});
+      started[0].ready();
+      // 26 MP X-T4: 12 s/MP = 312 s (Firefox took over 120 s).
+      started[0].progress({ checkpoint: 'decoding', megapixels: 26.1, full: true, xTrans: true });
+      timers.advance(300);
+      expect(started[0].terminated).toBe(false);
+      timers.advance(15);
+      await expect(slow.promise).rejects.toMatchObject({ code: 'stalled', stage: 'decoding' });
+      expect(syncBudgetSeconds({ megapixels: 6.5, full: false, xTrans: true }, LIMITS)).toBe(120);
+      expect(syncBudgetSeconds({ megapixels: 26.1, full: true, xTrans: true }, { ...LIMITS, syncSecondsPerMegapixel: { half: 1.5, full: 4 } })).toBe(120);
+      expect(syncBudgetSeconds({ megapixels: 26.1, full: true, xTrans: true })).toBe(314);
     });
 
     test('time does not count while the page is hidden (backgrounded)', async () => {

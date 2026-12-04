@@ -28,15 +28,17 @@ function NumberField({ label, value, onChange }) {
 
 /**
  * Format, quality, size and filename suffix: the export settings shared by single and
- * batch exports. `name` keeps the radio groups of two instances apart.
+ * batch exports. `name` keeps the radio groups of two instances apart; `fixedFormat` hides the
+ * format choice (RAW to JPG always writes JPEG).
  */
-export function ExportSettingsFields({ settings, dispatch, unsupportedFormats, name = 'pe-format' }) {
+export function ExportSettingsFields({ settings, dispatch, unsupportedFormats, name = 'pe-format', fixedFormat = null }) {
   const set = (changes) => dispatch({ type: 'setExportSettings', settings: changes });
   const setResize = (changes) => set({ resize: { ...settings.resize, ...changes } });
   const qualityId = useId();
+  const format = fixedFormat ?? settings.format;
   return (
     <>
-      <fieldset className="pe-group pe-segmented-field">
+      {!fixedFormat && <fieldset className="pe-group pe-segmented-field">
         <legend>Format</legend>
         <div className="pe-segmented" role="radiogroup" aria-label="Output format">
           {Object.entries(FORMATS).map(([key, format]) => (
@@ -54,9 +56,9 @@ export function ExportSettingsFields({ settings, dispatch, unsupportedFormats, n
           ))}
         </div>
         {unsupportedFormats.length > 0 && <p className="pe-note">This browser cannot encode {unsupportedFormats.map((key) => FORMATS[key].label).join(', ')}.</p>}
-      </fieldset>
+      </fieldset>}
 
-      {settings.format !== 'png' && (
+      {format !== 'png' && (
         <div className="pe-field">
           <div className="pe-adjust__head">
             <label htmlFor={qualityId}>Quality</label>
@@ -144,7 +146,7 @@ export default function ExportPanel({ settings, photo, dispatch, onExport, onCan
       {status.state === 'done' && <p className="pe-note" role="status">Saved {status.fileName} ({status.width} × {status.height}{status.hdr ? ', merged again from the three source files' : status.raw ? ', developed from the RAW sensor data' : ''}{status.watermark ? `, HUYNH watermark in ${status.watermark.variant === 'dark' ? 'charcoal' : 'white'}${status.watermark.luminance !== null ? ' (auto)' : ''}` : ''}).</p>}
       {status.state === 'error' && <p className="pe-note pe-note--error" role="alert">{status.message}</p>}
       {status.state === 'cancelled' && <p className="pe-note" role="status">Export cancelled.</p>}
-      <p className="pe-note">8-bit sRGB. The original file is never changed. EXIF, GPS and other metadata are not copied into exports.{photo?.hdr ? ' HDR exports decode and merge the three source files again at the chosen size (cropped to the area all three cover), never upscaling the preview.' : photo?.raw ? ' RAW exports are developed again from the sensor data at the chosen size, never from the preview or the embedded camera JPEG.' : ''}</p>
+      <p className="pe-note">8-bit sRGB. The original file is never changed. {photo?.raw && !photo?.hdr && settings.format === 'jpeg' ? 'JPEGs from RAW files keep the camera, lens, exposure and capture time; GPS, serial numbers and other metadata are not copied.' : 'EXIF, GPS and other metadata are not copied into exports.'}{photo?.hdr ? ' HDR exports decode and merge the three source files again at the chosen size (cropped to the area all three cover), never upscaling the preview.' : photo?.raw ? ' RAW exports are developed again from the sensor data at the chosen size, never from the preview or the embedded camera JPEG.' : ''}</p>
     </section>
   );
 }

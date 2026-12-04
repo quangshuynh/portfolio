@@ -6,10 +6,10 @@ import Dialog from './Dialog';
 
 const STAGES = { queued: 'Waiting', decoding: 'Decoding original', merging: 'Merging exposures', encoding: 'Encoding' };
 // Canvas size above which iOS Safari cannot create the canvas (about 16.7 MP).
-const PHONE_CANVAS_PIXELS = 16_777_216;
+export const PHONE_CANVAS_PIXELS = 16_777_216;
 const megabytes = (bytes) => `${Math.round(bytes / (1024 * 1024)).toLocaleString('en-US')} MB`;
 
-function itemStatus(status, photo) {
+export function itemStatus(status, photo) {
   switch (status.state) {
     case 'queued': return STAGES.queued;
     case 'running': {
