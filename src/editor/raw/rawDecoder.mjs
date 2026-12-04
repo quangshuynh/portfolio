@@ -153,8 +153,9 @@ export function decodeRaw(Module, bytes, { format, halfSize = false, preview: wa
     }
     const info = summarizeMetadata(meta, format);
     checkDecodable(meta, info);
-    // Half size reports the halved dimensions, so this is the work actually done.
-    onStage('decoding', { megapixels: Math.round((info.width * info.height) / 1e5) / 10, full: !halfSize });
+    // Half size reports the halved dimensions, so this is the work actually done. RAF (X-Trans
+    // on most bodies) gets the slower demosaic's budget; a Bayer RAF just gets more time.
+    onStage('decoding', { megapixels: Math.round((info.width * info.height) / 1e5) / 10, full: !halfSize, xTrans: !halfSize && format === 'raf' });
     let preview = null;
     if (wantPreview) {
       try {
