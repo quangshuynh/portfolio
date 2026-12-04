@@ -176,3 +176,8 @@ test('the default social image declares the size of public/social-preview.png', 
   // Large previews are slow to fetch for link unfurlers; the redesign's capture was 1.9 MB.
   expect(png.length).toBeLessThan(600_000);
 });
+
+test('the résumé linked from the hero, navigation, About page and footer is published', () => {
+  const pdf = readFileSync(resolve(__dirname, '../../public/Quang_Huynh_Resume.pdf'));
+  expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-');
+});
