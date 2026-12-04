@@ -7,7 +7,7 @@ export const SITE_NAME = 'Quang Huynh';
 export const DEFAULT_SOCIAL_IMAGE = {
   url: `${SITE_URL}/social-preview.png`,
   width: 1200,
-  height: 630,
+  height: 675,
   alt: 'Quang Huynh software engineering portfolio preview',
 };
 
@@ -53,7 +53,7 @@ export const EDITOR_ROUTE = Object.freeze({
   file: 'photography/editor/index.html',
   chunk: 'src/components/pages/photoEditorPage.jsx',
   title: 'Photo Editor | Quang Huynh',
-  description: 'A free photo editor that runs in your browser: import JPEG, PNG or WebP photographs, adjust light and colour, and export at full resolution. Nothing is uploaded.',
+  description: 'A free photo editor that runs in your browser: open JPEG, PNG, WebP or camera RAW files, edit with layers and masks, convert RAW to JPG, and export at full size. Nothing is uploaded.',
   ogType: 'website',
   canonical: `${SITE_URL}/photography/editor`,
   indexable: false,

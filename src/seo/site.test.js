@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  DEFAULT_SOCIAL_IMAGE,
   NOT_FOUND_ROUTE,
   ROUTES,
   SITE_URL,
@@ -166,4 +167,12 @@ describe('head tags', () => {
     expect(swapped).not.toContain(`<title>${ROUTES[0].title}</title>`);
     expect(swapped).toContain('<meta charset="utf-8" />');
   });
+});
+
+test('the default social image declares the size of public/social-preview.png', () => {
+  const png = readFileSync(resolve(__dirname, '../../public/social-preview.png'));
+  expect(png.subarray(1, 4).toString('latin1')).toBe('PNG');
+  expect({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) }).toEqual({ width: DEFAULT_SOCIAL_IMAGE.width, height: DEFAULT_SOCIAL_IMAGE.height });
+  // Large previews are slow to fetch for link unfurlers; the redesign's capture was 1.9 MB.
+  expect(png.length).toBeLessThan(600_000);
 });
