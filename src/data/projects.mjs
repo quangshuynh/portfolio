@@ -132,10 +132,11 @@ export const projects = [
     featured: true,
     label: 'Browser photo editor · RAW, layers & on-device ML',
     takeaway: 'Desktop-class photo editing with no upload: RAW decoding, compositing, and ML selections all run in the visitor’s browser.',
-    summary: 'Local-first photo editor built into this site. It opens JPEG, PNG, WebP, and camera RAW files, edits them non-destructively with layers, masks, and intelligent selections, and exports full-resolution results, without an account or a server.',
+    summary: 'Local-first photo editor built into this site. It opens JPEG, PNG, WebP, and camera RAW files, edits them non-destructively with layers, masks, and intelligent selections, converts RAW files to JPEG in batches, and exports full-resolution results, without an account or a server.',
     facts: ['12 camera RAW formats', 'ML selections run on device', 'No account, no upload'],
     highlights: [
       'Decodes 12 camera RAW formats with LibRaw compiled to WebAssembly in worker threads, using measured per-camera colour calibration and a corrective auto-exposure suggestion',
+      'RAW to JPG converts one file or a batch from the sensor data, never the embedded camera preview, at full resolution by default, with per-file progress, retry, and ZIP or separate downloads; each JPEG keeps the camera, lens, exposure, and capture-time EXIF, without GPS',
       'A non-destructive pipeline with a WebGL preview mirrored by the CPU export renderer: tone curves, HSL, LUT looks, detail, geometry, text, and image, text, and adjustment layers with W3C blend modes, groups, and clipping',
       'Select Sky, Subject, and Object run on device with ONNX Runtime Web; models are self-hosted and checked by SHA-256, and only a coverage grid of each selection is saved, never photo pixels',
       'Three-exposure HDR merge with registration and ghost masks, edge refinement up to 6,144 px in a worker, batch export to ZIP, and portable edit recipes',
