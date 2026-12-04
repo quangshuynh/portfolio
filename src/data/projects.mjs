@@ -69,8 +69,8 @@ export const projects = [
     highlights: [
       'Models stacked delivery lifecycles, pickup waits, Park & Resume, and corrections to shift and delivery times, including a running shift’s start, while preserving recorded delivery facts',
       'Organizes the app into Home, Work, and Money workspaces: Money summarizes a week, month, or custom range with rates, working time, mileage, a day-by-day chart, and a previous-period comparison, and Insights charts eight weeks of earnings, net, and hourly rates with the coverage behind each figure',
-      'Keeps authoritative records separate from estimates and derived per-hour and per-mile metrics, and exports one shift, a period, or all history as JSON and CSV',
-      'Uses a Live Activity and App Intents for the running shift, Core Location with When In Use authorization only, and versioned SwiftData schemas with tested migrations; no DoorDash or other platform integration',
+      'Keeps authoritative records separate from estimates and derived per-hour and per-mile metrics, shows fuel-cost estimates beside recorded fuel purchases without combining them, and exports one shift, a period, or all history as JSON and CSV',
+      'Nine App Shortcuts and the shift’s Live Activity call the same lifecycle services as the app; Core Location with When In Use authorization only, and versioned SwiftData schemas with tested migrations; no DoorDash or other platform integration',
       'Domain tests and simulator UI journeys both run in CI on every change; built from source, not yet distributed through the App Store',
     ],
     technologies: ['Swift', 'SwiftUI', 'SwiftData', 'Swift Charts', 'Core Location', 'ActivityKit', 'App Intents', 'Swift Testing'],
@@ -246,10 +246,10 @@ export const projects = [
     label: 'Developer tool · GitHub profile auditing',
     takeaway: 'Explainable, deterministic scoring: every point on the 0–100 scale traces back to a check a developer can act on.',
     summary: 'Live web tool that turns a GitHub profile into a transparent 0–100 presentation score with ranked, actionable recommendations, without claiming to measure developer ability.',
-    facts: ['Live on Vercel', 'Released v1.3.1', '512 passing tests'],
+    facts: ['Live on Vercel', 'Deployed from main', '512 passing tests'],
     highlights: [
       'Deterministic scoring over GitHub REST and GraphQL data: README quality, descriptions, discoverability, maintenance, and portfolio focus, each with a stated reason and fix',
-      'Pinned-repository optimizer, portfolio-candidate recommendations, fork detection, organization audits, a public followers-and-following Network tab, Markdown export, and shareable score cards',
+      'Pinned-repository optimizer, portfolio-candidate recommendations, fork detection, organization audits, a public followers-and-following Network tab, Markdown export, and shareable score cards; most of these shipped after the v1.3.1 release and are live from main',
       'Optional GitHub App sign-in with read-only repository access for private audits, with strict boundaries so private names and data never reach public output; a separately authorized unfollow manager changes one follow at a time, only after confirmation',
       'Framework-free front end on Vercel serverless functions, with a public JSON report endpoint',
       'Browser and API tests, expected-outcome tests over a representative evaluation corpus, and a baseline diff printed in CI keep scoring changes deliberate',
@@ -508,7 +508,7 @@ export const projects = [
     category: 'Web & Product Engineering',
     tagline: 'Browser extension · Manifest V3 media detection & downloads',
     summary: 'Privacy-first Manifest V3 extension for Chrome, Edge, and Brave that finds the video, audio, images, subtitles, and unencrypted HLS and DASH streams on a page and downloads the ones the user picks through the browser’s own download manager.',
-    detail: 'Detects media from the page, its later changes, and read-only response headers, classifies it deterministically, and assembles HLS and DASH segments on disk (OPFS) in an offscreen document instead of in memory. Encrypted, DRM-protected, and live streams are recognised and explained, never downloaded. It installs with no website access, sends nothing anywhere, and validates every internal message with Zod. End-to-end tests load the real extension in Chromium and verify downloads byte for byte. Not in an extension store, and version 1.0.0 is not yet released: it is built from source and loaded unpacked.',
+    detail: 'Detects media from the page, its later changes, and read-only response headers, classifies it deterministically, and recognises players and embeds from YouTube, Vimeo, Loom, and other platforms. HLS and DASH segments are assembled on disk (OPFS) in an offscreen document instead of in memory, and MPEG-TS or fragmented MP4 streams are saved as one standard MP4 without re-encoding. Encrypted, DRM-protected, and live streams are recognised and explained, never downloaded. It installs with no website access (automatic detection only on sites the user allows), sends nothing anywhere, and validates every internal message with Zod. End-to-end tests load the real extension in Chromium and verify downloads byte for byte. Released as v1.0.0 with Chrome and Edge packages loaded unpacked; not in an extension store.',
     technologies: ['TypeScript', 'React', 'WXT', 'Manifest V3', 'Zod', 'Tailwind CSS', 'Vitest', 'Playwright'],
     links: { github: 'https://github.com/quangshuynh/mediagrab' },
     logo: {
@@ -529,7 +529,7 @@ export const projects = [
         src: githubAsset('mediagrab', 'docs/screenshots/popup-stream-quality.png'),
         width: 420,
         height: 580,
-        alt: 'MediaGrab popup listing two HLS streams and one DASH stream, each with a quality picker and, where offered, an audio track picker, and a note that the DASH video and audio are saved as two files',
+        alt: 'MediaGrab popup listing two HLS streams and one DASH stream, each with a quality picker and, where offered, an audio track picker, and a note that the DASH video and audio are joined into one MP4 when their formats allow it',
         caption: 'Stream quality and audio track selection',
       },
       {
