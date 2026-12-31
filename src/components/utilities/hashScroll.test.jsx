@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import App from '../../App';
+import { moreProjects } from '../../data/projects.mjs';
 
 // The homepage is a lazy chunk: load it once, then let each render resolve it.
 beforeAll(() => import('../pages/homePage'));
@@ -56,7 +57,10 @@ test('same-page hash links retain native anchor navigation', async () => {
 
   expect(link).toHaveAttribute('href', '#projects');
   expect(screen.getByRole('region', { name: 'Featured projects' })).toBeInTheDocument();
+  // jsdom reports the navigation a moment later; it must not reach the next test.
+  const navigated = new Promise((resolve) => { window.addEventListener('hashchange', resolve, { once: true }); });
   fireEvent.click(link);
+  await navigated;
 });
 
 test('a nonexistent homepage hash is ignored without errors', async () => {
@@ -64,6 +68,25 @@ test('a nonexistent homepage hash is ignored without errors', async () => {
 
   await expect(renderApp()).resolves.toBeTruthy();
   expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+});
+
+describe('a project behind the collapsed More projects list', () => {
+  const id = `project-${moreProjects.at(-1).slug}`;
+  const scrolledTo = () => Element.prototype.scrollIntoView.mock.instances.map((element) => element.id);
+
+  test('a deep link opens the list and jumps to the project', async () => {
+    window.history.replaceState({}, '', `/#${id}`);
+    await renderApp();
+    expect(scrolledTo()).toEqual([id]);
+  });
+
+  test('following its link on the page opens the list and scrolls to it', async () => {
+    await renderApp();
+    expect(document.getElementById(id)).toBeNull();
+    window.history.pushState({}, '', `/#${id}`);
+    await act(async () => { window.dispatchEvent(new HashChangeEvent('hashchange')); });
+    expect(scrolledTo()).toEqual([id]);
+  });
 });
 
 describe('settling after the initial jump', () => {

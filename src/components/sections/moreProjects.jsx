@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { FaExternalLinkAlt, FaGithub } from 'react-icons/fa';
 import PersonalityButton from '../ui/personalityButton';
 import { moreProjects as projects, PROJECT_CATEGORIES } from '../../data/projects.mjs';
@@ -9,7 +10,7 @@ import { optimizedImage, ProjectScreenshot } from './projectMedia';
  * :param project: project entry
  * :returns: links markup
  */
-function ProjectLinks({ project }) {
+export function ProjectLinks({ project }) {
   const { github, live, liveLabel } = project.links;
   if (!github && !live) return <p className="more-links more-links--private">Private repository</p>;
   return (
@@ -46,8 +47,12 @@ function ProjectPreview({ project }) {
   );
 }
 
+/** The project the URL hash names, when the collapsed view would hide it. */
+const linkedHiddenProject = () => projects.slice(COLLAPSED_COUNT).find((project) => window.location.hash === `#project-${project.slug}`);
+
 function MoreProjects() {
-  const [showAllProjects, setShowAllProjects] = useState(false);
+  // Open from the first render, so the initial hash jump (HashScroll) finds the card.
+  const [showAllProjects, setShowAllProjects] = useState(() => Boolean(linkedHiddenProject()));
   const [filter, setFilter] = useState('All');
   const collapsedScrollY = useRef(null);
   const pendingScrollY = useRef(null);
@@ -58,15 +63,18 @@ function MoreProjects() {
   const collapsible = filter === 'All' && projects.length > COLLAPSED_COUNT;
   const visibleProjects = collapsible && !showAllProjects ? projects.slice(0, COLLAPSED_COUNT) : filtered;
 
-  // A deep link to a project hidden by the collapsed view opens the full list.
+  // Following a link to a hidden project: the browser found no card to scroll to, so open the
+  // list and scroll there.
   useEffect(() => {
     const reveal = () => {
-      if (projects.slice(COLLAPSED_COUNT).some((project) => window.location.hash === `#project-${project.slug}`)) {
+      const project = linkedHiddenProject();
+      if (!project) return;
+      flushSync(() => {
         setFilter('All');
         setShowAllProjects(true);
-      }
+      });
+      document.getElementById(`project-${project.slug}`)?.scrollIntoView();
     };
-    reveal();
     window.addEventListener('hashchange', reveal);
     return () => window.removeEventListener('hashchange', reveal);
   }, []);
@@ -103,7 +111,7 @@ function MoreProjects() {
       <div className="section-inner">
         <div className="section-heading" data-reveal>
           <div><p className="eyebrow">Additional work</p><h2 id="more-projects-title">More projects</h2></div>
-          <p>Additional projects spanning system design, developer tooling, automation, native applications, and product engineering.</p>
+          <p>Tools, apps, and experiments, from a chess game reviewer to the studio behind my car videos.</p>
         </div>
         <div className="project-filters" role="group" aria-label="Filter projects by category" data-reveal>
           {['All', ...categories].map((category) => {
