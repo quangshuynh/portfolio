@@ -367,7 +367,7 @@ use your git and GitHub credentials. The CMS adds no remote access.
   the original's record; no RAW, render master or workspace file in the branch; a
   render changed on disk stops publication.
 - `npm run check:cms:editor`: the flow in six browser environments (see
-  PROJECT_MAINTENANCE.md); on 2026-10-29 all passed, with a genuine A7 III ARW
+  [Commands](photography-editor.md#commands) in the editor guide); on 2026-10-29 all passed, with a genuine A7 III ARW
   (6024×4024) and a merged RAW HDR (6002×4018) in Chromium.
 - `cms/lib/github-preview.test.mjs`:
   - the GitHub client's auth, permission, validation and network errors;
