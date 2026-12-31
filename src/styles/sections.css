@@ -410,17 +410,23 @@
   letter-spacing: .06em;
   text-transform: uppercase;
 }
+/* Tabs that do not fit one row wrap instead of widening the card. Negative margins tuck each
+   tab's right/bottom divider under the clipped edge so only inner rules show. */
 .gallery-controls {
   display: flex;
+  flex-wrap: wrap;
   gap: 0;
+  overflow: hidden;
   border-top: 1px solid var(--border);
 }
 .gallery-controls button {
   flex: 1;
   min-height: 2.9rem;
+  margin: 0 -1px -1px 0;
   padding: 0 1rem;
   border: 0;
   border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   background: transparent;
   /* Secondary, not tertiary: tertiary falls under 4.5:1 on the sunken light surface. */
   color: var(--text-secondary);
@@ -431,7 +437,7 @@
   cursor: pointer;
   transition: color var(--dur-fast) ease, background var(--dur-fast) ease;
 }
-.gallery-controls button:last-child { border-right: 0; }
+.gallery-controls button:focus-visible { outline-offset: -3px; }
 .gallery-controls button:hover { color: var(--text-primary); }
 .gallery-controls button[aria-pressed='true'] { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 2px 0 var(--accent); }
 
@@ -544,10 +550,11 @@
   color: var(--text-secondary);
   font-size: var(--step--1);
 }
+.project-video__caption .text-link { min-height: 2.75rem; }
 .project-video__caption {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: .35rem 1rem;
   color: var(--text-secondary);
@@ -838,6 +845,9 @@
   .case-file--lead {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
+  /* Six or more tabs: even rows of three rather than five and one. */
+  .gallery-controls button:first-child:nth-last-child(n + 6),
+  .gallery-controls button:first-child:nth-last-child(n + 6) ~ button { min-width: 30%; }
 }
 
 @media (max-width: 1080px) {
@@ -884,11 +894,8 @@
   .education-meta { grid-template-columns: 1fr; }
   .education-meta > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--border); }
   .gallery-stage { min-height: 220px; }
-  /* Five tabs no longer fit one row at phone width: wrap into full-width rows
-     (3 + 2) instead of widening the card. Negative margins tuck each tab's
-     right/bottom divider under the clipped edge so only inner rules show. */
-  .gallery-controls { flex-wrap: wrap; overflow: hidden; }
-  .gallery-controls button { flex: 1 0 auto; min-width: 30%; margin: 0 -1px -1px 0; padding: 0 .5rem; border-bottom: 1px solid var(--border); }
+  /* Phones: rows of three at most, so five tabs split 3 + 2. */
+  .gallery-controls button { flex: 1 0 auto; min-width: 30%; padding: 0 .5rem; }
   .featured-section .section-heading h2 { font-size: clamp(2.25rem, 1.6rem + 3vw, 2.75rem); text-wrap: balance; }
   .pipeline-row span { font-size: .56rem; min-height: 2.6rem; padding: .35rem; }
   .footer-inner { flex-direction: column; align-items: flex-start; }

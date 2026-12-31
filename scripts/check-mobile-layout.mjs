@@ -117,6 +117,7 @@ try {
     const gallery = await evaluate(`(() => { const ratio = ${ratioError}; const grid = document.querySelector('#photography-gallery'); const images = [...grid.querySelectorAll('img')];
       const rows = Object.values(Object.groupBy(images, image => Math.round(image.getBoundingClientRect().top)));
       return { perRow: Math.max(...rows.map(row => row.length)), minWidth: Math.min(...images.map(image => image.getBoundingClientRect().width)), maxRatioError: Math.max(...images.map(ratio)), pageOverflow: document.documentElement.scrollWidth > innerWidth }; })()`);
+    assert.ok(await evaluate("document.querySelector('.nav-menu-button').getBoundingClientRect().right <= innerWidth - 8"), `${label}: Photography menu button is fully visible`);
     assert.ok(gallery.perRow <= 2, `${label}: Photography puts ${gallery.perRow} photographs in a phone row`);
     assert.ok(gallery.minWidth >= 160, `${label}: narrowest photograph is ${gallery.minWidth}px`);
     assert.ok(gallery.maxRatioError < .02, `${label}: gallery photographs keep their proportions`);
@@ -155,6 +156,13 @@ try {
       assert.deepEqual(article.order, phoneOrder, `${label}: project ${index + 1} hierarchy`);
       assert.ok(article.indexDemoted, `${label}: project ${index + 1} number is demoted`);
     });
+  }
+
+  for (const width of [768, 820, 1024, 1180]) {
+    await viewport(width, 900, false);
+    await enter('/', "!!document.querySelector('#projects .featured-project')");
+    const cut = await evaluate("[...document.querySelectorAll('.case-file__visual')].flatMap(card => { const edge = card.getBoundingClientRect().right + 1; return [...card.querySelectorAll('.gallery-stage, .gallery-controls button')].filter(part => part.getBoundingClientRect().right > edge).map(part => part.textContent.trim() || part.className); })");
+    assert.deepEqual(cut, [], `${width}px: project media and tabs stay inside their card`);
   }
 
   await viewport(1440, 900, false);

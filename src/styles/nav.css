@@ -255,10 +255,14 @@
   .nav-tools { justify-content: space-between; }
 }
 
+/* Brand, section name and menu button no longer fit one row. */
+@media (max-width: 500px) {
+  .photography-brand-section { display: none; }
+}
+
 @media (max-width: 420px) {
   :root { --brand-compact: .95rem; --brand-expanded: 1.08rem; --logo-expanded: 50px; }
   .brand-lockup { gap: .6rem; }
-  .photography-brand-section { display: none; }
 }
 
 /* Smallest phones / 320px reflow: brand + labelled pill no longer fit, so the

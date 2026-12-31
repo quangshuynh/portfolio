@@ -78,10 +78,13 @@ test('modal gallery captions are laid over their photo instead of being clipped 
 });
 
 test('featured cards cannot be widened past the column by their gallery tabs', () => {
-  // An implicit `auto` track let five gallery tabs stretch every card to ~460px on a 375px phone.
+  // An implicit `auto` track let five gallery tabs stretch every card to ~460px on a 375px phone,
+  // and six tabs pushed the video past the screen on tablets: tabs wrap at every width.
   expect(sectionsCss).toMatch(/\.featured-list \{[^}]*grid-template-columns: minmax\(0, 1fr\);/);
-  const phone = mediaBlock(sectionsCss, '(max-width: 620px)');
-  expect(phone).toMatch(/\.gallery-controls \{[^}]*flex-wrap: wrap;/);
+  const base = sectionsCss.slice(0, sectionsCss.indexOf('/* ============ responsive'));
+  expect(base).toMatch(/\.gallery-controls \{[^}]*flex-wrap: wrap;/);
+  // Six or more split into even rows of three.
+  expect(mediaBlock(sectionsCss, '(max-width: 1180px)')).toMatch(/\.gallery-controls button:first-child:nth-last-child\(n \+ 6\) ~ button \{ min-width: 30%; \}/);
 });
 
 test('gallery tab sets are named groups of toggle buttons', () => {
