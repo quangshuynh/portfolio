@@ -563,6 +563,70 @@ test('every interest keeps its featured image, kicker and a lazily loaded photo'
 });
 
 
+test('different photos in the interest cards and galleries never share a description', () => {
+  renderAboutPage();
+
+  const sourcesByAlt = new Map();
+  const collect = (image) => {
+    const alt = image.getAttribute('alt');
+    sourcesByAlt.set(alt, new Set([...(sourcesByAlt.get(alt) ?? []), image.getAttribute('src')]));
+  };
+
+  ['Hiking', 'Technology', 'Cars', 'Gaming'].forEach((title) => {
+    const card = screen.getByRole('heading', { name: title }).closest('article');
+    collect(card.querySelector('.interest-card-media img'));
+
+    fireEvent.click(within(card).getByRole('button', { name: /^View/ }));
+    const dialog = screen.getByRole('dialog', { name: title });
+    dialog.querySelectorAll('figure img').forEach(collect);
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Close/ }));
+  });
+
+  const shared = [...sourcesByAlt].filter(([, sources]) => sources.size > 1).map(([alt]) => alt);
+  expect(shared).toEqual([]);
+});
+
+
+test('the technology gallery lists the current PC and its peripherals above the photos', () => {
+  renderAboutPage();
+
+  fireEvent.click(screen.getByRole('button', { name: 'View specs and photos' }));
+  const dialog = screen.getByRole('dialog', { name: 'Technology' });
+  const spec = (group, label) => {
+    const list = within(dialog).getByRole('heading', { name: group }).parentElement.querySelector('dl');
+    return within(list).getByText(label).nextElementSibling;
+  };
+
+  expect(spec('Current PC', 'CPU')).toHaveTextContent('AMD Ryzen 9 9950X3D');
+  expect(spec('Current PC', 'GPU')).toHaveTextContent('NVIDIA GeForce RTX 4080 16GB');
+  expect(spec('Current PC', 'RAM')).toHaveTextContent('Silicon Power XPOWER Zenith 64GB (2x32GB) DDR5-6000 CL30');
+  expect(spec('Peripherals', 'Monitor 1')).toHaveTextContent('Samsung Odyssey G60SD OLED, 1440p, 360Hz, 0.03ms');
+  expect(spec('Peripherals', 'Camera')).toHaveTextContent('Sony A7 III Tamron 28-75mm F/2.8 Di III VXD G2');
+
+  const lastSpec = [...dialog.querySelectorAll('dd')].at(-1);
+  const firstPhoto = dialog.querySelector('figure');
+  expect(lastSpec.compareDocumentPosition(firstPhoto) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+
+test('the technology card names the parts its spec list has, and no other gallery shows the list', () => {
+  renderAboutPage();
+
+  const technologyCard = screen.getByRole('heading', { name: 'Technology' }).closest('article');
+  fireEvent.click(within(technologyCard).getByRole('button', { name: /^View/ }));
+  const dialog = screen.getByRole('dialog', { name: 'Technology' });
+  ['Ryzen 9 9950X3D', 'RTX 4080'].forEach((part) => {
+    expect(technologyCard).toHaveTextContent(part);
+    expect(dialog.querySelector('dl')).toHaveTextContent(part);
+  });
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close technology gallery' }));
+
+  const carsCard = screen.getByRole('heading', { name: 'Cars' }).closest('article');
+  fireEvent.click(within(carsCard).getByRole('button', { name: 'View more' }));
+  expect(screen.getByRole('dialog', { name: 'Cars' }).querySelector('dl')).toBeNull();
+});
+
+
 test('each principle pairs its idea with an example from real work', () => {
   renderAboutPage();
 
@@ -609,7 +673,7 @@ test('the portrait shows the cover and counts only the other photos', () => {
 
   expect(cover).toHaveAttribute('alt', 'Quang laughing in a dark suit jacket and open-collared white shirt');
   expect(Number(cover.getAttribute('width')) / Number(cover.getAttribute('height'))).toBeCloseTo(4 / 5, 3);
-  expect(portrait).toHaveTextContent('4 more photos');
+  expect(portrait).toHaveTextContent('6 more photos');
 });
 
 
@@ -625,15 +689,15 @@ test('the personal gallery opens on the photo used as the cover', () => {
 
   expect(stageImage(dialog)).toHaveAttribute('alt', 'Quang laughing in a dark suit jacket and open-collared white shirt');
   expect(within(dialog).getByText('Caught mid-laugh')).toBeInTheDocument();
-  expect(within(dialog).getByText('1 of 5')).toBeInTheDocument();
-  expect(currentThumbs(dialog)).toEqual(['true', null, null, null, null]);
+  expect(within(dialog).getByText('1 of 7')).toBeInTheDocument();
+  expect(currentThumbs(dialog)).toEqual(['true', null, null, null, null, null, null]);
 });
 
 
 test('the previous cover is part of the personal gallery', () => {
   const { dialog } = openPhotoStage();
 
-  fireEvent.click(within(dialog).getByRole('button', { name: /^Show photo \d of 5: On the bench$/ }));
+  fireEvent.click(within(dialog).getByRole('button', { name: /^Show photo \d of 7: On the bench$/ }));
 
   expect(stageImage(dialog)).toHaveAttribute('alt', 'Quang seated on a bench outdoors');
 });
@@ -643,15 +707,15 @@ test('next and previous browse the stage and wrap at both ends', () => {
   const { dialog } = openPhotoStage();
 
   fireEvent.click(within(dialog).getByRole('button', { name: 'Next photo' }));
-  expect(within(dialog).getByText('2 of 5')).toBeInTheDocument();
-  expect(currentThumbs(dialog)).toEqual([null, 'true', null, null, null]);
+  expect(within(dialog).getByText('2 of 7')).toBeInTheDocument();
+  expect(currentThumbs(dialog)).toEqual([null, 'true', null, null, null, null, null]);
 
   fireEvent.click(within(dialog).getByRole('button', { name: 'Previous photo' }));
   fireEvent.click(within(dialog).getByRole('button', { name: 'Previous photo' }));
-  expect(within(dialog).getByText('5 of 5')).toBeInTheDocument();
+  expect(within(dialog).getByText('7 of 7')).toBeInTheDocument();
 
   fireEvent.click(within(dialog).getByRole('button', { name: 'Next photo' }));
-  expect(within(dialog).getByText('1 of 5')).toBeInTheDocument();
+  expect(within(dialog).getByText('1 of 7')).toBeInTheDocument();
 });
 
 
@@ -659,10 +723,10 @@ test('arrow keys browse the stage', () => {
   const { dialog } = openPhotoStage();
 
   fireEvent.keyDown(document, { key: 'ArrowRight' });
-  expect(within(dialog).getByText('2 of 5')).toBeInTheDocument();
+  expect(within(dialog).getByText('2 of 7')).toBeInTheDocument();
 
   fireEvent.keyDown(document, { key: 'ArrowLeft' });
-  expect(within(dialog).getByText('1 of 5')).toBeInTheDocument();
+  expect(within(dialog).getByText('1 of 7')).toBeInTheDocument();
 });
 
 
@@ -677,13 +741,13 @@ test('a horizontal swipe browses the stage, a vertical scroll or pinch does not'
   swipe([200, 100], [190, 220]);
   swipe([200, 100], [185, 100]);
   swipe([200, 100], [80, 100], 2);
-  expect(within(dialog).getByText('1 of 5')).toBeInTheDocument();
+  expect(within(dialog).getByText('1 of 7')).toBeInTheDocument();
 
   swipe([200, 100], [80, 110]);
-  expect(within(dialog).getByText('2 of 5')).toBeInTheDocument();
+  expect(within(dialog).getByText('2 of 7')).toBeInTheDocument();
 
   swipe([80, 100], [200, 110]);
-  expect(within(dialog).getByText('1 of 5')).toBeInTheDocument();
+  expect(within(dialog).getByText('1 of 7')).toBeInTheDocument();
 });
 
 
@@ -698,16 +762,16 @@ test('the viewer opened from the stage browses one photo per key and returns to 
   fireEvent.keyDown(document, { key: 'ArrowRight' });
 
   const viewer = screen.getByRole('dialog', { name: /^Image viewer:/ });
-  expect(within(viewer).getByText('2 of 5')).toBeInTheDocument();
+  expect(within(viewer).getByText('2 of 7')).toBeInTheDocument();
 
   fireEvent.click(within(viewer).getByRole('button', { name: 'Next image' }));
-  expect(within(viewer).getByText('3 of 5')).toBeInTheDocument();
+  expect(within(viewer).getByText('3 of 7')).toBeInTheDocument();
 
   fireEvent.keyDown(document, { key: 'Escape' });
 
   await waitFor(() => expect(photo).toHaveFocus());
   expect(screen.queryByRole('dialog', { name: /^Image viewer:/ })).not.toBeInTheDocument();
-  expect(within(dialog).getByText('3 of 5')).toBeInTheDocument();
+  expect(within(dialog).getByText('3 of 7')).toBeInTheDocument();
 });
 
 
