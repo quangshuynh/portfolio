@@ -100,6 +100,13 @@ refreshes keep the camera-reported value in the generated manifest.
 Error messages name the record and field, for example
 `photographs[12] ("pier-light"): "featured" must be a positive whole number.`
 
+Two more commands measure and check the public gallery in real browsers:
+
+| Command | Network | What it does |
+| --- | --- | --- |
+| `npm run measure:photography` | no | After `npm run build`: LCP, CLS, image bytes, full-scroll file choice, viewer open/step timings (first file and the sharp file), viewer bytes and blank frames, editor startup and first preview (`MEASURE_SCENARIOS=load,scroll,viewer,editor`), p50/p95 over `MEASURE_RUNS`, Chromium broadband and slow 4G, Firefox, WebKit. `MEASURE_PROFILES` (`desktop,desktop-2x,mobile`, also `mobile-2x`) and `MEASURE_NETWORKS` narrow a run; `--dist <dir>` compares another build; `--url` measures a deployment; `RAW_COMPAT_DIR` adds RAW previews. The viewer scenario also logs requests (gallery traffic while the viewer is open, cancellations, scroll restore); `MEASURE_VIEWER_SLOW_PAGE=1` throttles the whole visit, `MEASURE_THROTTLE=server` throttles in the server for every engine; `MEASURE_SCENARIOS=sessions` opens the viewer 30 times (`MEASURE_SESSIONS`) and samples heap, DOM nodes and listeners |
+| `npm run check:photography:viewer` | no | Builds the site and checks the gallery viewer's fullscreen in Playwright WebKit (iPhone 13 emulation, desktop), Chromium (Pixel 7 emulation, desktop) and Firefox: stage fills the viewport, portrait/landscape/square/panoramic photos fit uncropped, a 4× pinch uses the whole viewport and stays anchored, pans stop at the edges, double tap, Reset zoom, rotation, previous/next, swipes (a zoomed drag only pans), no DOM changes during pinch and pan (cost per move printed), Esc, page never scrolls and closing restores its scroll; a history stress run (hundreds of rapid steps, immediate closes, Back/Forward, reload) asserts no refused writes and at most 60 per 10 s. `VIEWER_ENGINES=webkit-iphone,…` limits runs; `SHOTS_DIR` saves screenshots |
+
 ## Common changes
 
 - **Add a photograph:**
@@ -257,7 +264,7 @@ toolbar changes) and has `touch-action: none`, so the page behind never scrolls 
 gesture surface fills the stage in every mode: it is never sized to the fitted photograph, which
 was the old mobile bug (a pinch enlarged the photo only inside its fitted box). Pans paint the
 transform from a ref without re-rendering. `npm run check:photography:viewer` checks this in
-real layout (see PROJECT_MAINTENANCE.md). Zooming past 100% enlarges the 2200 px viewer image;
+real layout (see [Commands](#commands)). Zooming past 100% enlarges the 2200 px viewer image;
 there is no larger public derivative.
 
 **Loading** (Interval 23.2). Pages offer gallery, medium (1600 px, landscapes) and viewer files in
@@ -267,7 +274,7 @@ pixel ratio (`pickPhotographSource`), upgrades it when zooming, and shows an alr
 underneath until it is decoded. Neighbours are prefetched at low priority only after the shown
 photograph has arrived (at most four; obsolete ones and abandoned downloads are cancelled).
 Archive `sizes` cap the density at 2× (`ARCHIVE_MAX_DENSITY`), so 3× phones keep the 900 px files
-there. `npm run measure:photography` measures it (see PROJECT_MAINTENANCE.md); against Interval
+there. `npm run measure:photography` measures it (see [Commands](#commands)); against Interval
 23.1, a full scroll fell from 35.1 to 14.1 MB on a 2× desktop, 12.2 to 10.8 MB on a 3× phone and
 11.4 to 10.5 MB at 1×, and slow-4G hero LCP from 2.67 to 2.33 s (desktop) and 2.58 to 2.22 s (phone).
 
