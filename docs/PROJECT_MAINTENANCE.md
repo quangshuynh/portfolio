@@ -337,6 +337,18 @@ placeholder.
   refresh with `--update-dimensions` (new files start with the
   `width: 1, height: 1` placeholders and need `--allow-aspect-change`).
 
+## Claims that go out of date
+
+Nothing checks these against the real world, so read them at every refresh:
+
+| Claim | Where |
+| --- | --- |
+| Degree, graduation year, GPA, honors | `education.jsx`, `aboutPage.jsx` (chapter 02), `public/Quang_Huynh_Resume.pdf` |
+| Open to internships and co-ops | `footer.jsx` |
+| Recent work named in the opening | `header.jsx`, `src/seo/site.mjs`, `scripts/prepare-social-preview.mjs` |
+| What I am building, shooting and making | `aboutPage.jsx` (`currently`) |
+| Test counts, formats, "live" and "in production" | `src/data/projects.mjs` |
+
 ## Adding a project video
 
 Featured projects only. The source video is a GitHub Release attachment of the

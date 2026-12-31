@@ -240,7 +240,7 @@ describe('routing', () => {
     expect(
       document.title,
     ).toBe(
-      'About Quang Huynh | Software Engineer & CS Student',
+      'About Quang Huynh | Software Engineer in Rochester, NY',
     );
   });
 
