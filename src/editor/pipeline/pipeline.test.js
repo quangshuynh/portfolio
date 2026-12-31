@@ -229,4 +229,9 @@ describe('shader source', () => {
     });
     expect(FRAGMENT_SHADER).not.toMatch(/\bNaN\b|undefined/);
   });
+
+  test('develops every kind of source in one call', () => {
+    // Drivers copy a function into each place that calls it; three calls took a third longer to build.
+    expect(FRAGMENT_SHADER.match(/\bprocess\(/g)).toHaveLength(2); // its definition and the call
+  });
 });

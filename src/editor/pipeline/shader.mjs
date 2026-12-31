@@ -208,11 +208,12 @@ float highlightRolloff(float y) {
   return uRolloffKnee + excess / (1.0 + excess * a);
 }
 
-float naturalTone(float y, float contrast) {
-  float q = uProfileCurve.y * pow(y / uProfileCurve.y, contrast) / uProfileCurve.z;
+vec3 naturalTone(vec3 v, float contrast) {
+  vec3 q = uProfileCurve.y * pow(v / uProfileCurve.y, vec3(contrast)) / uProfileCurve.z;
   float w = uProfileCurve.y * pow(uProfileCurve.w / uProfileCurve.y, contrast) / uProfileCurve.z;
   return q * (1.0 + q / (w * w)) / (1.0 + q);
 }
+float naturalTone(float y, float contrast) { return naturalTone(vec3(y), contrast).r; }
 
 float ramp(vec2 range, float value) { return smoothstep(range.x, range.y, value); }
 
@@ -252,8 +253,7 @@ vec3 process(vec3 rgb) {
   if (share > 0.0) {
     float keep = share < 1.0 && y > BLACK_EPSILON ? (1.0 - share) * (neutralTone(y) / y) : 0.0;
     vec3 channels = max(vec3(rgb.r, rgb.g + uProfileCamera.z * min(0.0, rgb.b - rgb.g), rgb.b), 0.0);
-    for (int c = 0; c < 3; c++) channels[c] = min(1.0, naturalTone(channels[c], uProfileCamera.x));
-    rgb = rgb * keep + channels * share;
+    rgb = rgb * keep + min(naturalTone(channels, uProfileCamera.x), 1.0) * share;
     y = dot(LUMA, rgb);
   } else if (uProfileActive && y > BLACK_EPSILON) {
     float ratio = neutralTone(y) / y;
@@ -655,17 +655,14 @@ void main() {
   vec3 p;
   float alpha = 1.0;
   vec2 position = uGeometry ? sourcePosition() : vec2(0.0);
-  if (uRaw) {
-    ivec2 size = textureSize(uRawSource, 0);
+  bool sensorData = uRaw || uHdr;
+  if (sensorData) {
+    ivec2 size = uRaw ? textureSize(uRawSource, 0) : textureSize(uHdrSource, 0);
     ivec2 at = min(ivec2(vUv * vec2(size)), size - 1);
-    vec3 sensor = uGeometry ? rawCubic(position) : vec3(texelFetch(uRawSource, at, 0).rgb);
-    vec3 camera = min(sensor / 65535.0 * uRawGain, uRawWhite);
-    p = toSrgb3(process(uRawMatrix * camera));
-  } else if (uHdr) {
-    ivec2 size = textureSize(uHdrSource, 0);
-    ivec2 at = min(ivec2(vUv * vec2(size)), size - 1);
-    vec3 camera = min((uGeometry ? hdrCubic(position) : texelFetch(uHdrSource, at, 0).rgb) * uRawGain, uRawWhite);
-    p = toSrgb3(process(uRawMatrix * camera));
+    vec3 sensor;
+    if (uRaw) sensor = (uGeometry ? rawCubic(position) : vec3(texelFetch(uRawSource, at, 0).rgb)) / 65535.0;
+    else sensor = uGeometry ? hdrCubic(position) : texelFetch(uHdrSource, at, 0).rgb;
+    p = uRawMatrix * min(sensor * uRawGain, uRawWhite);
   } else {
     vec4 source = uDirect ? texelFetch(uSource, ivec2(gl_FragCoord.xy), 0) : uGeometry ? rgbaCubic(position) : texture(uSource, vUv);
     if (uNeutral) {
@@ -673,8 +670,9 @@ void main() {
       return;
     }
     alpha = source.a;
-    p = uBaseNeutral ? source.rgb : toSrgb3(process(toLinear3(source.rgb)));
+    p = uBaseNeutral ? source.rgb : toLinear3(source.rgb);
   }
+  if (sensorData || !uBaseNeutral) p = toSrgb3(process(p));
   if (uCurvesActive) p = applyCurves(p);
   if (uHslActive) p = applyHsl(p);
   if (uLutActive) p = applyLut(p);
