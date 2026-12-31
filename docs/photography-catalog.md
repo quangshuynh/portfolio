@@ -224,19 +224,9 @@ equivalent there and must stay out.
 
 ## Orphaned derivatives
 
-Fourteen viewer JPEGs in `src/assets/photography/generated/` belong to no
-record. They are earlier removals, and they still ship because the folder is
-globbed:
-
-`bird-in-bare-branches`, `genesee-gorge-kodak-tower`, `gorge-cascade`,
-`high-falls-rochester`, `impreza-through-the-fence`, `letchworth-gorge-wall`,
-`letchworth-upper-falls`, `orange-domes`, `rochester-skyline-dusk`,
-`rush-rhees-reading-room`, `shoreline-at-dusk`, `south-bristol-overlook`,
-`steel-over-white-water`, `waterfall-spring-runoff` (each `-viewer.jpg`).
-
-They are kept until the owner approves deleting them.
-`scripts/photography-catalog.repo.test.mjs` pins this exact list, so any
-change to it is deliberate.
+A JPEG in `src/assets/photography/generated/` that belongs to no record still
+ships, because the folder is globbed. `npm run check:photography` lists such
+files, and `scripts/photography-catalog.repo.test.mjs` fails while there are any.
 
 ## Fullscreen viewing
 

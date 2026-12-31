@@ -136,7 +136,6 @@ factual (no invented places, dates, or EXIF). Never rerun
 - Never change a published `id` or `slug`.
 - Never write to the camera archive, and keep ratings, contact sheets, refresh plans and rejection
   reasons out of commits and pull requests.
-- Keep the 14 orphaned derivatives until the owner approves removing them.
 - The CMS is local-only (loopback, sign-in link, session cookie). Do not add
   a hosted admin route, API or CMS code to the public build.
 - Never commit, build from or serve the CMS workspace (drafts and private

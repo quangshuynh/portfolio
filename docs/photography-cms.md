@@ -272,7 +272,7 @@ Only these paths, in a branch cut from the current `origin/main`:
 - `src/assets/photography/generated/`: derivatives created for newly
   published photographs from their private originals, and deleted for
   withdrawn ones. Deletion happens only in the branch; the live site keeps
-  serving them until the merge. The 14 orphan derivatives are never touched.
+  serving them until the merge.
   A published photograph with an **approved QuangEdit treatment** whose staged
   images differ from the base gets them under its existing names, so URLs and
   `/photography/#slug` links do not change; its manifest entry keeps the

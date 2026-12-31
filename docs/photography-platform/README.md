@@ -21,7 +21,8 @@ gallery. Interval 0 changed no site behaviour.
 - **Interval 1** (catalog foundation): done on `feat/photography-catalog`
   (2026-10-22). It went as proposed below, with two changes:
   - the catalog is `src/data/photography.catalog.json`;
-  - the 14 orphan derivatives were kept, as the owner asked.
+  - the 14 orphan derivatives were kept, as the owner asked, and removed on
+    2026-12-31 with the owner's approval.
   The documents in this folder describe the state before Interval 1; for the
   current data model see [photography-catalog.md](../photography-catalog.md).
 - **Interval 2** became the **private photography CMS**, at the owner's
@@ -169,7 +170,7 @@ rendered gallery, sitemap and JSON-LD unchanged.
 5. Docs: a short photography section in `docs/PROJECT_MAINTENANCE.md` (or a
    linked doc) and the `AGENTS.md` important-files table.
 6. With approval only: delete the 14 orphan derivatives that currently ship
-   unused.
+   unused (done 2026-12-31).
 
 **Out of scope:**
 - Any backend, authentication, R2, upload UI, editor or new dependency.
