@@ -401,7 +401,7 @@ export default function Viewer({ photo, adjustments: settings, lut = null, previ
     if (image.kind !== 'raw' && image.kind !== 'hdr' && !warp) return image;
     const cache = cpuBeforeRef.current;
     const base = developmentBase(adjustments);
-    const key = `${specKey(warp)}|${base.raw.profile}`;
+    const key = `${specKey(warp)}|${JSON.stringify(base.raw)}`;
     if (cache.image !== image || cache.key !== key) Object.assign(cache, { image, key, data: (await renderInWorker(image, base, null, raw, null, warp)).data });
     return { data: cache.data };
   }, [renderInWorker]);

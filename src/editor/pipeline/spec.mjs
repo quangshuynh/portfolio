@@ -17,7 +17,8 @@
 //   per-channel white balance gain, clip at the sensor white -> camera matrix to
 //   linear sRGB -> the steps above. Exposure includes the rendering profile's baseline
 //   (raw/rawProfiles.mjs); right after it comes either the Camera Natural tone (toe and
-//   highlight shoulder on luminance) or, for the other profiles, a highlight rolloff.
+//   highlight shoulder on luminance; from version 3 a steeper curve on each channel for night
+//   scenes and strong reds and oranges) or, for the other profiles, a highlight rolloff.
 // Their "decode" step is this development, never the sRGB EOTF, and nothing is
 // rounded to 8 bits before the final quantisation.
 //
@@ -30,8 +31,8 @@ import { LUMA, linearToSrgb, srgbToLinear, whiteBalanceMatrix } from './colorMat
 import { HSL_RANGES, hslKey, normalizeAdjustments } from '../model/adjustments.mjs';
 import { curveTables, sampleCurve } from './curves.mjs';
 import { sampleLut } from './lut.mjs';
-import { rawDevelopParams } from '../raw/rawColor.mjs';
-import { LEGACY_RAW_PROFILE, naturalTone, rawProfileParams } from '../raw/rawProfiles.mjs';
+import { rawDevelopParams, xyForMultipliers, xyToKelvinTint } from '../raw/rawColor.mjs';
+import { LEGACY_RAW_PROFILE, cameraShare, greenMix, naturalTone, neutralTone, rawProfileParams } from '../raw/rawProfiles.mjs';
 import { detailParams } from './detail.mjs';
 import { creativeParams } from './creative.mjs';
 
@@ -124,6 +125,9 @@ export function deriveParams(adjustments, { lut = null, raw = null } = {}) {
   params.hdr = Boolean(params.raw && params.raw.white > 1);
   params.profile = profile?.id ?? null;
   params.profileCurve = profile?.curve ?? null;
+  params.profileCamera = profile?.camera
+    ? { ...profile.camera, greenMix: greenMix(xyToKelvinTint(xyForMultipliers(developed.multipliers, raw.camXyz)).kelvin) }
+    : null;
   // The sensor white's luminance at this exposure, never below the profile's own.
   params.profileWhite = params.profileCurve ? Math.max(2 ** profile.exposureEv, params.exposureGain) : 0;
   // The rolloff keeps the sensor (or merged) white at display white when it would clip.
@@ -191,7 +195,10 @@ export function toneCurve(p, tone) {
 export const exactToneLuminance = (y, tone) => srgbToLinear(toneCurve(linearToSrgb(y), tone));
 
 /** Exact Camera Natural tone of linear luminance for a parameter set. */
-export const exactProfileLuminance = (y, params) => naturalTone(y, params.profileCurve, params.profileWhite);
+export const exactProfileLuminance = (y, params) => neutralTone(y, params.profileCurve, params.profileCamera, params.profileWhite);
+
+/** Exact per-channel tone of Camera Natural version 3 for a linear channel value (0 or more). */
+export const exactCameraTone = (value, params) => Math.min(1, naturalTone(value, params.profileCamera.curve, params.profileWhite));
 
 /**
  * Reference implementation for one pixel of linear RGB. Mutates and returns `rgb`.
@@ -199,9 +206,10 @@ export const exactProfileLuminance = (y, params) => naturalTone(y, params.profil
  * :param params: deriveParams() result
  * :param toneLuminance: (y, tone) -> y'; the CPU renderer passes a tabulated version
  * :param profileLuminance: (y, params) -> y' for the Camera Natural tone; likewise
+ * :param cameraTone: (value, params) -> value' for its per-channel tone; likewise
  * :returns: linear RGB in [0, 1]
  */
-export function processLinear(rgb, params, toneLuminance = exactToneLuminance, profileLuminance = exactProfileLuminance) {
+export function processLinear(rgb, params, toneLuminance = exactToneLuminance, profileLuminance = exactProfileLuminance, cameraTone = exactCameraTone) {
   let [r, g, b] = rgb;
   if (params.whiteBalanceActive) {
     const m = params.whiteBalance;
@@ -224,7 +232,16 @@ export function processLinear(rgb, params, toneLuminance = exactToneLuminance, p
     r *= ratio; g *= ratio; b *= ratio;
     y *= ratio;
   }
-  if (params.profileCurve && y > BLACK_EPSILON) {
+  const share = params.profileCamera ? cameraShare(r, g, b, params.profileCamera.night) : 0;
+  if (share > 0) {
+    // Version 3: this share of the colour gets the camera's curve on each channel.
+    const keep = share < 1 && y > BLACK_EPSILON ? (1 - share) * (profileLuminance(y, params) / y) : 0;
+    const green = g + params.profileCamera.greenMix * Math.min(0, b - g);
+    r = r * keep + cameraTone(Math.max(0, r), params) * share;
+    g = g * keep + cameraTone(Math.max(0, green), params) * share;
+    b = b * keep + cameraTone(Math.max(0, b), params) * share;
+    y = LUMA[0] * r + LUMA[1] * g + LUMA[2] * b;
+  } else if (params.profileCurve && y > BLACK_EPSILON) {
     const ratio = profileLuminance(y, params) / y;
     r *= ratio; g *= ratio; b *= ratio;
     y *= ratio;

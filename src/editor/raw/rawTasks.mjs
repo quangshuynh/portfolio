@@ -15,7 +15,7 @@ import { RawDecodeError, cropToSize, decodeRaw, downsampleRaw, sameSize } from '
 import { RAW_SNIFF_BYTES, RAW_SUPPORT, sniffRaw } from './rawFormat.mjs';
 import { applyRetouch } from '../pipeline/retouch.mjs';
 import { rawDevelopParams } from './rawColor.mjs';
-import { AUTO_EXPOSURE, luminanceSamples, previewLightness } from './rawAutoExposure.mjs';
+import { AUTO_EXPOSURE, luminanceSamples, previewLightness, previewTones } from './rawAutoExposure.mjs';
 
 /**
  * The embedded preview decoded small (RGBA8) with the browser's image decoder in this worker, or
@@ -118,7 +118,9 @@ export function createRawHandlers(loadModule, { decodePreview: readPreview = dec
       const exposureSamples = luminanceSamples(image, rawDevelopParams(info, { whiteBalance: 'as-shot' }));
       let decoded = null;
       try { decoded = preview ? await readPreview(preview) : null; } catch { decoded = null; }
-      exposureSamples.previewLightness = previewLightness(decoded, Math.max(preview?.width ?? 0, preview?.height ?? 0));
+      const previewEdge = Math.max(preview?.width ?? 0, preview?.height ?? 0);
+      exposureSamples.previewLightness = previewLightness(decoded, previewEdge);
+      exposureSamples.previewTones = previewTones(decoded, previewEdge);
       const header = { format, width: info.width, height: info.height, displayWidth: info.width, displayHeight: info.height, orientation: 1 };
       return {
         result: { header, sha256, raw: info, thumbnail, exposureSamples },

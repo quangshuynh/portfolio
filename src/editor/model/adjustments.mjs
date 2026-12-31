@@ -207,8 +207,8 @@ export function normalizeFilterRef(input) {
 const filterRefsEqual = (a, b) => (a === null || b === null ? a === b : a.id === b.id && a.strength === b.strength);
 
 // Settings without a profile (every edit saved before document version 14) keep the legacy
-// rendering; new RAW imports start with Camera Natural version 2 (editorState.mjs). Camera Natural
-// without a version (Interval 22, document version 14) is version 1.
+// rendering; new RAW imports start with the current Camera Natural version (editorState.mjs).
+// Camera Natural without a version (Interval 22, document version 14) is version 1.
 export const RAW_DEFAULTS = Object.freeze({ whiteBalance: 'as-shot', profile: LEGACY_RAW_PROFILE, profileVersion: 1, autoExposure: null });
 
 /** Accepted Auto Exposure corrections are kept within ±3 EV in 0.05 EV steps. */

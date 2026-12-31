@@ -50,7 +50,10 @@ export const DOCUMENT_TYPE = 'quanghuynh.photo-editor.edits';
 // Version 20 added Recover Detail strokes on selections (`recover`: algorithm version and the
 // strokes, in the mask's space, like brush strokes); version 19 files read and render unchanged,
 // and version 19 editors refuse version 20 files rather than drop recovered parts.
-export const DOCUMENT_VERSION = 20;
+// Version 21 added Camera Natural version 3 (`raw.profileVersion` and a RAW layer's `rawProfile`:
+// 3 for new imports); version 20 files keep the version they hold and render unchanged, and
+// version 20 editors refuse version 21 files rather than show version 3 as version 1.
+export const DOCUMENT_VERSION = 21;
 // The default suffix before Interval 5; saved settings that still have it get the new one.
 const LEGACY_DEFAULT_SUFFIX = '-edited';
 // Room for 500 photos with every control and curve point set (about 1.2 MB).

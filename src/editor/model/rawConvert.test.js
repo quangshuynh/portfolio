@@ -2,6 +2,7 @@
 import { editorReducer, initialEditorState } from './editorState.mjs';
 import { autoExposurePlan, convertSettings, isConvertible } from './rawConvert.mjs';
 import { DEFAULT_EXPORT_SETTINGS } from './editDocument.mjs';
+import { neutralTone, rawProfileParams } from '../raw/rawProfiles.mjs';
 
 const RAW = {
   format: 'arw', make: 'Sony', model: 'ILCE-7M3', lens: 'FE 28-70mm F3.5-5.6 OSS', iso: 100, shutter: 1 / 250, aperture: 8, focalLength: 50,
@@ -38,6 +39,19 @@ test('Auto Exposure is planned from the photo’s own suggestion and leaves the 
   const next = editorReducer(state, { type: 'applyBatch', label: 'Auto Exposure', changes });
   expect(next.photos[0].history.present.raw.autoExposure).toBe(1.5);
   expect(editorReducer(next, { type: 'undoBatch' }).photos[0].history.present.raw.autoExposure).toBeNull();
+});
+
+test('a night photo is planned with the night rendering of its own profile version', () => {
+  // ISO 6400, 1/30 s, f/2.8; the camera shows its dim scene exactly as version 3 does.
+  const raw = { ...RAW, iso: 6400, shutter: 1 / 30, aperture: 2.8 };
+  const { exposureEv, curve, camera } = rawProfileParams('camera-natural', raw, 3);
+  const shown = neutralTone(0.08, curve, camera, 2 ** exposureEv);
+  const exposureSamples = { ...samples(0.08 / 2 ** exposureEv), previewLightness: Math.round(2 * (116 * Math.cbrt(shown) - 16)) / 2 };
+  const [photo] = workspace([{ id: 'night', raw, exposureSamples }]).photos;
+  expect(autoExposurePlan([photo])).toMatchObject({ changes: [], skipped: [{ id: 'night' }] });
+  // An edit saved with version 2, whose softer curve shows the same scene brighter.
+  const saved = { ...photo.history.present, raw: { ...photo.history.present.raw, profileVersion: 2 } };
+  expect(autoExposurePlan([{ ...photo, history: { present: saved } }]).changes[0].ev).toBeLessThanOrEqual(-0.3);
 });
 
 test('a correction already applied is kept; photos without a suggestion are reported', () => {

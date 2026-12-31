@@ -12,6 +12,10 @@
 // lightness equals the camera JPEG's within 0.05 L*. Only colour-independent brightness is used,
 // never the preview's pixels or colour.
 //
+// In a night photograph the median lies in the black part of the frame, where a small difference
+// between two dark tones means a large difference in exposure. When the preview is that dark, the
+// suggestion matches the tones of its lit part instead.
+//
 // Without a preview it falls back to the photo's own luminance. Cameras do not normalise a
 // scene's brightness (a dark scene stays dark in the camera's JPEG), so this is corrective, not
 // normalising: it compares a centre-weighted log-average luminance with a key that is lower for
@@ -21,7 +25,7 @@
 // highlights into white and is limited at high ISO. Ambiguous photos get no suggestion: no exposure
 // metadata and a very dark frame, mostly sensor-clipped, or within the normal range.
 
-import { naturalTone } from './rawProfiles.mjs';
+import { exposureValue100, neutralTone } from './rawProfiles.mjs';
 
 export const AUTO_EXPOSURE = Object.freeze({
   // Target scene key (linear luminance after the profile baseline) for a bright scene: the median
@@ -54,20 +58,30 @@ export const AUTO_EXPOSURE = Object.freeze({
   sampleEdge: 192,
   // Camera match: smaller differences than this are not offered (about 4 L* at middle grey).
   matchThreshold: 0.3,
+  // A preview whose median L* is below this is dark: its tones from this L* up, or at least this
+  // share of the frame if fewer reach it, are matched instead of the median.
+  darkLightness: 20,
+  litShare: 0.15,
   // Previews smaller than this long edge are not trusted.
   previewMinEdge: 320,
 });
 
 const lightness = (y) => (y > 216 / 24389 ? 116 * Math.cbrt(y) - 16 : (24389 / 27) * y);
 const medianOf = (values) => Float64Array.from(values).sort()[values.length >> 1];
+const roundHalf = (value) => Math.round(value * 2) / 2;
 
-/**
- * Median CIE L* of a decoded preview (RGBA8 sRGB), rounded to 0.5 so browsers' JPEG decoders
- * agree. Returns null for previews smaller than `previewMinEdge`.
- * :param preview: { width, height, data } at most a few hundred pixels across
- * :param sourceEdge: the preview's own long edge before any downscale
- */
-export function previewLightness(preview, sourceEdge, constants = AUTO_EXPOSURE) {
+/** The 1st to 99th percentile of some values, interpolated. */
+function percentilesOf(values) {
+  const sorted = Float64Array.from(values).sort();
+  return Array.from({ length: 99 }, (_, i) => {
+    const position = ((sorted.length - 1) * (i + 1)) / 100;
+    const index = Math.floor(position);
+    return sorted[index] + ((sorted[index + 1] ?? sorted[index]) - sorted[index]) * (position - index);
+  });
+}
+
+/** CIE L* of every pixel of a decoded preview, or null when the preview is too small to trust. */
+function lightnessValues(preview, sourceEdge, constants) {
   if (!preview || sourceEdge < constants.previewMinEdge) return null;
   const count = preview.width * preview.height;
   const values = new Float64Array(count);
@@ -76,7 +90,24 @@ export function previewLightness(preview, sourceEdge, constants = AUTO_EXPOSURE)
     const o = i * 4;
     values[i] = lightness(0.2126 * linear(preview.data[o]) + 0.7152 * linear(preview.data[o + 1]) + 0.0722 * linear(preview.data[o + 2]));
   }
-  return Math.round(medianOf(values) * 2) / 2;
+  return values;
+}
+
+/**
+ * Median CIE L* of a decoded preview (RGBA8 sRGB), rounded to 0.5 so browsers' JPEG decoders
+ * agree. Returns null for previews smaller than `previewMinEdge`.
+ * :param preview: { width, height, data } at most a few hundred pixels across
+ * :param sourceEdge: the preview's own long edge before any downscale
+ */
+export function previewLightness(preview, sourceEdge, constants = AUTO_EXPOSURE) {
+  const values = lightnessValues(preview, sourceEdge, constants);
+  return values && roundHalf(medianOf(values));
+}
+
+/** The 1st to 99th percentile of the same L*, each rounded to 0.5; null like previewLightness(). */
+export function previewTones(preview, sourceEdge, constants = AUTO_EXPOSURE) {
+  const values = lightnessValues(preview, sourceEdge, constants);
+  return values && percentilesOf(values).map(roundHalf);
 }
 
 const LUMA = [0.2126, 0.7152, 0.0722];
@@ -116,12 +147,6 @@ export function luminanceSamples(image, develop, sampleEdge = AUTO_EXPOSURE.samp
   return { width, height, y, clipped };
 }
 
-/** EV100 of the recorded exposure, or null when shutter, aperture or ISO is missing. */
-export function exposureValue100({ shutter, aperture, iso } = {}) {
-  if (!(shutter > 0 && aperture > 0 && iso > 0)) return null;
-  return Math.log2((aperture * aperture) / shutter) - Math.log2(iso / 100);
-}
-
 /** Target key for a scene of brightness EV100 (null: unknown, the day key). */
 export function targetKey(ev100, constants = AUTO_EXPOSURE) {
   const { key, dayEv, nightEv, nightStops } = constants;
@@ -132,14 +157,15 @@ export function targetKey(ev100, constants = AUTO_EXPOSURE) {
 
 /**
  * The suggestion for a photo.
- * :param samples: luminanceSamples() result, with `previewLightness` (median L* of the camera's
- *   embedded preview, or null) when the import read one
- * :param options: { baseEv, curve (Camera Natural curve, or null for a linear profile), raw }
+ * :param samples: luminanceSamples() result, with `previewLightness` and `previewTones` (of the
+ *   camera's embedded preview, or null) when the import read one
+ * :param options: { baseEv, curve (Camera Natural curve, or null for a linear profile), camera
+ *   (version 3's per-channel look, or none), raw }: rawProfileParams() values and the decoder info
  * :returns: { ev } a correction in EV (rounded to `step`), or { ev: null, reason } when none is
  *   offered; `source` is 'camera' (matched to the camera's preview) or 'scene', with the
  *   measurements: key, target, ev100, limitedBy
  */
-export function suggestExposure(samples, { baseEv = 0, curve = null, raw = {} } = {}, constants = AUTO_EXPOSURE) {
+export function suggestExposure(samples, { baseEv = 0, curve = null, camera = null, raw = {} } = {}, constants = AUTO_EXPOSURE) {
   const { width, height, y, clipped } = samples;
   const ev100 = exposureValue100(raw);
   const count = width * height;
@@ -151,14 +177,14 @@ export function suggestExposure(samples, { baseEv = 0, curve = null, raw = {} } 
   const display = (value, stops) => {
     const gain = base * 2 ** stops;
     if (!curve) return Math.min(1, value * gain);
-    return Math.min(1, naturalTone(value * gain, curve, Math.max(base, gain)));
+    return Math.min(1, neutralTone(value * gain, curve, camera, Math.max(base, gain)));
   };
   const nearWhite = (stops) => {
     let n = 0;
     for (let i = 0; i < count; i += 1) if (!clipped[i] && display(y[i], stops) >= constants.nearWhite) n += 1;
     return n / count;
   };
-  if (Number.isFinite(samples.previewLightness)) return matchCamera(samples.previewLightness, { y, count, display, nearWhite, info }, constants);
+  if (Number.isFinite(samples.previewLightness)) return matchCamera(samples.previewLightness, { y, count, tones: samples.previewTones, display, nearWhite, info }, constants);
 
   // Centre-weighted log average of the unclipped scene, after the profile's baseline.
   let weightSum = 0;
@@ -205,11 +231,31 @@ export function suggestExposure(samples, { baseEv = 0, curve = null, raw = {} } 
 }
 
 /**
+ * Steps of the 0.05 EV grid at which the lit part of a dark photo comes closest to the preview's:
+ * the least mean difference in L* over the percentiles that count as lit.
+ */
+function litSteps(y, tones, display, constants) {
+  const reached = tones.findIndex((value) => value >= constants.darkLightness);
+  const atLeast = Math.round((1 - constants.litShare) * 100) - 1;
+  const first = reached < 0 ? atLeast : Math.min(reached, atLeast);
+  const scene = percentilesOf(y).slice(first);
+  const errorAt = (steps) => scene.reduce((sum, value, i) => sum + Math.abs(lightness(display(value, steps * constants.step)) - tones[first + i]), 0);
+  let best = 0;
+  let least = errorAt(0);
+  const limit = (value) => Math.round(value / constants.step);
+  for (let steps = limit(constants.min); steps <= limit(constants.max); steps += 1) {
+    const error = errorAt(steps);
+    if (error < least - 1e-9) { best = steps; least = error; }
+  }
+  return best;
+}
+
+/**
  * The exposure at which the profile's median lightness meets the camera preview's, searched on
  * the 0.05 EV grid within the range (the median rises monotonically with exposure), then held
- * back by the highlight guard like any brightening.
+ * back by the highlight guard like any brightening. Dark previews are matched by litSteps().
  */
-function matchCamera(target, { y, count, display, nearWhite, info }, constants) {
+function matchCamera(target, { y, count, tones, display, nearWhite, info }, constants) {
   const medianAt = (stops) => {
     const values = new Float64Array(count);
     for (let i = 0; i < count; i += 1) values[i] = lightness(display(y[i], stops));
@@ -226,6 +272,7 @@ function matchCamera(target, { y, count, display, nearWhite, info }, constants) 
   // The closer of the two grid points around the crossing.
   let steps = lo;
   if (lo > Math.round(constants.min / constants.step) && Math.abs(medianAt((lo - 1) * constants.step) - target) <= Math.abs(medianAt(lo * constants.step) - target)) steps = lo - 1;
+  if (tones && target < constants.darkLightness) steps = litSteps(y, tones, display, constants);
   let ev = steps * constants.step;
   let limitedBy = ev >= constants.max - 1e-9 || ev <= constants.min + 1e-9 ? 'range' : null;
   if (ev > 0) {

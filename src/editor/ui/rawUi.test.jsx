@@ -6,6 +6,7 @@ import { editorReducer, initialEditorState } from '../model/editorState.mjs';
 import { DOCUMENT_VERSION, createEditDocument, parseEditDocument, serializeEditDocument } from '../model/editDocument.mjs';
 import { BUILT_IN_PRESETS } from '../model/presets.mjs';
 import { exposureSummary } from './RawPanel';
+import { NATURAL_VERSION, neutralTone, rawProfileParams } from '../raw/rawProfiles.mjs';
 
 // What the decoder reports for a Sony A7 III frame (LibRaw's ILCE-7M3 colour data).
 const RAW = {
@@ -116,6 +117,29 @@ describe('RAW panel', () => {
     expect(screen.getByTestId('raw-auto-exposure').textContent).toMatch(/^Auto Exposure suggests \+\d\.\d\d EV to match the camera's own rendering of this photo\.$/);
   });
 
+  test('Auto Exposure judges a night photo by the rendering of the profile version in use', () => {
+    // The camera shows this dim scene exactly as version 3 does.
+    const night = { ...RAW, iso: 6400, shutter: 1 / 30, aperture: 2.8 };
+    const { exposureEv, curve, camera } = rawProfileParams('camera-natural', night, 3);
+    const shown = neutralTone(0.08, curve, camera, 2 ** exposureEv);
+    setup(night, { ...samples(0.08 / 2 ** exposureEv), previewLightness: Math.round(2 * (116 * Math.cbrt(shown) - 16)) / 2 });
+    expect(screen.getByTestId('raw-auto-exposure')).toHaveTextContent('no suggestion');
+    act(() => dispatch({ type: 'applySettings', patch: { raw: { ...present().raw, profileVersion: 2 } } }));
+    expect(screen.getByTestId('raw-auto-exposure')).toHaveTextContent(/suggests −0\.\d\d EV/);
+  });
+
+  test('an edit saved with version 2 keeps it, labelled, next to the current profile', () => {
+    setup();
+    act(() => dispatch({ type: 'applySettings', patch: { raw: { ...present().raw, profileVersion: 2 } } }));
+    const select = screen.getByRole('combobox', { name: 'Profile' });
+    expect(select).toHaveValue('camera-natural@2');
+    expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual(['Camera Natural', 'Linear / Neutral', 'Camera Natural (Interval 22.1)']);
+    expect(screen.getByTestId('raw-profile-note')).toHaveTextContent(/Interval 22\.1.*those edits look unchanged/);
+    fireEvent.change(select, { target: { value: 'camera-natural' } });
+    expect(present().raw.profileVersion).toBe(NATURAL_VERSION);
+    expect(screen.getByTestId('raw-profile-note')).toHaveTextContent(/Night photos and strong reds and oranges/);
+  });
+
   test('Auto Exposure offers nothing for a normal frame or a night scene, and says why', () => {
     const { unmount } = setup(RAW, samples(0.18 / 2 ** (1.35 + 0.25)));
     expect(screen.getByTestId('raw-auto-exposure')).toHaveTextContent('no suggestion. The exposure is within the normal range.');
@@ -152,17 +176,17 @@ describe('RAW panel', () => {
     expect(screen.getByRole('button', { name: 'RAW (edited)' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Reset RAW' }));
     // Reset keeps the rendering profile: it is the photo's starting point, not an edit.
-    expect(present().raw).toEqual({ whiteBalance: 'as-shot', profile: 'camera-natural', profileVersion: 2, autoExposure: null });
+    expect(present().raw).toEqual({ whiteBalance: 'as-shot', profile: 'camera-natural', profileVersion: NATURAL_VERSION, autoExposure: null });
   });
 
   test('presets leave the RAW white balance alone; saved edits keep it', () => {
     setup();
     fireEvent.change(screen.getByRole('combobox', { name: 'White balance' }), { target: { value: 'daylight' } });
     act(() => dispatch({ type: 'applyPreset', preset: BUILT_IN_PRESETS[0] }));
-    expect(present().raw).toEqual({ whiteBalance: 'daylight', profile: 'camera-natural', profileVersion: 2, autoExposure: null });
+    expect(present().raw).toEqual({ whiteBalance: 'daylight', profile: 'camera-natural', profileVersion: NATURAL_VERSION, autoExposure: null });
     const photo = { ...state.photos[0], adjustments: present() };
     const document = JSON.parse(serializeEditDocument(createEditDocument([photo], state.exportSettings)));
-    expect(document).toMatchObject({ version: DOCUMENT_VERSION, photos: [{ source: { format: 'arw', name: 'DSC09420.ARW' }, adjustments: { raw: { whiteBalance: 'daylight', profile: 'camera-natural', profileVersion: 2 } } }] });
+    expect(document).toMatchObject({ version: DOCUMENT_VERSION, photos: [{ source: { format: 'arw', name: 'DSC09420.ARW' }, adjustments: { raw: { whiteBalance: 'daylight', profile: 'camera-natural', profileVersion: NATURAL_VERSION } } }] });
     expect(parseEditDocument(JSON.stringify(document)).photos[0]).toMatchObject({ source: { format: 'arw' }, adjustments: { raw: { whiteBalance: 'daylight' } } });
   });
 });
