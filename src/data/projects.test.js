@@ -22,14 +22,14 @@ test('sections list every visible project exactly once, featured first, in array
 
 test('curation: featured and secondary projects keep their ranked order', () => {
   expect(featuredProjects.map((project) => project.slug)).toEqual([
-    'dashpilot', 'quangedit', '585dashcam585', 'hymical-forms', 'gitprofilelens', 'ordixa',
+    'quangedit', '585dashcam585', 'dashpilot', 'transcriber', 'hymical-forms', 'ordixa',
   ]);
   expect(moreProjects.map((project) => project.slug)).toEqual([
-    'transcriber', 'scribekit', 'puzzlepress', 'mediagrab', 'flipper', 'autos-explained', 'chessed', 'devpulse', 'homemade', 'carebridge',
+    'autos-explained', 'feedlens', 'chessed', 'flipper', 'mediagrab', 'carebridge', 'puzzlepress', 'scribekit', 'gitprofilelens', 'homemade',
   ]);
   // Off the page but kept in the data, so they can be restored.
   expect(projects.filter((project) => project.hidden).map((project) => project.slug)).toEqual([
-    'inboxsweep', 'casenotes', 'mover-git', '585photo585', 'repo-radar',
+    'devpulse', 'inboxsweep', 'casenotes', 'mover-git', '585photo585', 'repo-radar',
   ]);
 });
 

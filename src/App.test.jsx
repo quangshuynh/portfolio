@@ -121,7 +121,7 @@ describe('portfolio homepage', () => {
     const gallery = within(screen.getByLabelText('DashPilot gallery'));
     // Galleries open on the product, not the logo.
     expect(gallery.queryByRole('button', { name: 'Logo' })).not.toBeInTheDocument();
-    expect(gallery.getByRole('button', { name: 'Work' })).toHaveAttribute('aria-pressed', 'true');
+    expect(gallery.getByRole('button', { name: 'Patterns' })).toHaveAttribute('aria-pressed', 'true');
 
     fireEvent.click(gallery.getByRole('button', { name: 'Insights' }));
     expect(gallery.getByRole('button', { name: 'Insights' })).toHaveAttribute('aria-pressed', 'true');
