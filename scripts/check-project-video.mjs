@@ -124,18 +124,20 @@ function startServer(dist, network = null) {
     const stream = createReadStream(file, { start, end, highWaterMark: 16 * 1024 });
     response.on('close', () => stream.destroy());
     if (!network) return void stream.pipe(response);
-    // One link shared by every response, like a phone's connection.
-    stream.on('data', (chunk) => {
-      stream.pause();
-      const now = Date.now();
-      linkFreeAt = Math.max(linkFreeAt, now) + (chunk.length / network.bytesPerSecond) * 1000;
-      setTimeout(() => {
+    // One link shared by every response, like a phone's connection. Strictly in order: ending on
+    // a timer of its own could overtake the last chunk and cut the file short.
+    try {
+      for await (const chunk of stream) {
+        const now = Date.now();
+        linkFreeAt = Math.max(linkFreeAt, now) + (chunk.length / network.bytesPerSecond) * 1000;
+        await sleep(linkFreeAt - now);
         if (response.destroyed) return;
         response.write(chunk);
-        stream.resume();
-      }, linkFreeAt - now);
-    });
-    stream.on('end', () => setTimeout(() => response.end(), Math.max(0, linkFreeAt - Date.now())));
+      }
+      response.end();
+    } catch {
+      // The browser dropped the request, which closed the file.
+    }
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ server, state, base: `http://127.0.0.1:${server.address().port}` })));
 }
