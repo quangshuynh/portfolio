@@ -55,7 +55,7 @@ function MoreProjects() {
   const [showAllProjects, setShowAllProjects] = useState(() => Boolean(linkedHiddenProject()));
   const [filter, setFilter] = useState('All');
   const collapsedScrollY = useRef(null);
-  const pendingScrollY = useRef(null);
+  const toggled = useRef(false);
   const toggleButton = useRef(null);
   const grid = useRef(null);
   const filtered = filter === 'All' ? projects : projects.filter((project) => project.category === filter);
@@ -80,10 +80,13 @@ function MoreProjects() {
   }, []);
 
   useLayoutEffect(() => {
-    if (pendingScrollY.current === null) return;
-    const scrollY = pendingScrollY.current;
-    pendingScrollY.current = null;
-    if (window.scrollY !== scrollY) {
+    if (!toggled.current) return;
+    toggled.current = false;
+    const scrollY = collapsedScrollY.current;
+    if (scrollY === null) {
+      // The list was opened by a link, so there is no earlier place to go back to.
+      toggleButton.current?.scrollIntoView({ block: 'center' });
+    } else if (window.scrollY !== scrollY) {
       window.scrollTo({ top: scrollY, left: 0, behavior: 'auto' });
     }
     // Focus moves only after the scroll is restored, with preventScroll, so it
@@ -96,12 +99,8 @@ function MoreProjects() {
   }, [showAllProjects]);
 
   const toggleProjects = (event) => {
-    if (showAllProjects) {
-      pendingScrollY.current = collapsedScrollY.current ?? window.scrollY;
-    } else {
-      collapsedScrollY.current = window.scrollY;
-      pendingScrollY.current = window.scrollY;
-    }
+    if (!showAllProjects) collapsedScrollY.current = window.scrollY;
+    toggled.current = true;
     event.currentTarget.blur();
     setShowAllProjects((isExpanded) => !isExpanded);
   };
