@@ -147,7 +147,7 @@ settings at the top of `scripts/photography-develop.mjs`.
 
 1. `publish:photography -- --plan <file>` checks the plan and prints what would change.
 2. `--render` develops and watermarks its photographs beside the plan. Look at every one.
-   RAW files go through QuangEdit's Camera Natural v2 and Auto Exposure; camera JPEGs go through
+   RAW files go through QuangEdit's current Camera Natural and Auto Exposure; camera JPEGs go through
    the same adjustment stages. Unchanged photographs are not rendered again.
 3. `--apply` writes the derivatives, manifest, library paths and catalog, and removes the
    derivatives of withdrawn photographs. Everything is checked before the first write; if it
@@ -159,7 +159,8 @@ After a correction, edit the plan and repeat the steps; only what changed is tou
 a photograph deletes its record, so its link stops working; git keeps the old files.
 
 - **Color:** some cameras save Adobe RGB JPEGs without a color profile (names starting with
-  `_`), which browsers show washed out. Refresh plans convert them to sRGB.
+  `_`), which browsers show washed out. Every derivative (refresh plans, the CMS,
+  `prepare:photography`) and QuangEdit convert them to sRGB.
 - **People, plates, places:** publish no identifiable people, and blur number plates with the
   plan's `blur`. Derivatives carry no metadata; `scripts/photo-location.test.mjs` also fails when
   any image in the repository holds coordinates (clear a JPEG with
