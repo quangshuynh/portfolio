@@ -10,25 +10,27 @@
 // The plan and its renders stay outside the repository. The archive is only ever read: its folder
 // is the one review-photography.mjs scanned, or --library-dir. Docs: docs/photography-catalog.md.
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import sharp from 'sharp';
 import { readJson, resolveWorkspaceDir, writeAtomic } from '../cms/lib/workspace.mjs';
-import { assetReport, publishedRecords, serializeCatalog } from './photography-catalog.mjs';
-import { DEFAULT_CATALOG_PATH, DERIVATIVES_DIRECTORY, GENERATED_MANIFEST_PATH, listDerivatives, projectRoot, readCatalog, readGeneratedManifest } from './photography-catalog-files.mjs';
-import { createDerivatives } from './photography-derivatives.mjs';
+import { applyRefresh } from './photography-apply.mjs';
+import { publishedRecords } from './photography-catalog.mjs';
+import { DEFAULT_CATALOG_PATH, DERIVATIVES_DIRECTORY, GENERATED_MANIFEST_PATH, isInside, projectRoot, readCatalog } from './photography-catalog-files.mjs';
 import { developAll } from './photography-develop.mjs';
-import { extractExif, manifestText, normalizeExif } from './photography-exif.mjs';
-import { applyPlan, libraryPathsText, mergeManifest } from './photography-plan.mjs';
-import { derivativeFilenames } from './photography-utils.mjs';
+import { applyPlan } from './photography-plan.mjs';
 import { applyMark, drawMarks, planMark } from './photography-watermark.mjs';
 
 // Renders made by an older version of the pipeline are made again.
 const RENDER_VERSION = 1;
 const DEVELOP_PROCESSES = 8;
-const SOURCES_FILE = path.join(projectRoot, 'scripts', 'photography-sources.mjs');
+const GALLERY = {
+  catalog: DEFAULT_CATALOG_PATH,
+  manifest: GENERATED_MANIFEST_PATH,
+  sources: path.join(projectRoot, 'scripts', 'photography-sources.mjs'),
+  derivatives: DERIVATIVES_DIRECTORY,
+};
 
 const { values: options } = parseArgs({
   options: {
@@ -45,6 +47,7 @@ async function setup() {
   const index = path.join(process.env.PHOTOGRAPHY_REVIEW_DIR ?? path.join(os.homedir(), '.photography-cms', 'archive'), 'index.json');
   const library = options['library-dir'] ?? process.env.PHOTOGRAPHY_LIBRARY_DIR ?? (await readJson(index, {})).library;
   if (!library) throw new Error('Say where the archive is: --library-dir <dir>.');
+  if (isInside(library, folder)) throw new Error(`${planFile} is inside the archive, which is only ever read; move the plan elsewhere.`);
   const plan = JSON.parse(await readFile(planFile, 'utf8'));
   return { plan, library: path.resolve(library), renders, record: path.join(renders, 'renders.json'), catalog: await readCatalog(DEFAULT_CATALOG_PATH) };
 }
@@ -108,28 +111,6 @@ function describe(before, { catalog, withdrawn, gone, added, rendered }) {
   console.log(`First 12   ${now.slice(0, 12).map(({ id }) => id).join(', ')}`);
 }
 
-async function apply(context, result, current) {
-  const { plan, library, renders, catalog } = context;
-  const entries = await Promise.all(result.rendered.map(async (id) => {
-    const { source } = plan.publish.find((entry) => entry.id === id);
-    const metadata = normalizeExif(await extractExif(path.join(library, source)), catalog.captureTimeZone);
-    const file = path.join(renders, `${id}.jpg`);
-    const { width, height } = await sharp(file).metadata();
-    if (width !== current[id].width || height !== current[id].height) throw new Error(`${file} is not the render that was reviewed; render it again.`);
-    return (await createDerivatives(result.catalog.photographs.find((record) => record.id === id), file, DERIVATIVES_DIRECTORY, metadata)).entry;
-  }));
-  const manifest = mergeManifest(await readGeneratedManifest(), result.catalog, entries);
-  // Library paths name JPEG and PNG originals only; a RAW source stays in the plan.
-  const add = Object.fromEntries(plan.publish?.filter(({ source }) => /\.(jpe?g|png)$/i.test(source)).map(({ id, source }) => [id, source]) ?? []);
-  await writeFile(GENERATED_MANIFEST_PATH, manifestText(manifest), 'utf8');
-  await writeFile(DEFAULT_CATALOG_PATH, serializeCatalog(result.catalog), 'utf8');
-  await writeFile(SOURCES_FILE, libraryPathsText(await readFile(SOURCES_FILE, 'utf8'), { remove: result.withdrawn, add }), 'utf8');
-  for (const id of result.withdrawn) for (const name of Object.values(derivativeFilenames(id))) await rm(path.join(DERIVATIVES_DIRECTORY, name), { force: true });
-  const { errors } = assetReport(result.catalog, manifest, await listDerivatives());
-  if (errors.length) throw new Error(`The gallery is inconsistent:\n${errors.map((error) => `  - ${error}`).join('\n')}`);
-  console.log('Written. Review the page, then run npm test and npm run build.');
-}
-
 async function main() {
   const context = await setup();
   if (options.render) return render(context);
@@ -139,7 +120,12 @@ async function main() {
   const result = applyPlan(context.catalog, context.plan, options.apply ? shapes : { ...Object.fromEntries(outdated.map(({ entry }) => [entry.id, 'landscape'])), ...shapes });
   describe(context.catalog, result);
   if (outdated.length) console.log(`To render  ${outdated.map(({ entry }) => entry.id).join(', ')}`);
-  if (options.apply) await apply(context, result, current); else console.log('Nothing was written (dry run).');
+  if (!options.apply) {
+    console.log('Nothing was written (dry run).');
+    return;
+  }
+  await applyRefresh({ ...context, reviewed: current, result, target: GALLERY });
+  console.log('Written. Review the page, then run npm test and npm run build.');
 }
 
 main().catch((error) => {

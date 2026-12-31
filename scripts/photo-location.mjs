@@ -1,12 +1,13 @@
 // Keeps places out of the public repository: a phone writes exact coordinates into every photo.
 // `npm test` fails while an image under src/assets, public or docs carries them.
 // Usage: node scripts/photo-location.mjs [--remove] <file…>
-//   lists the files that carry a location; --remove clears it from JPEGs in place (same pixels,
-//   same size, all other metadata kept).
+//   lists the files that carry a location; --remove clears it from this repository's JPEGs in
+//   place (same pixels, same size, all other metadata kept). Files elsewhere are never changed.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import exifr from 'exifr';
 import sharp from 'sharp';
+import { isInside, projectRoot } from './photography-catalog-files.mjs';
 
 const GPS_POINTER = 0x8825;
 // Bytes per value for the TIFF types 1–12.
@@ -67,6 +68,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const files = process.argv.slice(2).filter((argument) => !argument.startsWith('--'));
   if (!files.length) {
     console.error('Usage: node scripts/photo-location.mjs [--remove] <file…>');
+    process.exit(1);
+  }
+  const elsewhere = remove && files.find((file) => !isInside(projectRoot, file));
+  if (elsewhere) {
+    console.error(`${elsewhere} is outside the repository; originals are never changed. Work on a copy in the repository.`);
     process.exit(1);
   }
   for (const file of files) {

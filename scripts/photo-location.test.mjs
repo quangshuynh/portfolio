@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -55,6 +56,16 @@ describe('photo location', () => {
     const swapped = Buffer.from(numbers).swap32();
     expect(before.includes(numbers) || before.includes(swapped)).toBe(true);
     expect(after.includes(numbers) || after.includes(swapped)).toBe(false);
+  });
+
+  it('is never removed from a file outside the repository, such as an original', async () => {
+    const original = path.join(work, 'original.jpg');
+    const bytes = await located().jpeg().toBuffer();
+    writeFileSync(original, bytes);
+    const { status, stderr } = spawnSync(process.execPath, [path.join(root, 'scripts/photo-location.mjs'), '--remove', original], { encoding: 'utf8' });
+    expect(readFileSync(original).equals(bytes)).toBe(true);
+    expect(stderr).toMatch(/outside the repository/);
+    expect(status).toBe(1);
   });
 
   it('is in no image of this repository', async () => {

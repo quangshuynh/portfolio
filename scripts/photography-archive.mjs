@@ -138,6 +138,17 @@ export const REVIEW_DEPTHS = Object.freeze(['sheet', 'large', 'full']);
 
 export const ratingRank = (rating) => (RATINGS.includes(rating) ? RATINGS.indexOf(rating) : RATINGS.length);
 
+/** Reads the append-only review log. A line a crash cut off is skipped, and its number returned. */
+export function parseReviewLog(text) {
+  const entries = [];
+  const damaged = [];
+  text.split('\n').forEach((line, index) => {
+    if (!line.trim()) return;
+    try { entries.push(JSON.parse(line)); } catch { damaged.push(index + 1); }
+  });
+  return { entries, damaged };
+}
+
 /**
  * The latest rating per content id from the append-only review log, with the closest look it
  * ever had (a later quick glance never lowers that).
@@ -175,9 +186,11 @@ export function reviewState(groups, reviews) {
 
 /**
  * Parses cell ratings such as `3=A 9=B:soft-foreground 12-14=D`.
+ * :param rest: rating of every cell the text leaves out, if any
  * :returns: Map of cell number to { rating, note }
  */
-export function parseCellRatings(text, cellCount) {
+export function parseCellRatings(text, cellCount, rest) {
+  if (rest !== undefined && !RATINGS.includes(rest)) throw new Error(`--rest is one of ${RATINGS.join(', ')}, not "${rest}".`);
   const ratings = new Map();
   for (const part of text.trim().split(/\s+/).filter(Boolean)) {
     const match = part.match(/^(\d+)(?:-(\d+))?=(S\+|S|A|B|C|D)(?::(.+))?$/);
@@ -189,5 +202,29 @@ export function parseCellRatings(text, cellCount) {
       ratings.set(cell, { rating, ...(note ? { note: note.replaceAll('-', ' ') } : {}) });
     }
   }
+  if (rest) for (let cell = 1; cell <= cellCount; cell += 1) if (!ratings.has(cell)) ratings.set(cell, { rating: rest });
   return ratings;
+}
+
+/** One cell of a contact sheet, as saved beside it: the frame shown and the look-alikes it stands for. */
+export const sheetCell = (frame, others, cell) => ({
+  cell, id: frame.id, file: frame.primary, exposure: frame.exposure, published: frame.published,
+  others: others.map(({ id, primary, members }) => ({ id, file: primary, ids: members.map((member) => member.id) })),
+});
+
+/**
+ * The log lines of a rated contact sheet. The rest of a burst was seen through the frame shown,
+ * and says so; a frame rated before, under any of its files, keeps that.
+ */
+export function reviewLines(cells, ratings, reviews, { sheet, depth, at, by }) {
+  const common = { sheet, at, ...(by ? { by } : {}) };
+  return cells.flatMap(({ cell, id, file, others }) => {
+    const review = ratings.get(cell);
+    if (!review) return [];
+    return [
+      { id, file, ...review, depth, ...common },
+      ...others.filter((other) => !(other.ids ?? [other.id]).some((known) => reviews.has(known)))
+        .map((other) => ({ id: other.id, file: other.file, rating: review.rating, note: `seen through ${path.posix.basename(file)}`, depth: 'sheet', ...common })),
+    ];
+  });
 }

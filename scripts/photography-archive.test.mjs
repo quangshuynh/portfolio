@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildFrames, colourDistance, fileKind, frameReview, frameStem, groupFrames, hamming, latestReviews,
-  parseCellRatings, perceptualHash, ratingRank, reviewState,
+  parseCellRatings, parseReviewLog, perceptualHash, ratingRank, reviewLines, reviewState, sheetCell,
 } from './photography-archive.mjs';
 
 const colours = Array(48).fill(100);
@@ -145,5 +145,35 @@ describe('cell ratings', () => {
     expect(() => parseCellRatings('3=E', 12)).toThrow('Cannot read');
     expect(() => parseCellRatings('13=A', 12)).toThrow('outside cells 1-12');
     expect(() => parseCellRatings('3=A 2-4=B', 12)).toThrow('rated twice');
+  });
+});
+
+describe('the review log', () => {
+  it('is read past a damaged line, which is named', () => {
+    const { entries, damaged } = parseReviewLog('{"id":"a","rating":"A"}\n{"id":"b","rat\n{"id":"c","rating":"C"}\n');
+    expect(entries.map(({ id }) => id)).toEqual(['a', 'c']);
+    expect(damaged).toEqual([2]);
+  });
+
+  it('gives every other cell the remaining rating, and refuses one that does not exist', () => {
+    expect(Object.fromEntries(parseCellRatings('2=A', 3, 'D'))).toEqual({ 1: { rating: 'D' }, 2: { rating: 'A' }, 3: { rating: 'D' } });
+    expect(() => parseCellRatings('2=A', 3, 'd')).toThrow('--rest');
+  });
+
+  it('passes a rating on to look-alikes, but not over one given to any of their files before', () => {
+    const later = { capturedAt: '2026-10-25 10:00:01' };
+    const [lead, rated, unseen] = buildFrames({
+      'a7iii/DSC1.JPG': file('lead'),
+      // Rated while only its RAW was in the archive; the JPEG came later.
+      'a7iii/DSC2.JPG': file('jpeg', later),
+      'RAW/DSC2.ARW': file('raw', { kind: 'raw', ...later }),
+      'a7iii/DSC3.JPG': file('unseen', later),
+    });
+    const before = [{ id: 'raw', rating: 'S', depth: 'large', at: '2026-12-01T10:00:00Z' }];
+    const lines = reviewLines([sheetCell(lead, [rated, unseen], 1)], new Map([[1, { rating: 'D' }]]), latestReviews(before), { sheet: 'unseen-001', depth: 'sheet', at: '2026-12-31T10:00:00Z' });
+
+    const after = latestReviews([...before, ...lines]);
+    expect([lead, rated, unseen].map((frame) => frameReview(frame, after).rating)).toEqual(['D', 'S', 'D']);
+    expect(frameReview(unseen, after).note).toBe('seen through DSC1.JPG');
   });
 });

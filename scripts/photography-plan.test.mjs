@@ -64,6 +64,12 @@ describe('applyPlan', () => {
     expect(next.photographs.filter(({ collectionCover }) => collectionCover).map(({ id }) => id)).toEqual(['three', 'four']);
   });
 
+  test('keeps the covers of the collections a plan does not name', () => {
+    const { catalog: next } = applyPlan(catalog(), { covers: { Nature: 'three' } });
+
+    expect(next.photographs.filter(({ collectionCover }) => collectionCover).map(({ id }) => id)).toEqual(['one', 'three']);
+  });
+
   test('keeps featured ordinals without gaps when a featured photograph is withdrawn', () => {
     const { catalog: next } = applyPlan(catalog(), { withdraw: { one: 'replaced' }, hero: 'two' });
 

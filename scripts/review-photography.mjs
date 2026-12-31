@@ -22,9 +22,9 @@ import sharp from 'sharp';
 import { readJson, resolveWorkspaceDir, writeAtomic } from '../cms/lib/workspace.mjs';
 import {
   INDEX_VERSION, REVIEW_DEPTHS, buildFrames, fileKind, frameReview, frameStem, groupFrames, hamming,
-  latestReviews, parseCellRatings, perceptualHash, ratingRank, reviewState,
+  latestReviews, parseCellRatings, parseReviewLog, perceptualHash, ratingRank, reviewLines, reviewState, sheetCell,
 } from './photography-archive.mjs';
-import { DERIVATIVES_DIRECTORY, projectRoot, readCatalog, readGeneratedManifest } from './photography-catalog-files.mjs';
+import { DERIVATIVES_DIRECTORY, isInside, projectRoot, readCatalog, readGeneratedManifest } from './photography-catalog-files.mjs';
 import { photographLibraryPaths } from './photography-sources.mjs';
 import { normalizeCamera } from './photography-utils.mjs';
 
@@ -132,13 +132,16 @@ async function readIndex() {
 
 async function readLog() {
   const text = await readFile(files.log, 'utf8').catch((error) => { if (error.code === 'ENOENT') return ''; throw error; });
-  return text.split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  const { entries, damaged } = parseReviewLog(text);
+  if (damaged.length) console.error(`${files.log}: skipped damaged ${damaged.length > 1 ? 'lines' : 'line'} ${damaged.join(', ')}.`);
+  return { entries, cutOff: Boolean(text) && !text.endsWith('\n') };
 }
 
 async function scan({ library, only }) {
   const index = await readIndex();
   const root = path.resolve(library ?? index.library ?? '');
   if (!library && !index.library) throw new Error('Say where the archive is: scan --library <dir>');
+  if (isInside(root, reviewDir)) throw new Error(`${reviewDir} is inside the archive, which is only ever read; choose another PHOTOGRAPHY_REVIEW_DIR.`);
   if (index.library && path.resolve(index.library) !== root && Object.keys(index.files).length) throw new Error(`This review folder belongs to ${index.library}; use another PHOTOGRAPHY_REVIEW_DIR for ${root}.`);
   index.library = root;
   const found = new Set();
@@ -148,7 +151,8 @@ async function scan({ library, only }) {
     if (only && !file.toLowerCase().includes(only.toLowerCase())) continue;
     const { size, mtimeMs } = await stat(path.join(root, file));
     const known = index.files[file];
-    if (known?.size === size && known.mtimeMs === Math.round(mtimeMs) && (known.error || await exists(previewFile(known.id)))) continue;
+    // A file that could not be read is tried again: it may have been locked, or the drive busy.
+    if (known?.id && known.size === size && known.mtimeMs === Math.round(mtimeMs) && await exists(previewFile(known.id))) continue;
     pending.push({ file, size, mtimeMs: Math.round(mtimeMs) });
   }
   // Files that left the archive drop out of the index; their ratings stay in the log.
@@ -222,7 +226,7 @@ async function load() {
   for (const frame of frames) Object.assign(frame, { published: null, exposure: index.files[frame.primary].exposure });
   const catalog = await readCatalog();
   const unmatched = await markPublished(frames, catalog.photographs.filter(({ status: state }) => state === 'published'), catalog.captureTimeZone);
-  return { index, frames, unmatched, groups: groupFrames(frames), reviews: latestReviews(await readLog()) };
+  return { index, frames, unmatched, groups: groupFrames(frames), reviews: latestReviews((await readLog()).entries) };
 }
 
 async function status() {
@@ -322,9 +326,7 @@ async function sheets(options) {
       mark: Boolean(frame.published),
       title: `${shortName(frame.primary)}${others.length ? ` (+${others.length} alike)` : ''}${frame.published ? ' • PUBLISHED' : ''}`,
     })), at('sheets', `${sheet}.jpg`), perSheet);
-    await writeAtomic(at('sheets', `${sheet}.json`), JSON.stringify(part.map(({ frame, others }, cell) => ({
-      cell: cell + 1, id: frame.id, file: frame.primary, exposure: frame.exposure, published: frame.published, others: others.map(({ id, primary }) => ({ id, file: primary })),
-    })), null, 1));
+    await writeAtomic(at('sheets', `${sheet}.json`), JSON.stringify(part.map(({ frame, others }, cell) => sheetCell(frame, others, cell + 1)), null, 1));
   });
   console.log(`${cells.length} frames on ${names.length} sheets in ${at('sheets')}: ${names.length > 2 ? `${names[0]} … ${names.at(-1)}` : names.join(', ')}`);
 }
@@ -333,21 +335,12 @@ async function rate([sheet, text], { rest, depth = 'sheet', by }) {
   if (!sheet || (text === undefined && !rest)) throw new Error('Usage: rate <sheet> "3=A 7=B:note" [--rest D]');
   if (!REVIEW_DEPTHS.includes(depth)) throw new Error(`--depth is one of ${REVIEW_DEPTHS.join(', ')}.`);
   const cells = await readJson(at('sheets', `${sheet}.json`));
-  const ratings = parseCellRatings(text ?? '', cells.length);
-  if (rest) for (const { cell } of cells) if (!ratings.has(cell)) ratings.set(cell, { rating: rest });
-  const reviews = latestReviews(await readLog());
-  const now = new Date().toISOString();
-  const lines = [];
-  for (const { cell, id, file, others } of cells) {
-    const review = ratings.get(cell);
-    if (!review) continue;
-    lines.push({ id, file, ...review, depth, sheet, at: now, ...(by ? { by } : {}) });
-    // The rest of a burst was seen through this frame, and says so; a frame with a rating of its
-    // own keeps it.
-    for (const other of others) if (!reviews.has(other.id)) lines.push({ id: other.id, file: other.file, rating: review.rating, note: `seen through ${path.posix.basename(file)}`, depth: 'sheet', sheet, at: now, ...(by ? { by } : {}) });
-  }
+  const ratings = parseCellRatings(text ?? '', cells.length, rest);
+  const { entries, cutOff } = await readLog();
+  const lines = reviewLines(cells, ratings, latestReviews(entries), { sheet, depth, at: new Date().toISOString(), by });
   await mkdir(reviewDir, { recursive: true });
-  await appendFile(files.log, lines.map((line) => `${JSON.stringify(line)}\n`).join(''));
+  // Never on the end of a line a crash cut off: it would take the first of these down with it.
+  await appendFile(files.log, `${cutOff ? '\n' : ''}${lines.map((line) => `${JSON.stringify(line)}\n`).join('')}`);
   console.log(`${sheet}: ${ratings.size} of ${cells.length} cells rated${ratings.size < cells.length ? ` (${cells.length - ratings.size} left)` : ''}.`);
 }
 

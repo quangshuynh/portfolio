@@ -1,7 +1,7 @@
 // A gallery refresh as one private document: what to withdraw and why, what to publish (source,
 // edit, watermark, copy) and the final order. This module is pure; publish-photography.mjs reads
-// the plan, renders its photographs and writes the result. Reasons, sources and edits stay in the
-// plan: only catalog fields ever reach the repository.
+// the plan, renders its photographs and writes the result. Reasons and edits stay in the plan: only
+// catalog fields and the archive paths of JPEG originals reach the repository.
 //   { withdraw: { id: reason }, publish: [{ id, slug, source, edit, watermark, caption, alt, category, tags }],
 //     update: { id: { caption, alt, category, tags } }, order: [id …], featured: [id …], hero, covers: { category: id } }
 // Every field is optional. `order` names the photographs that come first; the rest follow as they were.
@@ -95,7 +95,7 @@ export function applyPlan(catalog, plan, shapes = {}) {
 
   const selection = featured ?? photographs.filter((record) => record.featured).sort((a, b) => a.featured - b.featured).map(({ id }) => id);
   photographs = photographs.map(({ featured: ordinal, collectionCover, ...record }) => {
-    const cover = covers ? covers[record.category] === record.id : collectionCover;
+    const cover = covers?.[record.category] ? covers[record.category] === record.id : collectionCover;
     return { ...record, ...(selection.includes(record.id) ? { featured: selection.indexOf(record.id) + 1 } : {}), ...(cover ? { collectionCover: true } : {}) };
   });
   const misplaced = Object.entries(covers ?? {}).filter(([category, id]) => photographs.find((record) => record.id === id).category !== category);

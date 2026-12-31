@@ -124,11 +124,11 @@ Error messages name the record and field, for example
 `npm run review:photography -- <command>` remembers what has been looked at, so an unchanged
 archive is never reviewed twice. It only reads the archive. Its index, previews, contact sheets
 and ratings live in `~/.photography-cms/archive` (or `PHOTOGRAPHY_REVIEW_DIR`), never in this
-repository.
+repository, and it refuses a folder inside the archive.
 
 | Command | What it does |
 | --- | --- |
-| `scan --library <archive>` | Indexes new and changed files. Stop it whenever you like; the next run continues. Files are known by content, so a renamed or moved photograph keeps its rating. |
+| `scan --library <archive>` | Indexes new and changed files. Stop it whenever you like; the next run continues, and tries unreadable files again. Files are known by content, so a renamed or moved photograph keeps its rating. |
 | `status` | Frames, near-identical groups, ratings, and what nobody has seen |
 | `sheets` | Contact sheets of everything unrated, one cell per group. `--rated A,B`, `--only <text>` or `--published` pick others, such as frames rejected last time. |
 | `rate <sheet> "3=A 7=B:note" --rest D` | Records ratings (S+ to D) and how closely they were looked at (`--depth sheet`, `large` or `full`). The log only grows; the latest rating counts. |
@@ -149,8 +149,9 @@ settings at the top of `scripts/photography-develop.mjs`.
 2. `--render` develops and watermarks its photographs beside the plan. Look at every one.
    RAW files go through QuangEdit's Camera Natural v2 and Auto Exposure; camera JPEGs go through
    the same adjustment stages. Unchanged photographs are not rendered again.
-3. `--apply` writes the catalog, manifest, library paths and derivatives, and removes the
-   derivatives of withdrawn photographs. Undo it with git.
+3. `--apply` writes the derivatives, manifest, library paths and catalog, and removes the
+   derivatives of withdrawn photographs. Everything is checked before the first write; if it
+   breaks off, run it again. Undo it with git.
 4. Look at the real page at desktop and phone width: rows depend on photo shapes, not only on
    the order.
 
