@@ -10,6 +10,7 @@ import { PRESETS_STORAGE_KEY, applyPreset, parsePresetFile, serializePresets, un
 import { MAX_RECIPES, RECIPES_STORAGE_KEY, parseRecipeLibrary, serializeRecipeLibrary } from '../model/recipes.mjs';
 import { LIMITS, exportDimensions, exportFileName, exportGeometry, formatBytes, previewEdgeLimit, proxyDimensions } from '../io/files.mjs';
 import { FORMATS } from '../io/imageHeader.mjs';
+import { decodeHeader } from '../io/adobeRgb.mjs';
 import { createImageWorker, usingMainThread } from '../io/workerClient.mjs';
 import { detailWorkerCount, exportImageInBands } from '../io/detailPool.mjs';
 import { deriveParams } from '../pipeline/spec.mjs';
@@ -73,6 +74,12 @@ const formatLabel = (format) => (format === 'hdr' ? 'HDR merge' : FORMATS[format
 const RETRYABLE = new Set(['cancelled', 'stalled', 'memory', 'worker-failed', 'decoder']);
 const importLabel = (progress) => `${RAW_STAGES[progress]?.label ?? 'Reading'}…`;
 const EDITOR_THEME_COLOR = '#151515';
+
+/** What a decode is given: a file, read in the colour space that the edit or image layer reads it in. */
+const decodeSource = ({ file, header }, adobeRgb) => ({ file, header: decodeHeader(header, adobeRgb) });
+/** The exposures of a merged HDR, each read that way. */
+const mergeInputs = ({ inputs }, adobeRgb) => inputs.map((input) => ({ ...input, ...decodeSource(input, adobeRgb) }));
+const proxyKey = (id, maxEdge, adobeRgb) => `${id}:${maxEdge}${adobeRgb ? ':adobe-rgb' : ''}`;
 
 const newId = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : `photo-${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
@@ -491,7 +498,7 @@ function EditorWorkspace({ host }) {
       dispatch({
         type: 'importSucceeded',
         id: entry.id,
-        info: { format: header.format, width: header.displayWidth, height: header.displayHeight, orientation: header.orientation, sha256, raw, exposureSamples },
+        info: { format: header.format, width: header.displayWidth, height: header.displayHeight, orientation: header.orientation, adobeRgb: Boolean(header.adobeRgb), sha256, raw, exposureSamples },
       });
     } catch (error) {
       // Removed while it was being read: the row is gone already.
@@ -531,7 +538,8 @@ function EditorWorkspace({ host }) {
   }, [importOne]);
 
   const loadProxy = useCallback(async (target, maxEdge) => {
-    const key = `${target.id}:${maxEdge}`;
+    const { adobeRgb } = target.history.present;
+    const key = proxyKey(target.id, maxEdge, adobeRgb);
     const cache = proxyCache.current;
     if (cache.has(key)) {
       const image = cache.get(key);
@@ -545,9 +553,9 @@ function EditorWorkspace({ host }) {
       hdrProxyJob.current?.cancel();
       const job = createHdrJob();
       hdrProxyJob.current = job;
-      const { inputs, mode, reference, settings } = resource.hdr;
+      const { mode, reference, settings } = resource.hdr;
       try {
-        const { image } = await mergePreview(inputs, { mode, reference, settings, maxEdge, thumbnailEdge: THUMBNAIL_EDGE }, { rawQueue: raws(), job });
+        const { image } = await mergePreview(mergeInputs(resource.hdr, adobeRgb), { mode, reference, settings, maxEdge, thumbnailEdge: THUMBNAIL_EDGE }, { rawQueue: raws(), job });
         if (resources.current.has(target.id)) {
           cache.set(key, image);
           while (cache.size > PROXY_CACHE_SIZE) cache.delete(cache.keys().next().value);
@@ -583,7 +591,7 @@ function EditorWorkspace({ host }) {
     job.busy = true;
     const size = proxyDimensions({ width: resource.header.displayWidth, height: resource.header.displayHeight }, maxEdge);
     try {
-      const image = await worker('proxy').call('decode', { file: resource.file, header: resource.header, width: size.width, height: size.height });
+      const image = await worker('proxy').call('decode', { ...decodeSource(resource, adobeRgb), width: size.width, height: size.height });
       if (resources.current.has(target.id)) {
         cache.set(key, image);
         while (cache.size > PROXY_CACHE_SIZE) cache.delete(cache.keys().next().value);
@@ -679,7 +687,7 @@ function EditorWorkspace({ host }) {
     const client = createImageWorker();
     inspectJob.current = { cancel: () => client.terminate() };
     try {
-      return await client.call('regionSource', { file: resource.file, header: resource.header, rect, geometry, retouch });
+      return await client.call('regionSource', { ...decodeSource(resource, target.history.present.adobeRgb), rect, geometry, retouch });
     } finally {
       client.terminate();
     }
@@ -773,7 +781,7 @@ function EditorWorkspace({ host }) {
     if (!source) throw new Error('The source file is not loaded.');
     const image = source.raw
       ? await raws().run('decode', { file: source.file, maxEdge: Math.max(size.width, size.height) }).promise
-      : await worker('layers').call('decode', { file: source.file, header: source.header, width: size.width, height: size.height });
+      : await worker('layers').call('decode', { ...decodeSource(source, layer.source.adobeRgb), width: size.width, height: size.height });
     if (!source.raw && settingsNeutral(layer.settings)) return image;
     return worker('layers').call('render', { key: newId(), source: image, adjustments: layerDevelopment(layer), lut: lutOfLayer(layer), raw: source.raw ?? null });
   }, [sourceFor, raws, worker]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -802,7 +810,7 @@ function EditorWorkspace({ host }) {
         const watch = setInterval(() => { if (signal.cancelled) job.cancel(); }, 100);
         try { image = await job.promise; } finally { clearInterval(watch); }
       } else {
-        image = await client.call('decode', { file: source.file, header: source.header, width: size.width, height: size.height });
+        image = await client.call('decode', { ...decodeSource(source, layer.source.adobeRgb), width: size.width, height: size.height });
       }
       if (signal.cancelled) throw Object.assign(new Error('Cancelled.'), { code: 'cancelled' });
       if (!source.raw && settingsNeutral(layer.settings)) return image;
@@ -833,12 +841,12 @@ function EditorWorkspace({ host }) {
   const refineSourceOf = useCallback((target) => (request) => {
     if (request.layer) {
       const source = sourceFor(request.layer.source.sha256);
-      return source ? { file: source.file, header: source.header, raw: source.raw ?? null, width: request.layer.source.width, height: request.layer.source.height } : null;
+      return source ? { ...decodeSource(source, request.layer.source.adobeRgb), raw: source.raw ?? null, width: request.layer.source.width, height: request.layer.source.height } : null;
     }
     const resource = resources.current.get(target.id);
-    return resource?.file && resource.header ? { file: resource.file, header: resource.header, raw: resource.raw ?? null, width: target.width, height: target.height } : null;
+    return resource?.file && resource.header ? { ...decodeSource(resource, target.history.present.adobeRgb), raw: resource.raw ?? null, width: target.width, height: target.height } : null;
   }, [sourceFor]);
-  const photoKey = ready ? photoOwnerKey(resources.current.get(photo.id)) : null;
+  const photoKey = ready ? photoOwnerKey(resources.current.get(photo.id), adjustments.adobeRgb) : null;
   const refinements = useMemo(() => (ready ? refinementsOf(adjustments, photoKey) : []), [ready, adjustments, photoKey]);
   useEffect(() => {
     refiner().cancelExcept(new Set(refinements.map((r) => r.key)));
@@ -1002,6 +1010,7 @@ function EditorWorkspace({ host }) {
       format: resource.header.format,
       width: resource.header.displayWidth,
       height: resource.header.displayHeight,
+      adobeRgb: resource.header.adobeRgb,
     };
     const layer = createImageLayer(newLayerId('image'), source, canvasSizeRef.current);
     if (layer && insertAboveActive(layer, 'A photo can hold up to 8 image layers and 40 layers in all.') && !transformMode) setLayerToolOn(true);
@@ -1209,7 +1218,7 @@ function EditorWorkspace({ host }) {
       if (watermark) await loadWatermarkFonts();
       // Refined selections: every map is computed (or reused) before compositing; an export never
       // falls back to an unrefined edge without saying so.
-      const ownerKey = photoOwnerKey(resource);
+      const ownerKey = photoOwnerKey(resource, values.adobeRgb);
       const needed = refinementsOf(values, ownerKey);
       if (needed.length) {
         progress?.({ stage: 'refining', fraction: 0 });
@@ -1248,11 +1257,10 @@ function EditorWorkspace({ host }) {
     const marked = (result) => (watermarked ? { ...result, watermark: watermarked } : result);
     onCancel(() => { layerCancel.cancelled = true; });
     if (resource.hdr) {
-      const { inputs, analysis } = resource.hdr;
       const job = createHdrJob();
       onCancel(() => job.cancel());
       try {
-        return marked({ ...await exportHdr(inputs, analysis, { adjustments: values, raw: target.raw, lut, settings, compose }, { rawQueue: raws(), job, onProgress }), hdr: true });
+        return marked({ ...await exportHdr(mergeInputs(resource.hdr, values.adobeRgb), resource.hdr.analysis, { adjustments: values, raw: target.raw, lut, settings, compose }, { rawQueue: raws(), job, onProgress }), hdr: true });
       } finally {
         job.cancel();
       }
@@ -1282,9 +1290,9 @@ function EditorWorkspace({ host }) {
       // Band workers when there is something to render (a neutral export only re-encodes).
       // Layers are composited on the page, so a photo with layers always takes this path.
       if (compose || (workers > 0 && !deriveParams(values, { lut }).neutral)) {
-        return marked(await exportImageInBands(client, { file: resource.file, header: resource.header, adjustments: values, lut, settings, compose }, { workers: Math.max(1, workers), onProgress, signal }));
+        return marked(await exportImageInBands(client, { ...decodeSource(resource, values.adobeRgb), adjustments: values, lut, settings, compose }, { workers: Math.max(1, workers), onProgress, signal }));
       }
-      return await client.call('export', { file: resource.file, header: resource.header, adjustments: values, lut, settings }, { onProgress });
+      return await client.call('export', { ...decodeSource(resource, values.adobeRgb), adjustments: values, lut, settings }, { onProgress });
     } finally {
       client.terminate();
     }
@@ -1562,11 +1570,12 @@ function EditorWorkspace({ host }) {
       summary: { measuredStops: analysis.measuredStops, alignment: analysis.alignment, ghostFraction: analysis.ghost.fraction, warnings: analysis.warnings },
     };
     resources.current.set(id, { header: { format: 'hdr' }, sha256, thumbnail, hdr: { inputs, analysis, mode, reference, settings } });
-    proxyCache.current.set(`${id}:${maxEdge}`, image);
+    const adobeRgb = inputs.some(({ header }) => header.adobeRgb);
+    proxyCache.current.set(proxyKey(id, maxEdge, adobeRgb), image);
     while (proxyCache.current.size > PROXY_CACHE_SIZE) proxyCache.current.delete(proxyCache.current.keys().next().value);
     const size = inputs.reduce((total, input) => total + input.size, 0);
     dispatch({ type: 'photosAdded', photos: [{ id, name, size, lastModified: 0 }] });
-    dispatch({ type: 'importSucceeded', id, info: { format: 'hdr', width: crop.width, height: crop.height, orientation: 1, sha256, raw, hdr } });
+    dispatch({ type: 'importSucceeded', id, info: { format: 'hdr', width: crop.width, height: crop.height, orientation: 1, adobeRgb, sha256, raw, hdr } });
     dispatch({ type: 'select', id });
     setHdrOpen(false);
     setNotice({ tone: 'info', text: `Merged ${name} (${crop.width}×${crop.height}${mode === 'fusion' ? ', exposure fusion' : ''}). The three originals are unchanged.` });

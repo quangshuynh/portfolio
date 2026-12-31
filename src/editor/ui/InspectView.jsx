@@ -27,8 +27,8 @@ export default function InspectView({ photo, adjustments, lut, raw, compare, spl
   const [drag, setDrag] = useState(null);
   const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
   const image = size ?? { width: photo.width, height: photo.height };
-  // A new crop is decoded when the geometry or the retouch (applied to the source) changes.
-  const geometryKey = JSON.stringify([adjustments.geometry ?? null, adjustments.retouch ?? []]);
+  // A new crop is decoded when the geometry, the retouch (applied to the source) or how the file is read changes.
+  const geometryKey = JSON.stringify([adjustments.geometry ?? null, adjustments.retouch ?? [], Boolean(adjustments.adobeRgb)]);
 
   // The region: as many source pixels as the stage has device pixels, around the centre.
   useLayoutEffect(() => {

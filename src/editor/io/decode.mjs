@@ -1,8 +1,10 @@
 // Browser decoding, shared by the image worker and the export worker so the preview
 // proxy and the export start from identical pixels: createImageBitmap (EXIF
 // orientation applied, alpha not premultiplied, embedded colour profile converted
-// to sRGB by the browser) drawn into an sRGB 2D canvas and read back as RGBA8.
+// to sRGB by the browser) drawn into an sRGB 2D canvas and read back as RGBA8. A camera's
+// Adobe RGB JPEG has no profile for the browser to convert, so it is converted here.
 
+import { adobeToSrgb } from './adobeRgb.mjs';
 import { ImageHeaderError, readImageHeader } from './imageHeader.mjs';
 import { LIMITS, checkDimensions } from './files.mjs';
 import { contentHash } from './hash.mjs';
@@ -48,6 +50,36 @@ export async function browserResizeKeepsAlpha() {
     }
   }
   return resizeKeepsAlpha;
+}
+
+// 1×1 JPEG holding (200, 60, 60) in Adobe RGB, named only by EXIF as cameras do: red comes back as
+// about 232 from a browser that converts such files itself. None tested does (docs/photography-editor.md);
+// system decoders, which Safari uses, may.
+const ADOBE_RGB_PROBE = '/9j/4QBqRXhpZgAASUkqAAgAAAABAGmHBAABAAAAGgAAAAAAAAADAACQBwAEAAAAMDIzMAGgAwABAAAA//8AAAWgBAABAAAARAAAAAAAAAACAAEAAgAEAAAAUjAzAAIABwAEAAAAMDEwMAAAAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAABAAEDAREAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAAB//EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAVAQEBAAAAAAAAAAAAAAAAAAAHCP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/ADofq7f/2Q==';
+let browserConverts;
+export async function browserConvertsAdobeRgb() {
+  if (browserConverts === undefined) {
+    try {
+      const bytes = Uint8Array.from(atob(ADOBE_RGB_PROBE), (c) => c.charCodeAt(0));
+      const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }), { colorSpaceConversion: 'default' });
+      const context = createCanvas(1, 1).getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' });
+      context.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      browserConverts = context.getImageData(0, 0, 1, 1).data[0] > 216;
+    } catch {
+      browserConverts = false;
+    }
+  }
+  return browserConverts;
+}
+
+/** Converts a canvas from Adobe RGB to sRGB in place, in bands to bound memory. */
+function convertAdobeRgb(context, width, height, rows = 512) {
+  for (let y = 0; y < height; y += rows) {
+    const band = context.getImageData(0, y, width, Math.min(rows, height - y), { colorSpace: 'srgb' });
+    adobeToSrgb(band.data);
+    context.putImageData(band, 0, y);
+  }
 }
 
 // EXIF orientation -> canvas transform from stored to displayed pixels; width and
@@ -125,6 +157,7 @@ export async function decodeToCanvas(file, header, { width, height }) {
   // Resizing to the stored size changes nothing; skipped there and where it loses alpha.
   const full = width === header.displayWidth && height === header.displayHeight;
   const resize = !full && await browserResizeKeepsAlpha();
+  const convert = header.adobeRgb && !await browserConvertsAdobeRgb();
   let bitmap;
   try {
     bitmap = await createImageBitmap(file, {
@@ -136,6 +169,7 @@ export async function decodeToCanvas(file, header, { width, height }) {
   } catch {
     throw new ImageHeaderError('corrupt', 'The browser could not decode this image. It may be damaged or use an unsupported variant.');
   }
+  let drawn;
   try {
     const canvas = createCanvas(width, height);
     const context = canvas.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' });
@@ -145,10 +179,12 @@ export async function decodeToCanvas(file, header, { width, height }) {
     // Explicit size: browsers that ignore the resize options still scale, never crop.
     context.drawImage(bitmap, 0, 0, swap ? height : width, swap ? width : height);
     context.setTransform(1, 0, 0, 1, 0, 0);
-    return { canvas, context };
+    drawn = { canvas, context };
   } finally {
     bitmap.close();
   }
+  if (convert) convertAdobeRgb(drawn.context, width, height);
+  return drawn;
 }
 
 /**

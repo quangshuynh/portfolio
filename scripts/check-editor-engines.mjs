@@ -1,10 +1,12 @@
 // Cross-engine check of /photography/editor on a production build: WebKit (iPhone
 // emulation and desktop), mobile Chromium and Firefox through Playwright, plus forced
 // fallbacks (no WebGL2, no module workers). Each run loads the page directly, imports,
-// adjusts, imports a .cube LUT, compares and exports, and fails on page errors or CSP violations.
+// adjusts, imports a .cube LUT, compares and exports, reads a camera's Adobe RGB JPEG, and fails on
+// page errors or CSP violations.
 // WebKit here is Playwright's build, not Safari on iOS: passing it is evidence, not proof.
 // Usage: npm run check:editor:engines  (first: npx playwright install webkit firefox chromium)
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -14,7 +16,10 @@ import { build, preview } from 'vite';
 import { renderRgba8 } from '../src/editor/pipeline/cpuRenderer.mjs';
 import { deriveParams } from '../src/editor/pipeline/spec.mjs';
 import { parseCube } from '../src/editor/pipeline/lut.mjs';
+import { withInterop } from '../src/editor/dev/interopFixture.mjs';
 import { lookCube } from '../src/editor/dev/lutFixtures.mjs';
+import { adobeToSrgb } from '../src/editor/io/adobeRgb.mjs';
+import { DOCUMENT_TYPE } from '../src/editor/model/editDocument.mjs';
 
 // EDITOR_PLAYWRIGHT points at another Playwright build (e.g. an older WebKit) to test it too.
 const { chromium, devices, firefox, webkit } = await import(process.env.EDITOR_PLAYWRIGHT || 'playwright');
@@ -54,7 +59,13 @@ async function makeFixtures() {
   const chart = Buffer.alloc(64 * 64 * 4);
   let i = 0;
   for (let r = 0; r < 16; r += 1) for (let g = 0; g < 16; g += 1) for (let b = 0; b < 16; b += 1) { chart.set([r * 17, g * 17, b * 17, 255], i); i += 4; }
+  // A camera JPEG in Adobe RGB that only its EXIF names: 64 flat colours, one per JPEG block.
+  const adobe = path.join(fixtures, '_DSC0001.JPG');
+  const patches = Buffer.alloc(64 * 64 * 3);
+  for (let p = 0; p < 64 * 64; p += 1) { const block = (p >> 9) * 8 + ((p % 64) >> 3); patches.set([(block % 4) * 80 + 10, ((block >> 2) % 4) * 80 + 10, (block >> 4) * 80 + 10], p * 3); }
+  writeFileSync(adobe, withInterop(new Uint8Array(await sharp(patches, { raw: { width: 64, height: 64, channels: 3 } }).jpeg({ quality: 100, chromaSubsampling: '4:4:4' }).toBuffer()), 'R03'));
   return {
+    adobe,
     large: await write('photo-12mp.jpg', sharp(data, { raw: { width, height, channels: 3 } }).jpeg({ quality: 90 })),
     chart: await write('chart.png', sharp(chart, { raw: { width: 64, height: 64, channels: 4 } }).png()),
     lut: (() => { const file = path.join(fixtures, 'look-33.cube'); writeFileSync(file, lookCube(33)); return file; })(),
@@ -198,6 +209,28 @@ async function runOne(run, files) {
       result.pngMaxDifference = max;
       assert.ok(max <= result.pngEncoderMaxDifference, `max difference ${max}, encoder alone ${result.pngEncoderMaxDifference} ${JSON.stringify(worst)}`);
     });
+    await step('read an Adobe RGB camera JPEG', async () => {
+      if (run.device) await page.click('.pe-tabs button:nth-child(1)');
+      await page.setInputFiles('input[type=file][multiple]', files.adobe);
+      await poll(() => page.$$eval('.pe-photo--list', (items) => items.map((li) => li.dataset.status)), (statuses) => statuses.length === 3 && !statuses.includes('importing'), 'import');
+      await page.click('.pe-photo--list button.pe-photo__select[aria-label^="_DSC0001.JPG"]');
+      await poll(() => page.locator('.pe-stage-message').count(), (count) => count === 0, 'preview');
+      if (run.device) await page.click('.pe-tabs button:nth-child(3)');
+      await page.check('input[name=pe-format][value=png]');
+      const plain = await sharp(files.adobe).ensureAlpha().raw().toBuffer();
+      const real = Buffer.from(plain);
+      adobeToSrgb(real);
+      // JPEG decoders differ by a code or two; the two readings of these colours differ by up to 90.
+      const imported = maxDifference(real, await exportRgba(page));
+      assert.ok(imported.max <= 4, `a new import differs by ${imported.max} ${JSON.stringify(imported.worst)}`);
+      // An edit saved before the editor recognised these files (version 20) keeps its look.
+      const edits = { type: DOCUMENT_TYPE, version: 20, photos: [{ source: { name: '_DSC0001.JPG', sha256: createHash('sha256').update(readFileSync(files.adobe)).digest('hex') }, adjustments: { exposure: 0.35 } }], exportSettings: { format: 'png' } };
+      await page.setInputFiles('input[accept="application/json,.json"]', { name: 'edits.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(edits)) });
+      await poll(() => page.locator('button[aria-label="Undo"]').first().isEnabled(), Boolean, 'loaded edits');
+      const older = maxDifference(renderRgba8(new Uint8ClampedArray(plain), deriveParams({ exposure: 0.35 })), await exportRgba(page));
+      assert.ok(older.max <= 4, `an older edit differs by ${older.max} ${JSON.stringify(older.worst)}`);
+      result.adobeRgbMaxDifference = [imported.max, older.max];
+    });
     result.imageTasks = await page.evaluate(() => JSON.parse(window.__photoEditorDiagnostics).events.some((e) => e.area === 'image-worker') ? 'main thread' : 'worker');
     if (run.expectMainThread) assert.equal(result.imageTasks, 'main thread');
     const csp = await page.evaluate(() => window.__csp);
@@ -286,7 +319,7 @@ async function main() {
         result = { environment: run.name, ok: null, skipped: error.message.split('\n')[0] };
       }
       results.push(result);
-      console.log(`${result.ok === true ? 'ok  ' : result.ok === null ? 'skip' : 'FAIL'} ${run.name}${result.browser ? ` (${result.browser})` : ''} ${JSON.stringify(result.ok ? { engine: result.engine, imageTasks: result.imageTasks, export12mp: result.export12mp, jpeg: result.jpeg, pngMaxDifference: result.pngMaxDifference, pngEncoderMaxDifference: result.pngEncoderMaxDifference } : result.skipped ?? { step: result.step, error: result.error, screen: result.screen, problems: result.problems })}`);
+      console.log(`${result.ok === true ? 'ok  ' : result.ok === null ? 'skip' : 'FAIL'} ${run.name}${result.browser ? ` (${result.browser})` : ''} ${JSON.stringify(result.ok ? { engine: result.engine, imageTasks: result.imageTasks, export12mp: result.export12mp, jpeg: result.jpeg, pngMaxDifference: result.pngMaxDifference, pngEncoderMaxDifference: result.pngEncoderMaxDifference, adobeRgbMaxDifference: result.adobeRgbMaxDifference } : result.skipped ?? { step: result.step, error: result.error, screen: result.screen, problems: result.problems })}`);
     }
     for (const [type, device] of [[webkit, 'iPhone 13'], [chromium, 'Pixel 7']].filter(([type]) => !ONLY || ONLY.includes(type.name()))) {
       for (const check of [checkStartupFallback, checkInjectedErrors]) {

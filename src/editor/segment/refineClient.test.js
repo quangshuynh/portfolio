@@ -71,6 +71,10 @@ describe('keys and annotation', () => {
     expect(photoOwnerKey({ sha256: 'h', file: {}, hdr: {} })).toBeNull();
     expect(layerOwnerKey({ type: 'image', source: { sha256: 's' } })).toBe('layer|s');
   });
+  it('a file read as Adobe RGB has other pixels, so it is an owner of its own', () => {
+    expect(photoOwnerKey({ sha256: 'h', file: {} }, true)).not.toBe(photoOwnerKey({ sha256: 'h', file: {} }));
+    expect(layerOwnerKey({ type: 'image', source: { sha256: 's', adobeRgb: true } })).not.toBe(layerOwnerKey({ type: 'image', source: { sha256: 's' } }));
+  });
   it('annotates only registered maps and keeps object identity while nothing changes', () => {
     const mask = normalizeMask({ base: 'none', components: [selection()] }, 'image');
     const values = { ...neutralAdjustments(), local: [{ id: 'L', mask }], layers: [] };

@@ -352,7 +352,7 @@ export default function Viewer({ photo, adjustments: settings, lut = null, previ
       if (!cancelled && error.code !== 'cancelled') setStatus({ state: 'error', message: error.message, retry: true });
     });
     return () => { cancelled = true; };
-  }, [photo?.id, photo?.status, loadProxy, canvas, loadAttempt]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [photo?.id, photo?.status, photo?.history?.present.adobeRgb, loadProxy, canvas, loadAttempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Release the GPU texture when no photo is shown, and frames cached for another proxy:
   // they would keep that photo's pixels (tens of MB for a RAW) alive after it left.

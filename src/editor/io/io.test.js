@@ -1,7 +1,9 @@
 // @vitest-environment node
 import sharp from 'sharp';
+import { interopTiff, withInterop } from '../dev/interopFixture.mjs';
 import { ImageHeaderError, readImageHeader, sniffFormat } from './imageHeader.mjs';
 import { LIMITS, checkDimensions, exportDimensions, exportFileName, proxyDimensions, safeBaseName, safeSuffix } from './files.mjs';
+import { insertExif } from './jpegExif.mjs';
 
 const solid = (width, height) => sharp({ create: { width, height, channels: 3, background: { r: 200, g: 100, b: 50 } } });
 const bytes = async (pipeline) => new Uint8Array(await pipeline.toBuffer());
@@ -31,6 +33,26 @@ describe('image headers', () => {
   test('reads EXIF orientation from WebP and PNG', async () => {
     expect(readImageHeader(await bytes(solid(30, 20).webp().withMetadata({ orientation: 6 }))).orientation).toBe(6);
     expect(readImageHeader(await bytes(solid(30, 20).png().withMetadata({ orientation: 8 }))).orientation).toBe(8);
+  });
+
+  test('reports a JPEG that only its EXIF calls Adobe RGB, in either byte order', async () => {
+    const jpeg = await bytes(solid(30, 20).jpeg());
+    expect(readImageHeader(withInterop(jpeg, 'R03')).adobeRgb).toBe(true);
+    expect(readImageHeader(withInterop(jpeg, 'R03', false)).adobeRgb).toBe(true);
+    // sRGB, no EXIF, and a file with a profile, which the browser follows.
+    const tagged = withInterop(await bytes(solid(30, 20).jpeg().withIccProfile('srgb')), 'R03');
+    for (const other of [withInterop(jpeg, 'R98'), jpeg, tagged]) expect(readImageHeader(other)).not.toHaveProperty('adobeRgb');
+  });
+
+  test('EXIF that points outside the file never stops an import', async () => {
+    const jpeg = await bytes(solid(30, 20).jpeg());
+    for (const at of [4, 18, 36]) {
+      const tiff = interopTiff('R03');
+      new DataView(tiff.buffer).setUint32(at, 0xfffffff0, true);
+      const header = readImageHeader(insertExif(jpeg, tiff));
+      expect(header).toMatchObject({ width: 30, height: 20, orientation: 1 });
+      expect(header).not.toHaveProperty('adobeRgb');
+    }
   });
 
   test('rejects unsupported formats by content, not name', async () => {

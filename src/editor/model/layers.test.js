@@ -124,6 +124,13 @@ describe('layer records', () => {
   });
 });
 
+test('an image layer remembers that its file is read as Adobe RGB; other layers keep their saved form', () => {
+  const layer = createImageLayer('img', { ...source, adobeRgb: true }, canvas);
+  expect(layer.source).toEqual({ ...source, adobeRgb: true });
+  expect(normalizeLayers(JSON.parse(JSON.stringify(compactLayers([layer]))))).toEqual([layer]);
+  expect(createImageLayer('img', source, canvas).source).toEqual(source);
+});
+
 describe('stack operations', () => {
   const base = () => normalizeLayers([
     createImageLayer('img', source, canvas),
