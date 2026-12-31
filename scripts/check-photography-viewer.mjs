@@ -52,6 +52,7 @@ const PHOTOS = [
   { label: 'panoramic', record: substitute, size: [2400, 800] },
 ];
 const slug = (record) => published.get(record.id).slug;
+const wideSlugs = new Set(records.filter((record) => record.viewerWidth > record.viewerHeight).map(slug));
 
 const near = (a, b, tolerance = 2) => Math.abs(a - b) <= tolerance;
 // Geometry is read once the image's CSS transitions (transform 80–200 ms) have finished: a fixed
@@ -193,7 +194,9 @@ async function checkOpenDuringGalleryLoad(browser, options, run) {
     // After the page's own scroll to the top on entering the route.
     await page.waitForSelector('#photography-gallery img');
     await page.waitForTimeout(300);
-    const link = page.locator('[data-photo-slug] a').nth(10);
+    // A landscape some way down: an upright photograph can open on its gallery file, which is held here.
+    const frames = await page.locator('[data-photo-slug]').evaluateAll((elements) => elements.map((element) => element.dataset.photoSlug));
+    const link = page.locator('[data-photo-slug] a').nth(frames.findIndex((key, index) => index >= 10 && wideSlugs.has(key)));
     await link.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForTimeout(800);
     assert.ok(held.length >= 3, `${run.name}: archive frames were downloading when the viewer opened (${held.length})`);
