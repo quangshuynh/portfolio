@@ -18,6 +18,7 @@ read it before changing projects or project assets.
 | `scripts/check-project-assets.mjs` | `npm run check:assets`: validation plus network probe of every remote image. |
 | `scripts/photography-responsive.mjs` | Build-time 1600 px photography derivative (from the viewer file, cached in `node_modules/.cache`); `npm run measure:photography` measures page, viewer and editor loading. |
 | `scripts/prepare-site-images.mjs` | `npm run prepare:images`: WebP derivatives in `src/assets/optimized`. |
+| `scripts/prepare-social-preview.mjs` | `npm run prepare:social`: the card shown when the site is shared. |
 | `docs/project-assets.md` | Data model, caching rationale, screenshot guidelines. |
 | `src/data/photography.catalog.json` | Photography catalog: every photograph, published or draft, in curated order. Schema and workflows in `docs/photography-catalog.md`; logic in `scripts/photography-catalog.mjs`. |
 | `cms/` | Local photography CMS (`npm run cms`): server, API, publication, dashboard. Docs in `docs/photography-cms.md`. |

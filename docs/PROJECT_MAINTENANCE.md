@@ -17,6 +17,7 @@ model, why assets are served from jsDelivr, and screenshot guidelines is in
 | `npm run assets:refresh -- --project <key> --update-dimensions` | yes | Same, and accepts screenshots whose size changed (same shape) |
 | `npm run assets:refresh` | yes | Refreshes every repository |
 | `npm run prepare:images` | yes | Regenerates the WebP logo, video poster, and local-image derivatives |
+| `npm run prepare:social` | no | Renders `public/social-preview.png`, the card shown when the site is shared, from the site's own styles and a QuangEdit screenshot |
 | `npm run prepare:videos` | first run | Encodes each project video into `src/assets/video` with ffmpeg (on PATH) from its release attachment; `--project K --input FILE` encodes a local copy instead |
 | `npm run check:assets` | yes | Validates data and bundled videos, fetches every remote image, and confirms each video's release source still exists |
 | `npm run check:video` | no | Builds the site and plays each project video in Chrome (installed channel), Firefox, and WebKit: desktop, Android and iPhone emulation at 320–430 px, throttled networks (1.6 Mbit/s and 400 kbit/s), and a missing file (message, retry, file link). Fails unless playback starts, time advances, a seek lands, and pause and resume hold. `VIDEO_RUNS=a,b` (`--list`), `VIDEO_SKIP_BUILD=1`, `VIDEO_SHOTS_DIR`, `--url <deployment>`. Emulation only: check real phones separately |

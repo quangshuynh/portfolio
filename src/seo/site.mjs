@@ -7,8 +7,8 @@ export const SITE_NAME = 'Quang Huynh';
 export const DEFAULT_SOCIAL_IMAGE = {
   url: `${SITE_URL}/social-preview.png`,
   width: 1200,
-  height: 675,
-  alt: 'Quang Huynh software engineering portfolio preview',
+  height: 630,
+  alt: 'Quang Huynh, software engineer: reliable web, backend, and native software. Beside it, the QuangEdit photo editor.',
 };
 
 // Every real, indexable page. Homepage sections (#experience, #projects, …) and
