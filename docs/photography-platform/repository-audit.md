@@ -43,7 +43,7 @@ from the repository or observed from the live hosts on that date.
   camera JPEGs; sharp cannot decode ARW.
 - **Assets**: 53 photographs. `src/assets/photography/` is 38 MB, holding 120
   JPEGs (106 in use and 14 orphans, all of which ship) and 69 legacy `*w.webp`
-  files that nothing imports.
+  files that nothing imports (removed 2026-12-31).
 - **UI**:
   - `components/pages/photographyPage.jsx`: hero, Featured, Collections, and
     All photographs with category filters, sort orders and masonry columns.
