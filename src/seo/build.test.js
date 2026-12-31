@@ -11,6 +11,8 @@ import { EDITOR_ROUTE, NOT_FOUND_ROUTE, ROUTES, SITE_URL } from './site.mjs';
 
 const root = resolve(__dirname, '../..');
 const photographs = publicPhotographs(catalog);
+// The structured data lists the hero and the featured photographs, each once.
+const showcased = photographs.filter(({ id, featured }) => featured || id === catalog.hero);
 
 async function buildSite(base) {
   const outDir = mkdtempSync(join(tmpdir(), 'portfolio-seo-'));
@@ -81,8 +83,7 @@ describe('production build at the site root', () => {
   test('points photography structured data and previews at emitted photographs', () => {
     const head = readHead(outDir, 'photography/index.html');
     const data = JSON.parse(head.querySelector('script[type="application/ld+json"]').textContent);
-    const featured = photographs.filter(({ featured: order }) => order);
-    expect(data.hasPart).toHaveLength(featured.length);
+    expect(data.hasPart).toHaveLength(showcased.length);
     data.hasPart.forEach(({ contentUrl, thumbnailUrl }) => {
       [contentUrl, thumbnailUrl].forEach((url) => {
         expect(url.startsWith(`${SITE_URL}/assets/`)).toBe(true);
@@ -221,7 +222,7 @@ describe('draft photographs', () => {
     expect(xml.match(/<image:loc>/g)).toHaveLength(photographs.length);
     const head = readHead(outDir, 'photography/index.html');
     const data = JSON.parse(head.querySelector('script[type="application/ld+json"]').textContent);
-    expect(data.hasPart).toHaveLength(photographs.filter(({ featured }) => featured).length);
+    expect(data.hasPart).toHaveLength(showcased.length);
   });
 });
 

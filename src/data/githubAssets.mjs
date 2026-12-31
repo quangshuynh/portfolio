@@ -15,21 +15,22 @@ export const ASSET_HOST = 'cdn.jsdelivr.net';
 // a single `commit` value without touching anything else.
 export const repositories = {
   ordixa: { owner: 'quangshuynh', repo: 'ordixa', commit: '04f38a2df7bb6da6cb86ee5e241c5313b8813b00' },
-  flipper: { owner: 'quangshuynh', repo: 'flipper', commit: '2dfa4271ec1f116a910aeb995d0ed7fdc2a13ff1' },
-  gitprofilelens: { owner: 'quangshuynh', repo: 'gitprofilelens', commit: '820a2b6dc40d910f159d85457c87d189587fbb0d' },
-  scribekit: { owner: 'quangshuynh', repo: 'scribekit', commit: '3e49acec60e0d35ca25f47fd65437fe0f0f9e2cc' },
-  puzzlepress: { owner: 'quangshuynh', repo: 'puzzlepress', commit: 'e9b8a72a27198248abebcf36f09ecd96ff30058a' },
-  dashpilot: { owner: 'quangshuynh', repo: 'dashpilot', commit: 'f2e372aa9ed539ac170437f4f8dac97e3400709c' },
+  flipper: { owner: 'quangshuynh', repo: 'flipper', commit: '3604c62f03d0ad614e66d8c7babf14f396560c23' },
+  gitprofilelens: { owner: 'quangshuynh', repo: 'gitprofilelens', commit: 'dece188c4302e49740b2e909788debcf19f0522f' },
+  scribekit: { owner: 'quangshuynh', repo: 'scribekit', commit: '90cc315303b8e4087c5c152963674e35246ea280' },
+  puzzlepress: { owner: 'quangshuynh', repo: 'puzzlepress', commit: '364d5635bf98b5f41435faa40283a8019047ecc3' },
+  dashpilot: { owner: 'quangshuynh', repo: 'dashpilot', commit: 'cde2a6636b9da6ac586e7401241cba0a89e06e20' },
   casenotes: { owner: 'quangshuynh', repo: 'casenotes', commit: '46a3f991ad19496b453d3b5c08c4ec4177abf01f' },
   'repo-radar': { owner: 'quangshuynh', repo: 'repo-radar', commit: '3abf290cf33e27aa1d2651591ce5f9185c6a1750' },
-  chessed: { owner: 'quangshuynh', repo: 'chessed', commit: 'a2c1704bbaf77a9d1b9b95e3e7dc3a0d30e7ce11' },
+  chessed: { owner: 'quangshuynh', repo: 'chessed', commit: '7adc5c1037e380345829dd088849102413607a0d' },
   inboxsweep: { owner: 'quangshuynh', repo: 'inboxsweep', commit: 'a2429fb1d23eb3b06a8dd9e5c65ee30952ba292f' },
-  carebridge: { owner: 'quangshuynh', repo: 'carebridge', commit: 'b1a9c140c2181ae617ca60ef3b68a488cb62ba7f' },
+  carebridge: { owner: 'quangshuynh', repo: 'carebridge', commit: '1475d4bb71c3fdc60a600ac2e061516e2b080976' },
   homemade: { owner: 'quangshuynh', repo: 'homemade', commit: 'f8a8cc1a66bef923c3277040aa4f5546700aaa78' },
   'mover-git': { owner: 'quangshuynh', repo: 'mover-git', commit: 'cee70f926784ee8f3b247f2c971a10f42dfdf917' },
   'hymical-forms': { owner: 'hymical', repo: 'forms', commit: '4384419ce903528644d27fa41a8b90245ee04ecd' },
-  transcriber: { owner: 'quangshuynh', repo: 'transcriber', commit: 'c8404bf865c0c547116eeaf7a7863ff4284d4275' },
-  mediagrab: { owner: 'quangshuynh', repo: 'mediagrab', commit: '5f88a55f6a4bf06f7742314c234b7dd2cd144ef3' },
+  transcriber: { owner: 'quangshuynh', repo: 'transcriber', commit: '198372c1e7455caf8c47894bead580577132e92a' },
+  mediagrab: { owner: 'quangshuynh', repo: 'mediagrab', commit: 'cad6047f570aec3f70c513a927f80adda5e187e9' },
+  feedlens: { owner: 'quangshuynh', repo: 'feedlens', commit: '19b4a15cfe54a3c0e0b66d35e5d9e46e4671d8cf' },
 };
 
 const COMMIT = /^[0-9a-f]{40}$/;

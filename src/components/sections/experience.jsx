@@ -30,7 +30,7 @@ function Experience() {
             <h2 id="experience-title">Experience</h2>
           </div>
           <p>
-            Contributed to production enterprise software through C#/.NET application development, SQL Server automation, and Boomi/NetSuite integrations, focusing on operational efficiency, data reliability, and maintainable workflows.
+            A five-month co-op on production enterprise software: desktop tools, order automation, and system integrations.
           </p>
         </div>
 

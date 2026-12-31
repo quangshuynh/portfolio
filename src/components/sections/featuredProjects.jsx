@@ -70,7 +70,7 @@ function FeaturedProjects() {
       <div className="section-inner">
         <div className="section-heading" data-reveal>
           <div><p className="eyebrow">Selected work</p><h2 id="projects-title">Featured projects</h2></div>
-          <p>Selected projects highlighting engineering decisions, reliability, system design, and practical problem solving.</p>
+          <p>The work I’d show first. Each project is live, released, or open source.</p>
         </div>
         <svg className="trail-line" viewBox="0 0 20 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <path d="M10 0 C 2 120, 18 240, 10 360 S 2 600, 10 720 S 18 900, 10 1000" pathLength="1" />

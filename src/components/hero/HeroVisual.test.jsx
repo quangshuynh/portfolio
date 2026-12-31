@@ -52,7 +52,7 @@ const enter = async () => {
 test('hero copy, portrait and CTA destinations render before the module loads', () => {
   render(<Header />);
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-    'I build reliable backend systems',
+    'I build reliable web, backend, and native software.',
   );
   expect(screen.getByRole('link', { name: /View my work/ })).toHaveAttribute(
     'href',

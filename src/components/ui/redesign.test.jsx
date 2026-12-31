@@ -112,6 +112,12 @@ test('contact names the roles and areas of interest and offers the résumé alon
   expect(within(contact).getByRole('link', { name: /Résumé/ })).toHaveAttribute('href', '/Quang_Huynh_Resume.pdf');
 });
 
+test('the photography section name makes room for the menu button on large phones', async () => {
+  const { default: navCss } = await import('../../styles/nav.css?raw');
+  // Brand, section name and button need 492px with their gutters; phones go up to 440px.
+  expect(navCss).toMatch(/@media \(max-width: 500px\) \{\s*\.photography-brand-section \{ display: none; \}\s*\}/);
+});
+
 test('at 320px the menu button collapses to an icon but keeps its text as the accessible name', async () => {
   const { default: navCss } = await import('../../styles/nav.css?raw');
   const block = navCss.slice(navCss.indexOf('@media (max-width: 360px)'));

@@ -92,10 +92,11 @@ export function justifyRows(items, { width, target, gap, minWidth = 0 }) {
 }
 
 // Target row heights by archive width: generous on wide screens, two-up on phones, where no
-// frame is narrower than 160 px (164 leaves room for sub-pixel rounding).
+// frame is narrower than 160 px (164 leaves room for sub-pixel rounding). From 560 px a row holds
+// three frames: the phone minimum there would leave two portraits filling the width alone.
 export function archiveLayout(width) {
   if (width >= 1200) return { width, target: 330, gap: 20, minWidth: 0 };
-  if (width >= 760) return { width, target: 260, gap: 16, minWidth: 0 };
+  if (width >= 560) return { width, target: 260, gap: 16, minWidth: 0 };
   return { width, target: 210, gap: 12, minWidth: 164 };
 }
 
@@ -174,6 +175,8 @@ export const photographyCollections = PHOTOGRAPHY_CATEGORIES.map((category) => {
 // The opening frame is the catalog's `hero`. The hero <img> srcSet/sizes are mirrored by the
 // build's preload (scripts/seo-plugin.mjs) so the browser reuses that response.
 const heroPhotograph = findPhotograph(PHOTOGRAPHY_HERO_SLUG) ?? featuredPhotographs[0];
+// What the viewer steps through from the opening photograph: Featured when it is part of it.
+const heroContext = featuredPhotographs.some(({ id }) => id === heroPhotograph?.id) ? 'featured' : 'all';
 const cameraCount = new Set(photographs.map(({ camera }) => camera).filter(Boolean)).size;
 export const HERO_SIZES = '100vw';
 
@@ -216,7 +219,7 @@ export default function PhotographyPage({ selectedPhotograph, invalidPhotoId = f
   const viewerCollection = useMemo(() => {
     if (!selectedPhotograph) return collectionPhotographs;
     if (viewerContext === 'featured' && featuredPhotographs.some(({ id }) => id === selectedPhotograph.id)) return featuredPhotographs;
-    if (collectionPhotographs.some(({ id }) => id === selectedPhotograph.id)) return collectionPhotographs;
+    if (viewerContext !== 'all' && collectionPhotographs.some(({ id }) => id === selectedPhotograph.id)) return collectionPhotographs;
     return sortPhotographs(photographs);
   }, [collectionPhotographs, selectedPhotograph, viewerContext]);
 
@@ -296,7 +299,7 @@ export default function PhotographyPage({ selectedPhotograph, invalidPhotoId = f
         <header className="photography-hero" aria-labelledby="photography-title">
           {heroPhotograph && (
             <figure className="photography-hero__media" data-hero-slug={heroPhotograph.slug}>
-              <a href={hrefFor(heroPhotograph)} onClick={(event) => openPhotograph(event, 'featured')} aria-label={`View photograph: ${heroPhotograph.caption}`}>
+              <a href={hrefFor(heroPhotograph)} onClick={(event) => openPhotograph(event, heroContext)} aria-label={`View photograph: ${heroPhotograph.caption}`}>
                 <img
                   src={heroPhotograph.viewerSrc}
                   srcSet={srcSet(heroPhotograph)}
@@ -421,7 +424,7 @@ export default function PhotographyPage({ selectedPhotograph, invalidPhotoId = f
               <p className="photography-eyebrow">QuangEdit</p>
               <h2 id="photography-editor-title">Edit your own photographs, free</h2>
             </div>
-            <p className="photography-editor-note__text">A free photo editor that runs entirely in your browser: RAW development, tone and colour, retouching and export. Your files never leave your device.</p>
+            <p className="photography-editor-note__text">A free photo editor that runs entirely in your browser: RAW development, tone and color, retouching and export. Your files never leave your device.</p>
             <div className="photography-editor-note__links">
               <a className="photography-button" href={appHref('/photography/editor')} onClick={openEditor}>Open QuangEdit</a>
               <a className="photography-text-link photography-modal-back-link" href={appHref('/about')} onClick={backToAbout}>Back to About</a>

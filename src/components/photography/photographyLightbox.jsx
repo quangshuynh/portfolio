@@ -68,6 +68,8 @@ const CAMERA_DISPLAY_NAMES = {
   'SONY ILCE-6400': 'Sony A6400',
   'SONY ILCE-7M3': 'Sony A7 III',
   'SONY ILCE-6700': 'Sony A6700',
+  'SONY DSC-W550': 'Sony Cyber-shot W550',
+  'SONY DSC-W710': 'Sony Cyber-shot W710',
   'NIKON D3100': 'Nikon D3100',
   'PENTAX K-50': 'Pentax K-50',
 };

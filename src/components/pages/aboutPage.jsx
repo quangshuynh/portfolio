@@ -4,7 +4,6 @@ import PersonalityButton from '../ui/personalityButton';
 import quangCover from '../../assets/about/quang/quang-about-cover-web.jpg';
 import quangMidLaugh from '../../assets/about/quang/quang-mid-laugh-web.jpg';
 import quangBench from '../../assets/about/quang/quang-about-portrait-web.jpg';
-import photographySunset from '../../assets/about/photography/quang-photography-sunset-web.jpg';
 import hikingOverlook from '../../assets/about/hiking/quang-hiking-overlook-web.jpg';
 import hikingDuskOverlook from '../../assets/about/hiking/hiking-dusk-overlook.jpg';
 import frozenWaterfall from '../../assets/about/hiking/frozen-waterfall-2026.jpg';
@@ -14,14 +13,9 @@ import fortniteLifetimeStats from '../../assets/about/gaming/fortnite-lifetime-s
 import marvelRivalsMvpStats from '../../assets/about/gaming/marvel-rivals-mvp-stats.png';
 import minecraftCherryHouse from '../../assets/about/gaming/minecraft-cherry-house.jpg';
 import simRacingSetup from '../../assets/about/gaming/sim-racing-setup-2024.jpg';
-import carsPhoto from '../../assets/about/cars/quang-cars-web.jpg';
 import techPhoto from '../../assets/about/tech/quang-tech-web.jpg';
 import carShowPorsche from '../../assets/about/cars/car-show-porsche-web.jpg';
 import carShowSubaruEngine from '../../assets/about/cars/car-show-subaru-engine-web.jpg';
-import carShowCrowd from '../../assets/about/cars/car-show-crowd-web.jpg';
-import nobleM12 from '../../assets/about/cars/noble-m12-web.jpg';
-import audiR8 from '../../assets/about/cars/audi-r8-web.jpg';
-import toyotaSupraMk3 from '../../assets/about/cars/toyota-supra-mk3-web.jpg';
 import customPcGreen from '../../assets/about/tech/custom-pc-green-web.jpg';
 import graphicsCard from '../../assets/about/tech/graphics-card-rtx-3080-ti-web.jpg';
 import subaru25rs from '../../assets/about/cars/subaru-25rs.jpg';
@@ -53,9 +47,9 @@ const pageIndex = [
 ];
 
 const currently = [
-  ['Studying', 'Accelerated BS/MS in Computer Science at RIT, graduating 2028'],
-  ['Drawn to', 'Systems, databases, algorithms, and the decisions behind dependable software'],
-  ['Building', 'Production web apps for Rochester businesses, native Apple tools, and open-source backend work'],
+  ['Building', 'QuangEdit, the photo editor on this site, and Transcriber, speech to text in the browser'],
+  ['Shooting', 'Cars, places, and landscapes, mostly with a Sony A7 III'],
+  ['Making', 'Animated car videos as Autos Explained'],
 ];
 
 const koreTeamPhoto = {
@@ -66,6 +60,9 @@ const koreTeamPhoto = {
   caption: 'Team lunch near the end of my software engineering co-op at KORE Wireless',
 };
 
+// The strongest upright photograph in the gallery's curated order.
+const cardPhotograph = photographs.find(({ galleryWidth, galleryHeight }) => galleryHeight > galleryWidth) ?? photographs[0];
+
 // Display order is the mosaic order: one wide card and one narrow card per row, alternating sides.
 const interests = [
   {
@@ -73,7 +70,7 @@ const interests = [
     icon: FaCamera,
     layout: 'wide',
     copy: 'Photography gives me room to experiment with how composition, lighting, and perspective shape an image.',
-    photo: { src: photographySunset, width: 1200, height: 1500, alt: 'Golden sunset clouds reflected across waves at the edge of a lake', position: 'center 67%' },
+    photo: { src: cardPhotograph.gallerySrc, full: cardPhotograph.viewerSrc, width: cardPhotograph.galleryWidth, height: cardPhotograph.galleryHeight, alt: cardPhotograph.alt, caption: cardPhotograph.caption },
   },
   {
     title: 'Music',
@@ -99,11 +96,12 @@ const interests = [
     icon: FaCar,
     copy: (
       <>
-        I enjoy learning how cars work, from understanding what is happening under the hood to maintaining, upgrading, and documenting them. I also keep a{' '}
+        I enjoy learning how cars work, and maintaining and upgrading my own. I explain them in animated videos as{' '}
+        <a href="https://www.youtube.com/@AutosExplained" target="_blank" rel="noreferrer">Autos Explained</a>, and keep a{' '}
         <a href="https://gc8quang.vercel.app/" target="_blank" rel="noreferrer">photo archive of my blue Subaru Impreza 2.5RS</a>.
       </>
     ),
-    photo: { src: carsPhoto, width: 1400, height: 933, alt: 'A blue classic sports car displayed behind a fence' },
+    photo: { src: subaru25rs, width: 1440, height: 1800, alt: 'Blue Subaru Impreza 2.5RS parked in an empty lot under a cloudy sky', caption: 'My Subaru Impreza 2.5RS', position: 'center 68%' },
   },
   {
     title: 'Gaming',
@@ -149,14 +147,10 @@ const hikingGallery = [
 ];
 
 const carsGallery = [
-  { src: subaru25rs, width: 1440, height: 1800, alt: 'Blue Subaru Impreza 2.5RS parked beside the waterfront', caption: 'My Subaru Impreza 2.5RS', shape: 'portrait' },
+  { src: subaru25rs, width: 1440, height: 1800, alt: 'Blue Subaru Impreza 2.5RS parked in an empty lot under a cloudy sky', caption: 'My Subaru Impreza 2.5RS', shape: 'portrait' },
   { src: subaruEngineBay, width: 2000, height: 1500, alt: 'Engine bay of a blue Subaru Impreza 2.5RS during maintenance', caption: 'Learning my way around the EJ25 engine', shape: 'landscape' },
   { src: carShowPorsche, width: 1400, height: 984, alt: 'A black Singer Porsche 930 displayed at Little Speed Shop Cars & Coffee', caption: 'Singer Porsche 930 at Cars & Coffee', shape: 'landscape' },
-  { src: carShowSubaruEngine, width: 1400, height: 889, alt: 'Modified blue Blobeye STI with its engine bay open at a car show', caption: 'A closer look at this Blobeye STI', shape: 'landscape' },
-  { src: carShowCrowd, width: 1400, height: 1050, alt: 'Crowded Cars & Coffee meet with sports cars on display', caption: 'Cars & Coffee in full swing', shape: 'landscape' },
-  { src: nobleM12, width: 1050, height: 1400, alt: 'Gray Noble M12 displayed at Cars & Coffee', caption: 'Noble M12 at Cars & Coffee', shape: 'portrait' },
-  { src: audiR8, width: 1050, height: 1400, alt: 'Black Audi R8 displayed at Cars & Coffee', caption: 'Audi R8 at Cars & Coffee', shape: 'portrait' },
-  { src: toyotaSupraMk3, width: 1050, height: 1400, alt: 'Black Mk3 Toyota Supra displayed at Cars & Coffee', caption: 'Mk3 Toyota Supra at Cars & Coffee', shape: 'portrait' }
+  { src: carShowSubaruEngine, width: 1400, height: 889, alt: 'Modified blue Blobeye STI with its engine bay open at a car show', caption: 'A closer look at this Blobeye STI', shape: 'landscape' }
 ];
 
 const technologyGallery = [
@@ -248,22 +242,16 @@ function AboutPage() {
             <div className="about-hero-body">
               <div className="about-prose" style={{ '--i': 3 }}>
                 <p className="about-prose__lead">
-                  I’m a software developer and computer science student interested in
-                  building dependable, useful software.
+                  I’m a software engineer. I also photograph cars and places, and make
+                  animated car videos.
                 </p>
 
                 <p>
-                  Games and computer hardware were what first pulled me toward computers.
-                  Growing up, I experimented with Minecraft mods and servers, rooted and
-                  jailbroken devices, and generally tried to understand how the software
-                  around me worked. That curiosity eventually turned into wanting to build
-                  software of my own.
-                </p>
-
-                <p>
-                  Over time, I became especially interested in problems where the interesting part
-                  is not just making something work, but figuring out what happens when assumptions
-                  fail, data gets messy, or software has to keep working over time.
+                  My projects run from a photo editor in the browser to a live store for a
+                  Rochester business and native apps for iOS and macOS. I’m drawn to problems
+                  where the interesting part is not just making something work, but figuring out
+                  what happens when assumptions fail, data gets messy, or software has to keep
+                  working over time.
                 </p>
               </div>
               <div className="hero-actions" style={{ '--i': 4 }}>
@@ -296,8 +284,9 @@ function AboutPage() {
                 <div className="about-chapter__body">
                   <h3>Curiosity before code</h3>
                   <p>
-                    Minecraft mods and servers, rooted and jailbroken devices, and PC builds and upgrades:
-                    experimenting was how I learned, and it is what made me want to build software of my own.
+                    Games and computer hardware pulled me in first: Minecraft mods and servers, rooted
+                    and jailbroken devices, PC builds and upgrades. Experimenting was how I learned, and
+                    it is what made me want to build software of my own.
                   </p>
                 </div>
               </li>
@@ -348,13 +337,13 @@ function AboutPage() {
                 <div className="about-chapter__body">
                   <h3>Outside the happy path</h3>
                   <p>
-                    That experience changed how I approach my own projects. I became much more interested in
-                    reliability, failure handling, data correctness, and what happens outside the happy path.
+                    That experience changed how I approach my own projects. Failure handling and data
+                    correctness now get as much attention as the feature itself.
                   </p>
                   <p>
-                    I have since designed, built, deployed, and maintained production web applications
-                    for family-owned Rochester businesses, alongside my native Apple, backend, and
-                    open-source engineering work.
+                    I have since designed, built, deployed, and maintained a production store for a
+                    family-owned Rochester business, alongside browser tools, native Apple apps, and
+                    open-source backend work.
                   </p>
                   <a className="text-link about-chapter__link" href={homeHref('#projects')}>See the featured projects <FaArrowRight aria-hidden="true" /></a>
                 </div>
@@ -365,7 +354,7 @@ function AboutPage() {
 
         <section id="beyond-software" className="page-section about-beyond" aria-labelledby="beyond-title">
           <div className="section-inner">
-            <div className="section-heading" data-reveal><div><p className="eyebrow">Outside the editor</p><h2 id="beyond-title">Beyond software</h2></div><p>A few of the things I make time for away from work and school.</p></div>
+            <div className="section-heading" data-reveal><div><p className="eyebrow">Outside the editor</p><h2 id="beyond-title">Beyond software</h2></div><p>A few of the things I make time for.</p></div>
             <div className="interest-grid">
               {interests.map(({ title, icon, copy, photo, layout }) => {
                 const gallery = interestGalleryKeys[title];
@@ -383,7 +372,7 @@ function AboutPage() {
                     galleryItems={galleries[gallery]}
                     hasNonPhotoContent={gallery === 'music'}
                     onOpen={openGallery}
-                    onOpenImage={(image, trigger) => openDirectLightbox({ src: image.src, alt: image.alt, caption: image.caption ?? title }, trigger)}
+                    onOpenImage={(image, trigger) => openDirectLightbox({ src: image.full ?? image.src, alt: image.alt, caption: image.caption ?? title }, trigger)}
                     accessory={gallery === 'music' ? <SpotifyDisc className="interest-card-disc" onClick={(event) => openGallery('music', event.currentTarget)} /> : null}
                     extra={gallery === 'photography' ? <a className="interest-card-link" href={photographyPageHref}>Photography page <FaArrowRight aria-hidden="true" /></a> : null}
                   />

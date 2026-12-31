@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "captureTimeZone": "America/New_York",
-  "hero": "shoreline-gold-dusk",
+  "hero": "DSC00360",
   "categories": [
     "Automotive",
     "Places",
@@ -10,40 +10,18 @@
   ],
   "photographs": [
     {
-      "id": "EJUT5331",
-      "slug": "EJUT5331",
+      "id": "DSC00360",
+      "slug": "night-wave",
       "status": "published",
-      "sourceFilename": "EJUT5331.PNG",
-      "caption": "Rush Rhees Library",
-      "alt": "Warm reading lamps glowing inside the wood-paneled Rush Rhees Library",
-      "shape": "landscape",
-      "category": "Places",
-      "featured": 1
-    },
-    {
-      "id": "DSC00234",
-      "slug": "woodland-reflection",
-      "status": "published",
-      "sourceFilename": "DSC00234.JPG",
-      "caption": "Woodland reflection",
-      "alt": "Bare branches frame a blue woodland pond reflecting sunlit orange trees",
+      "sourceFilename": "DSC00360.JPG",
+      "caption": "Night wave",
+      "alt": "A wave breaking high over the shore at night, lit white against a black sky, beyond dark grass and the trunk of a tree",
       "shape": "landscape",
       "category": "Landscape",
       "tags": [
+        "Night",
         "Water"
-      ],
-      "featured": 4
-    },
-    {
-      "id": "aero-wheel",
-      "slug": "aero-wheel",
-      "status": "published",
-      "sourceFilename": "DSC00131.JPG",
-      "caption": "Aero wheel",
-      "alt": "A white aero wheel cover on a white car, seen from ground level on a cracked driveway",
-      "shape": "landscape",
-      "category": "Automotive",
-      "featured": 8
+      ]
     },
     {
       "id": "gull-in-surf",
@@ -57,7 +35,201 @@
       "tags": [
         "Water"
       ],
-      "featured": 9
+      "featured": 2
+    },
+    {
+      "id": "DSC09713",
+      "slug": "gt2-rs-clubsport",
+      "status": "published",
+      "sourceFilename": "DSC09713.JPG",
+      "caption": "GT2 RS Clubsport",
+      "alt": "The rear wing and tail of a light blue Porsche 911 GT2 RS Clubsport in a workshop, backlit by sun through the open bay door",
+      "shape": "portrait",
+      "category": "Automotive",
+      "collectionCover": true,
+      "featured": 6
+    },
+    {
+      "id": "DSC09341",
+      "slug": "lamplit-waterfront",
+      "status": "published",
+      "sourceFilename": "DSC09341.JPG",
+      "caption": "Waterfront",
+      "alt": "An orange street lamp above an empty waterfront walk and bench at night, city lights reflected in long lines on the water",
+      "shape": "landscape",
+      "category": "Places",
+      "tags": [
+        "Night",
+        "Water"
+      ],
+      "featured": 4
+    },
+    {
+      "id": "DSC09797",
+      "slug": "skeleton-passenger",
+      "status": "published",
+      "sourceFilename": "DSC09797.JPG",
+      "caption": "Passenger",
+      "alt": "A skeleton in a hat, sunglasses and a gold dollar-sign chain in the passenger seat of a blue vintage car, one hand resting on the door",
+      "shape": "landscape",
+      "category": "Automotive",
+      "featured": 3
+    },
+    {
+      "id": "DSC00164",
+      "slug": "draw-bridge",
+      "status": "published",
+      "sourceFilename": "DSC00164.JPG",
+      "caption": "Draw bridge",
+      "alt": "A weathered diamond-shaped sign reading Draw Bridge, wrapped in yellowing vines, with water and autumn trees behind",
+      "shape": "portrait",
+      "category": "Places",
+      "tags": [
+        "Water"
+      ]
+    },
+    {
+      "id": "DSC00137",
+      "slug": "peace-signs",
+      "status": "published",
+      "sourceFilename": "DSC00137.JPG",
+      "caption": "Peace signs",
+      "alt": "Two peace signs drawn among graffiti on a riveted steel column, the lattice of a bridge behind it",
+      "shape": "portrait",
+      "category": "Places"
+    },
+    {
+      "id": "DSC00043",
+      "slug": "arch-underside",
+      "status": "published",
+      "sourceFilename": "DSC00043.JPG",
+      "caption": "Under the arch",
+      "alt": "A white steel arch bridge lit at night, seen from the riverbank below its deck: cables and cross braces against a dark sky, a blue-lit tower between them, and an orange-lit stone wall and lawn in the foreground",
+      "shape": "landscape",
+      "category": "Places",
+      "tags": [
+        "Night",
+        "Water"
+      ]
+    },
+    {
+      "id": "DSC00323",
+      "slug": "painted-facades",
+      "status": "published",
+      "sourceFilename": "DSC00323.JPG",
+      "caption": "Facades",
+      "alt": "Three townhouse facades side by side, painted red, purple and blue, with white window surrounds and black balcony railings",
+      "shape": "landscape",
+      "category": "Places"
+    },
+    {
+      "id": "DSC09475",
+      "slug": "benches",
+      "status": "published",
+      "sourceFilename": "DSC09475.JPG",
+      "caption": "Benches",
+      "alt": "A row of yellow benches seen through the curved black armrest of another bench in a park",
+      "shape": "portrait",
+      "category": "Places"
+    },
+    {
+      "id": "DSC09311",
+      "slug": "globe-lamp",
+      "status": "published",
+      "sourceFilename": "DSC09311.JPG",
+      "caption": "Globe lamp",
+      "alt": "A globe street lamp hanging from a curled iron post, lined up with a radio mast behind it under a blue sky",
+      "shape": "portrait",
+      "category": "Places"
+    },
+    {
+      "id": "DSC09705",
+      "slug": "aventador-svj",
+      "status": "published",
+      "sourceFilename": "DSC09705.JPG",
+      "caption": "Aventador SVJ",
+      "alt": "The rear flank of a silver Lamborghini Aventador SVJ with its large SVJ lettering, the engine cover raised",
+      "shape": "landscape",
+      "category": "Automotive"
+    },
+    {
+      "id": "DSC00385",
+      "slug": "gas-station-night",
+      "status": "published",
+      "sourceFilename": "DSC00385.JPG",
+      "caption": "Gas station",
+      "alt": "An empty BP gas station at night, its green and white pumps and columns lit under a long canopy",
+      "shape": "landscape",
+      "category": "Places",
+      "tags": [
+        "Night"
+      ],
+      "featured": 7
+    },
+    {
+      "id": "orange-domes-close",
+      "slug": "orange-domes-close",
+      "status": "published",
+      "sourceFilename": "IMGP0717.JPG",
+      "caption": "Orange domes",
+      "alt": "Glossy orange half-domes receding in a line across a concrete floor beneath a covered walkway",
+      "shape": "portrait",
+      "category": "Places"
+    },
+    {
+      "id": "bridge-lattice",
+      "slug": "bridge-lattice",
+      "status": "published",
+      "sourceFilename": "_DSC0019.JPG",
+      "caption": "Under the bridge",
+      "alt": "Riveted steel girders of a bridge converging into a dense lattice, seen from directly beneath",
+      "shape": "portrait",
+      "category": "Places",
+      "featured": 8
+    },
+    {
+      "id": "DSC09801",
+      "slug": "radio-flyer",
+      "status": "published",
+      "sourceFilename": "DSC09801.JPG",
+      "caption": "Radio Flyer",
+      "alt": "A red Radio Flyer wagon rebuilt as a small hot rod with white wheels and a metal seat, beside a concrete wall",
+      "shape": "landscape",
+      "category": "Automotive"
+    },
+    {
+      "id": "EJUT5331",
+      "slug": "EJUT5331",
+      "status": "published",
+      "sourceFilename": "EJUT5331.PNG",
+      "caption": "Rush Rhees Library",
+      "alt": "Warm reading lamps glowing inside the wood-paneled Rush Rhees Library",
+      "shape": "landscape",
+      "category": "Places",
+      "featured": 1
+    },
+    {
+      "id": "DSC09739",
+      "slug": "two-tone-nissan",
+      "status": "published",
+      "sourceFilename": "DSC09739.JPG",
+      "caption": "Two-tone Nissan",
+      "alt": "A Nissan coupe with a green hood and bumper and red fenders, parked by a chain-link fence with a yellow loader behind",
+      "shape": "portrait",
+      "category": "Automotive"
+    },
+    {
+      "id": "street-sign-sunset",
+      "slug": "s-clinton-ave",
+      "status": "published",
+      "sourceFilename": "_DSC0001--ee12d302.JPG",
+      "caption": "S Clinton Ave",
+      "alt": "A green street sign and a crossing signal against an orange sky, the sun setting behind power lines",
+      "shape": "portrait",
+      "category": "Places",
+      "tags": [
+        "Dusk"
+      ]
     },
     {
       "id": "fog-parking-lot",
@@ -71,54 +243,87 @@
       "tags": [
         "Night"
       ],
-      "featured": 2
+      "featured": 9
     },
     {
-      "id": "letchworth-gorge",
-      "slug": "letchworth-gorge",
+      "id": "DSC00335",
+      "slug": "clothespins",
       "status": "published",
-      "sourceFilename": "_DSC0051.JPG",
-      "caption": "Letchworth",
-      "alt": "A river bending white through a deep gorge between sheer, layered rock walls",
+      "sourceFilename": "DSC00335.ARW",
+      "caption": "Clothespins",
+      "alt": "Pink and orange clothespins clipped down a green cord on a thin tree, a path blurred through bare woods behind",
+      "shape": "landscape",
+      "category": "Places"
+    },
+    {
+      "id": "DSC09564",
+      "slug": "lit-doorway",
+      "status": "published",
+      "sourceFilename": "DSC09564.JPG",
+      "caption": "Doorway",
+      "alt": "Wooden double doors under a single lamp in a dark brick wall, with yellow and purple chrysanthemums in the foreground",
       "shape": "portrait",
-      "category": "Landscape",
+      "category": "Places",
+      "collectionCover": true,
       "tags": [
-        "Water"
+        "Night"
       ]
     },
     {
-      "id": "DSC09713",
-      "slug": "gt2-rs-clubsport",
+      "id": "DSC09924",
+      "slug": "red-shrub",
       "status": "published",
-      "sourceFilename": "DSC09713.JPG",
-      "caption": "GT2 RS Clubsport",
-      "alt": "The rear wing and tail of a light blue Porsche 911 GT2 RS Clubsport in a workshop, backlit by sun through the open bay door",
+      "sourceFilename": "DSC09924.JPG",
+      "caption": "Red shrub",
+      "alt": "A round shrub of bright red autumn leaves on a slope of pale stones and blue glass, under a deep blue sky",
       "shape": "portrait",
+      "category": "Nature"
+    },
+    {
+      "id": "aero-wheel",
+      "slug": "aero-wheel",
+      "status": "published",
+      "sourceFilename": "DSC00131.JPG",
+      "caption": "Aero wheel",
+      "alt": "A white aero wheel cover on a white car, seen from ground level on a cracked driveway",
+      "shape": "landscape",
       "category": "Automotive",
-      "collectionCover": true,
+      "featured": 11
+    },
+    {
+      "id": "DSC09968",
+      "slug": "three-pipes",
+      "status": "published",
+      "sourceFilename": "DSC09968.JPG",
+      "caption": "Pipes",
+      "alt": "Three large pipes with bolted flanges running side by side along a fenced walkway toward a wooded slope",
+      "shape": "landscape",
+      "category": "Places",
+      "featured": 5
+    },
+    {
+      "id": "DSC00055",
+      "slug": "wet-street",
+      "status": "published",
+      "sourceFilename": "DSC00055.JPG",
+      "caption": "Wet street",
+      "alt": "Red, white and violet light from storefronts reflected across a wet street at night; a license plate is blurred",
+      "shape": "portrait",
+      "category": "Places",
+      "tags": [
+        "Night"
+      ],
       "featured": 12
     },
     {
-      "id": "bridge-lattice",
-      "slug": "bridge-lattice",
+      "id": "DSC09699",
+      "slug": "rays-wheel",
       "status": "published",
-      "sourceFilename": "_DSC0019.JPG",
-      "caption": "Under the bridge",
-      "alt": "Riveted steel girders of a bridge converging into a dense lattice, seen from directly beneath",
+      "sourceFilename": "DSC09699.JPG",
+      "caption": "Rays wheel",
+      "alt": "Low view of the rear quarter of a grey-green coupe on a polished multi-spoke RAYS wheel beside a curb, under a pale blue sky",
       "shape": "portrait",
-      "category": "Places",
-      "featured": 3
-    },
-    {
-      "id": "DSC09673",
-      "slug": "asters",
-      "status": "published",
-      "sourceFilename": "DSC09673.JPG",
-      "caption": "Asters",
-      "alt": "Purple asters with yellow centres in front of a blurred bank of red sumac leaves",
-      "shape": "landscape",
-      "category": "Nature",
-      "featured": 5
+      "category": "Automotive"
     },
     {
       "id": "shoreline-gold-dusk",
@@ -133,138 +338,29 @@
         "Dusk",
         "Water"
       ],
-      "featured": 7
+      "featured": 10
     },
     {
-      "id": "neon-window-blue-hour",
-      "slug": "neon-window-blue-hour",
+      "id": "DSC09710",
+      "slug": "workshop-row",
       "status": "published",
-      "sourceFilename": "DSC00153.JPG",
-      "caption": "Blue hour",
-      "alt": "A pink neon sign glowing behind closed blinds in a storefront window at blue hour",
-      "shape": "landscape",
-      "category": "Places",
-      "tags": [
-        "Dusk"
-      ]
-    },
-    {
-      "id": "DSC00143",
-      "slug": "bridge-shadow",
-      "status": "published",
-      "sourceFilename": "DSC00143.JPG",
-      "caption": "Bridge shadow",
-      "alt": "A diagonal band of sunlight crosses a graffiti-covered concrete bridge support beside still water",
-      "shape": "portrait",
-      "category": "Places",
-      "tags": [
-        "Water"
-      ]
-    },
-    {
-      "id": "high-falls-night",
-      "slug": "high-falls-night",
-      "status": "published",
-      "sourceFilename": "DSC09546.JPG",
-      "caption": "High Falls",
-      "alt": "A wide waterfall lit white at night, smoothed by a long exposure, pouring into a dark gorge below a bridge, lit downtown towers and a blue-crowned tower behind it",
-      "shape": "landscape",
-      "category": "Landscape",
-      "tags": [
-        "Night",
-        "Water"
-      ]
-    },
-    {
-      "id": "DSC00009",
-      "slug": "nissan-figaro",
-      "status": "published",
-      "sourceFilename": "DSC00009.JPG",
-      "caption": "Nissan Figaro",
-      "alt": "A pale blue Nissan Figaro parked on gravel at the edge of a lawn beneath a maple with bright orange leaves, beside a red brick wall",
+      "sourceFilename": "DSC09710.JPG",
+      "caption": "Workshop row",
+      "alt": "The front wheel of a dark blue BMW M3 in a workshop, a row of race cars and car lifts behind it",
       "shape": "landscape",
       "category": "Automotive"
     },
     {
-      "id": "DSC00214",
-      "slug": "yellow-railing",
+      "id": "DSC00353",
+      "slug": "street-lamp",
       "status": "published",
-      "sourceFilename": "DSC00214.JPG",
-      "caption": "Yellow railing",
-      "alt": "A yellow railing casts long shadows across a leaf-covered canal path beside a lift bridge",
-      "shape": "landscape",
-      "category": "Places",
-      "tags": [
-        "Water"
-      ]
-    },
-    {
-      "id": "bird-in-flight",
-      "slug": "bird-in-flight",
-      "status": "published",
-      "sourceFilename": "_DSC0041.JPG",
-      "caption": "Take-off",
-      "alt": "A large bird silhouetted mid-flight above bare branches against a pale sky",
+      "sourceFilename": "DSC00353.JPG",
+      "caption": "Street lamp",
+      "alt": "A single orange street lamp over a dark, curving road, with a pedestrian crossing sign beside it",
       "shape": "portrait",
-      "category": "Nature"
-    },
-    {
-      "id": "DSC00323",
-      "slug": "painted-facades",
-      "status": "published",
-      "sourceFilename": "DSC00323.JPG",
-      "caption": "Facades",
-      "alt": "Three townhouse facades side by side, painted red, purple and blue, with white window surrounds and black balcony railings",
-      "shape": "landscape",
-      "category": "Places"
-    },
-    {
-      "id": "red-sun",
-      "slug": "red-sun",
-      "status": "published",
-      "sourceFilename": "_DSC0012--3e197f2d.JPG",
-      "caption": "Red sun",
-      "alt": "A red sun setting behind bare tree branches above a dark city horizon",
-      "shape": "landscape",
-      "category": "Landscape",
-      "tags": [
-        "Dusk"
-      ]
-    },
-    {
-      "id": "lamplit-chairs",
-      "slug": "lamplit-chairs",
-      "status": "published",
-      "sourceFilename": "DSC09346.JPG",
-      "caption": "Four chairs",
-      "alt": "Four Adirondack chairs, alternating blue and red, lined up beneath a glowing street lamp and a lamp-lit tree at night, seen from ground level across a paved path",
-      "shape": "landscape",
       "category": "Places",
       "tags": [
         "Night"
-      ]
-    },
-    {
-      "id": "DSC09790",
-      "slug": "race-bmw-lift",
-      "status": "published",
-      "sourceFilename": "DSC09790.JPG",
-      "caption": "On the lift",
-      "alt": "A BMW touring car in red, white and blue race livery parked on a two-post lift in a workshop, with a black coupe above it and an orange race car below",
-      "shape": "portrait",
-      "category": "Automotive"
-    },
-    {
-      "id": "DSC00060",
-      "slug": "rainbow-under-the-bridge",
-      "status": "published",
-      "sourceFilename": "DSC00060.JPG",
-      "caption": "Rainbow under the bridge",
-      "alt": "A yellow school bus crosses a steel arch bridge above an autumn gorge, with a faint rainbow in the mist below",
-      "shape": "landscape",
-      "category": "Landscape",
-      "tags": [
-        "Water"
       ]
     },
     {
@@ -278,24 +374,41 @@
       "category": "Places"
     },
     {
-      "id": "DSC00205",
-      "slug": "pink-leaves",
+      "id": "DSC00126",
+      "slug": "high-falls-night",
       "status": "published",
-      "sourceFilename": "DSC00205.JPG",
-      "caption": "Pink leaves",
-      "alt": "A spray of pink autumn leaves with sharply defined veins against a soft background",
+      "sourceFilename": "DSC00126.JPG",
+      "caption": "High Falls",
+      "alt": "High Falls in Rochester at night, the water smoothed white by a long exposure below a brick mill and city lights",
       "shape": "landscape",
-      "category": "Nature"
+      "category": "Landscape",
+      "tags": [
+        "Night",
+        "Water"
+      ]
     },
     {
-      "id": "DSC00212",
-      "slug": "weathered-siding",
+      "id": "DSC09907",
+      "slug": "stone-arches",
       "status": "published",
-      "sourceFilename": "DSC00212.JPG",
-      "caption": "Weathered siding",
-      "alt": "Weathered red and brown wooden buildings stand beneath storm clouds with red foliage in the foreground",
+      "sourceFilename": "DSC09907.JPG",
+      "caption": "Stone arches",
+      "alt": "Three arches outlined in rough grey stone blocks on a wall beneath a bridge, half in shadow, above a strip of water",
       "shape": "landscape",
       "category": "Places"
+    },
+    {
+      "id": "pier-light",
+      "slug": "pier-light",
+      "status": "published",
+      "sourceFilename": "DSC09420.JPG",
+      "caption": "Pier light",
+      "alt": "A white pier light with a red band standing at the end of a wet concrete pier under a clear blue sky, a block covered in red and blue graffiti in front of it, mirrored in a puddle",
+      "shape": "portrait",
+      "category": "Places",
+      "tags": [
+        "Water"
+      ]
     },
     {
       "id": "sun-between-trunks",
@@ -312,111 +425,104 @@
       ]
     },
     {
-      "id": "DSC00342",
-      "slug": "birdhouse",
+      "id": "DSC09673",
+      "slug": "asters",
       "status": "published",
-      "sourceFilename": "DSC00342.JPG",
-      "caption": "Birdhouse",
-      "alt": "A weathered wooden birdhouse with several rows of compartments on a metal pole, seen from below against an overcast sky",
+      "sourceFilename": "DSC09673.JPG",
+      "caption": "Asters",
+      "alt": "Purple asters with yellow centres in front of a blurred bank of red sumac leaves",
       "shape": "landscape",
-      "category": "Places"
+      "category": "Nature"
     },
     {
-      "id": "suzuki-bandit",
-      "slug": "suzuki-bandit",
+      "id": "DSC00020",
+      "slug": "red-doors",
       "status": "published",
-      "sourceFilename": "DSC00358.JPG",
-      "caption": "Suzuki Bandit",
-      "alt": "A red Suzuki Bandit motorcycle parked on its kickstand in front of autumn trees, two helmets resting on its mirrors",
+      "sourceFilename": "DSC00020.JPG",
+      "caption": "Red doors",
+      "alt": "A low building with four red garage doors, its wall lamps lit under a deep blue evening sky",
+      "shape": "landscape",
+      "category": "Places",
+      "tags": [
+        "Dusk"
+      ]
+    },
+    {
+      "id": "DSC09791",
+      "slug": "toy-porsche",
+      "status": "published",
+      "sourceFilename": "DSC09791.JPG",
+      "caption": "Toy Porsche",
+      "alt": "A red ride-on toy Porsche covered in stickers, seen from behind, parked next to a blue BMW",
+      "shape": "portrait",
+      "category": "Automotive"
+    },
+    {
+      "id": "DSC00093",
+      "slug": "yellow-leaves",
+      "status": "published",
+      "sourceFilename": "DSC00093.JPG",
+      "caption": "Yellow leaves",
+      "alt": "The last yellow maple leaves on a thin branch in front of a dim woodland pond",
+      "shape": "portrait",
+      "category": "Nature"
+    },
+    {
+      "id": "IMG_0910",
+      "slug": "robotaxi",
+      "status": "published",
+      "sourceFilename": "IMG_0910.JPG",
+      "caption": "Robotaxi",
+      "alt": "Black hand-drawn Robotaxi lettering across the doors of a white car",
       "shape": "landscape",
       "category": "Automotive"
     },
     {
-      "id": "river-arch-bridge",
-      "slug": "river-arch-bridge",
+      "id": "DSC00009",
+      "slug": "nissan-figaro",
       "status": "published",
-      "sourceFilename": "DSC09339.JPG",
-      "caption": "Arch bridge",
-      "alt": "A white steel arch bridge lit at night over a dark river, downtown towers and a Five Star Bank sign behind its cables, its lights reflected in the rippled water",
+      "sourceFilename": "DSC00009.JPG",
+      "caption": "Nissan Figaro",
+      "alt": "A pale blue Nissan Figaro parked on gravel at the edge of a lawn beneath a maple with bright orange leaves, beside a red brick wall",
       "shape": "landscape",
-      "category": "Places",
-      "tags": [
-        "Night",
-        "Water"
-      ],
-      "featured": 10
+      "category": "Automotive"
     },
     {
-      "id": "DSC09901",
-      "slug": "swans",
+      "id": "DSC09682",
+      "slug": "docks",
       "status": "published",
-      "sourceFilename": "DSC09901.JPG",
-      "caption": "Swans",
-      "alt": "Two white swans on blue water beside a bank of reeds, one lifting its wings",
-      "shape": "landscape",
-      "category": "Nature",
+      "sourceFilename": "DSC09682.JPG",
+      "caption": "Docks",
+      "alt": "Empty boat docks receding in a row across still blue water toward a low line of autumn trees",
+      "shape": "portrait",
+      "category": "Landscape",
+      "collectionCover": true,
       "tags": [
         "Water"
       ]
     },
     {
-      "id": "DSC09891",
-      "slug": "marsh",
+      "id": "DSC09790",
+      "slug": "race-bmw-lift",
       "status": "published",
-      "sourceFilename": "DSC09891.JPG",
-      "caption": "Marsh",
-      "alt": "A wooded hillside in orange, red and green autumn colour above a field of golden cattails under a clear blue sky",
-      "shape": "landscape",
-      "category": "Landscape",
-      "featured": 11
-    },
-    {
-      "id": "DSC09654",
-      "slug": "ladder-and-skyline",
-      "status": "published",
-      "sourceFilename": "DSC09654.JPG",
-      "caption": "Ladder",
-      "alt": "A steel ladder rail at the edge of a riverside wall frames city towers and an arched bridge, with gulls resting along the concrete edge and grass in the foreground",
-      "shape": "portrait",
-      "category": "Places",
-      "tags": [
-        "Water"
-      ],
-      "featured": 6
-    },
-    {
-      "id": "DSC09779",
-      "slug": "m3-badge",
-      "status": "published",
-      "sourceFilename": "DSC09779.JPG",
-      "caption": "BMW M3",
-      "alt": "The M3 badge and tail light on the bootlid of a blue BMW M3, with a row of parked cars and a grey building beyond",
+      "sourceFilename": "DSC09790.JPG",
+      "caption": "On the lift",
+      "alt": "A BMW touring car in red, white and blue race livery parked on a two-post lift in a workshop, with a black coupe above it and an orange race car below",
       "shape": "portrait",
       "category": "Automotive"
     },
     {
-      "id": "shore-curve",
-      "slug": "shore-curve",
+      "id": "neon-window-blue-hour",
+      "slug": "neon-window-blue-hour",
       "status": "published",
-      "sourceFilename": "DSC09234.JPG",
-      "caption": "Lakeshore",
-      "alt": "The edge of a lake curving away along an empty beach toward a tree line, under a fan of clouds at dusk",
+      "sourceFilename": "DSC00153.JPG",
+      "caption": "Blue hour",
+      "alt": "A pink neon sign glowing behind closed blinds in a storefront window at blue hour",
       "shape": "landscape",
-      "category": "Landscape",
+      "category": "Places",
       "tags": [
-        "Dusk",
-        "Water"
+        "Dusk"
       ]
-    },
-    {
-      "id": "orange-domes-close",
-      "slug": "orange-domes-close",
-      "status": "published",
-      "sourceFilename": "IMGP0717.JPG",
-      "caption": "Orange domes",
-      "alt": "Glossy orange half-domes receding in a line across a concrete floor beneath a covered walkway",
-      "shape": "portrait",
-      "category": "Places"
     },
     {
       "id": "DSC00247",
@@ -429,108 +535,40 @@
       "category": "Nature"
     },
     {
-      "id": "DSC09907",
-      "slug": "stone-arches",
+      "id": "DSC00309",
+      "slug": "honda-s2000",
       "status": "published",
-      "sourceFilename": "DSC09907.JPG",
-      "caption": "Stone arches",
-      "alt": "Three arches outlined in rough grey stone blocks on a wall beneath a bridge, half in shadow, above a strip of water",
-      "shape": "landscape",
-      "category": "Places"
-    },
-    {
-      "id": "taughannock-falls",
-      "slug": "taughannock-falls",
-      "status": "published",
-      "sourceFilename": "IMGP0731.JPG",
-      "caption": "Taughannock Falls",
-      "alt": "A tall, thin waterfall dropping into a dark pool at the head of a deep rock amphitheater, forest along the rim",
+      "sourceFilename": "DSC00309.JPG",
+      "caption": "Honda S2000",
+      "alt": "A silver Honda S2000 with flared arches seen from behind in a parking lot at night; license plates are blurred",
       "shape": "portrait",
-      "category": "Landscape",
+      "category": "Automotive",
       "tags": [
-        "Water"
-      ],
-      "metadata": {
-        "lens": "smc PENTAX-DA L 18-55mm F3.5-5.6 AL WR"
-      }
-    },
-    {
-      "id": "impreza-fence",
-      "slug": "impreza-fence",
-      "status": "published",
-      "sourceFilename": "_DSC0120.JPG",
-      "caption": "Subaru Impreza",
-      "alt": "The front of a blue Subaru Impreza with a hood scoop, seen through a chain-link fence",
-      "shape": "landscape",
-      "category": "Automotive"
-    },
-    {
-      "id": "DSC00182",
-      "slug": "highway-through-the-fence",
-      "status": "published",
-      "sourceFilename": "DSC00182.JPG",
-      "caption": "Through the fence",
-      "alt": "A white car approaches along a highway framed by the blurred diamonds of a chain-link fence",
-      "shape": "landscape",
-      "category": "Places"
-    },
-    {
-      "id": "white-dahlia",
-      "slug": "white-dahlia",
-      "status": "published",
-      "sourceFilename": "DSC09528.JPG",
-      "caption": "White dahlia",
-      "alt": "A single white dahlia in full bloom, its layered petals around a small orange center, lit by sun against dark, out-of-focus foliage",
-      "shape": "portrait",
-      "category": "Nature",
-      "collectionCover": true
-    },
-    {
-      "id": "DSC09622",
-      "slug": "reed-channel",
-      "status": "published",
-      "sourceFilename": "DSC09622.JPG",
-      "caption": "Reeds",
-      "alt": "A narrow channel of still water cutting through a dense stand of tall golden reeds, with autumn trees behind",
-      "shape": "landscape",
-      "category": "Landscape",
-      "tags": [
-        "Water"
+        "Night"
       ]
     },
     {
-      "id": "pier-light",
-      "slug": "pier-light",
+      "id": "DSC09803",
+      "slug": "painted-hood",
       "status": "published",
-      "sourceFilename": "DSC09420.JPG",
-      "caption": "Pier light",
-      "alt": "A white pier light with a red band standing at the end of a wet concrete pier under a clear blue sky, a block covered in red and blue graffiti in front of it, mirrored in a puddle",
+      "sourceFilename": "DSC09803.JPG",
+      "caption": "Painted hood",
+      "alt": "A white BMW E36 with its bonnet raised to show a painted green monster face, seen low from the front under pine trees and a blue sky",
       "shape": "portrait",
+      "category": "Automotive"
+    },
+    {
+      "id": "lamplit-chairs",
+      "slug": "lamplit-chairs",
+      "status": "published",
+      "sourceFilename": "DSC09346.JPG",
+      "caption": "Four chairs",
+      "alt": "Four Adirondack chairs, alternating blue and red, lined up beneath a glowing street lamp and a lamp-lit tree at night, seen from ground level across a paved path",
+      "shape": "landscape",
       "category": "Places",
-      "collectionCover": true,
       "tags": [
-        "Water"
+        "Night"
       ]
-    },
-    {
-      "id": "DSC09718",
-      "slug": "rb26",
-      "status": "published",
-      "sourceFilename": "DSC09718.JPG",
-      "caption": "RB26",
-      "alt": "The engine bay of a car with its bonnet up: a white RB26 cover, purple intake piping and braided hoses",
-      "shape": "portrait",
-      "category": "Automotive"
-    },
-    {
-      "id": "DSC09893",
-      "slug": "boardwalk",
-      "status": "published",
-      "sourceFilename": "DSC09893.JPG",
-      "caption": "Boardwalk",
-      "alt": "A long wooden boardwalk with black railings running straight across a marsh toward autumn-coloured hills under a blue sky",
-      "shape": "portrait",
-      "category": "Landscape"
     },
     {
       "id": "DSC00034",
@@ -547,14 +585,109 @@
       ]
     },
     {
-      "id": "larch-cones",
-      "slug": "larch-cones",
+      "id": "bird-in-flight",
+      "slug": "bird-in-flight",
       "status": "published",
-      "sourceFilename": "DSC09517.JPG",
-      "caption": "Larch cones",
-      "alt": "Strands of a larch hanging from a branch overhead, their small cones silhouetted against a sunlit lawn and the shadow of the tree",
+      "sourceFilename": "_DSC0041.JPG",
+      "caption": "Take-off",
+      "alt": "A large bird silhouetted mid-flight above bare branches against a pale sky",
       "shape": "portrait",
       "category": "Nature"
+    },
+    {
+      "id": "DSC00143",
+      "slug": "bridge-shadow",
+      "status": "published",
+      "sourceFilename": "DSC00143.JPG",
+      "caption": "Bridge shadow",
+      "alt": "A diagonal band of sunlight crosses a graffiti-covered concrete bridge support beside still water",
+      "shape": "portrait",
+      "category": "Places",
+      "tags": [
+        "Water"
+      ]
+    },
+    {
+      "id": "climbing-holds",
+      "slug": "climbing-wall",
+      "status": "published",
+      "sourceFilename": "_DSC0068.JPG",
+      "caption": "Climbing wall",
+      "alt": "Red, green and yellow holds scattered over the white and blue panels of an indoor climbing wall",
+      "shape": "landscape",
+      "category": "Places"
+    },
+    {
+      "id": "DSC00270",
+      "slug": "red-barn",
+      "status": "published",
+      "sourceFilename": "DSC00270.JPG",
+      "caption": "Red barn",
+      "alt": "A red barn beside a country road under late-afternoon clouds, seen from a car with the wing mirror in the corner of the frame",
+      "shape": "landscape",
+      "category": "Landscape"
+    },
+    {
+      "id": "DSC09281",
+      "slug": "lantern-in-leaves",
+      "status": "published",
+      "sourceFilename": "DSC09281.JPG",
+      "caption": "Lantern",
+      "alt": "A lit street lantern half hidden among dark leaves at dusk",
+      "shape": "portrait",
+      "category": "Places",
+      "tags": [
+        "Dusk"
+      ]
+    },
+    {
+      "id": "DSC00155",
+      "slug": "rusty-cabin",
+      "status": "published",
+      "sourceFilename": "DSC00155.ARW",
+      "caption": "Rusty cabin",
+      "alt": "A rust-streaked metal cabin with a pale blue door, a mooring cleat on the dock in front of it",
+      "shape": "portrait",
+      "category": "Places"
+    },
+    {
+      "id": "red-sun",
+      "slug": "red-sun",
+      "status": "published",
+      "sourceFilename": "_DSC0012--3e197f2d.JPG",
+      "caption": "Red sun",
+      "alt": "A red sun setting behind bare tree branches above a dark city horizon",
+      "shape": "landscape",
+      "category": "Landscape",
+      "tags": [
+        "Dusk"
+      ]
+    },
+    {
+      "id": "DSC00290",
+      "slug": "signals-at-sunset",
+      "status": "published",
+      "sourceFilename": "DSC00290.JPG",
+      "caption": "Traffic signals",
+      "alt": "Traffic signals strung across a road in silhouette under an orange and violet sunset",
+      "shape": "landscape",
+      "category": "Places",
+      "tags": [
+        "Dusk"
+      ]
+    },
+    {
+      "id": "DSC09685",
+      "slug": "dock-through-opening",
+      "status": "published",
+      "sourceFilename": "DSC09685.JPG",
+      "caption": "Dock",
+      "alt": "A dock and still water seen through a dark, out-of-focus opening, autumn trees along the far shore",
+      "shape": "portrait",
+      "category": "Landscape",
+      "tags": [
+        "Water"
+      ]
     },
     {
       "id": "_DSC0033",
@@ -567,28 +700,196 @@
       "category": "Places"
     },
     {
-      "id": "beach-cloud-bank",
-      "slug": "beach-cloud-bank",
+      "id": "DSC00233",
+      "slug": "blue-subaru",
       "status": "published",
-      "sourceFilename": "_DSC9015.JPG",
-      "caption": "Cloud bank",
-      "alt": "A bank of grey clouds over a wave-washed beach, the wet sand reflecting the pale dusk sky",
+      "sourceFilename": "DSC00233.JPG",
+      "caption": "Subaru Impreza",
+      "alt": "The front of a blue Subaru Impreza parked on fallen leaves at night, lit by flash",
+      "shape": "landscape",
+      "category": "Automotive",
+      "tags": [
+        "Night"
+      ]
+    },
+    {
+      "id": "rochester-skyline",
+      "slug": "downtown-rochester-dusk",
+      "status": "published",
+      "sourceFilename": "_DSC0027--f8ff946d.JPG",
+      "caption": "Downtown Rochester",
+      "alt": "The towers of downtown Rochester in silhouette above a band of trees, under a pale pink dusk sky",
+      "shape": "landscape",
+      "category": "Places",
+      "tags": [
+        "Dusk"
+      ]
+    },
+    {
+      "id": "DSC09719",
+      "slug": "cockpit",
+      "status": "published",
+      "sourceFilename": "DSC09719.JPG",
+      "caption": "Cockpit",
+      "alt": "A three-spoke steering wheel and dashboard seen through an open car window, a red car reflected in the glass",
+      "shape": "portrait",
+      "category": "Automotive"
+    },
+    {
+      "id": "DSC00314",
+      "slug": "ginger",
+      "status": "published",
+      "sourceFilename": "DSC00314.JPG",
+      "caption": "Ginger",
+      "alt": "A piece of ginger root that looks like a small animal, sitting up in a white basket of produce",
+      "shape": "portrait",
+      "category": "Nature"
+    },
+    {
+      "id": "DSC00205",
+      "slug": "pink-leaves",
+      "status": "published",
+      "sourceFilename": "DSC00205.JPG",
+      "caption": "Pink leaves",
+      "alt": "A spray of pink autumn leaves with sharply defined veins against a soft background",
+      "shape": "landscape",
+      "category": "Nature"
+    },
+    {
+      "id": "DSC00006",
+      "slug": "steel-truck",
+      "status": "published",
+      "sourceFilename": "DSC00006.JPG",
+      "caption": "Steel truck",
+      "alt": "A life-size pickup truck sculpture built from rusted steel plates on a gravel island in an empty parking lot, with a silver aircraft fuselage behind it",
+      "shape": "landscape",
+      "category": "Places"
+    },
+    {
+      "id": "DSC09779",
+      "slug": "m3-badge",
+      "status": "published",
+      "sourceFilename": "DSC09779.JPG",
+      "caption": "BMW M3",
+      "alt": "The M3 badge and tail light on the bootlid of a blue BMW M3, with a row of parked cars and a grey building beyond",
+      "shape": "portrait",
+      "category": "Automotive"
+    },
+    {
+      "id": "DSC09893",
+      "slug": "boardwalk",
+      "status": "published",
+      "sourceFilename": "DSC09893.JPG",
+      "caption": "Boardwalk",
+      "alt": "A long wooden boardwalk with black railings running straight across a marsh toward autumn-coloured hills under a blue sky",
+      "shape": "portrait",
+      "category": "Landscape"
+    },
+    {
+      "id": "DSC00212",
+      "slug": "weathered-siding",
+      "status": "published",
+      "sourceFilename": "DSC00212.JPG",
+      "caption": "Weathered siding",
+      "alt": "Weathered red and brown wooden buildings stand beneath storm clouds with red foliage in the foreground",
+      "shape": "landscape",
+      "category": "Places"
+    },
+    {
+      "id": "fog-canopy",
+      "slug": "foggy-lot",
+      "status": "published",
+      "sourceFilename": "_DSC0015.JPG",
+      "caption": "Foggy lot",
+      "alt": "Parking lot lamps glowing in thick fog at night, framed by the dark canopy of a building",
+      "shape": "landscape",
+      "category": "Places",
+      "tags": [
+        "Night"
+      ]
+    },
+    {
+      "id": "DSC09736",
+      "slug": "white-nissan",
+      "status": "published",
+      "sourceFilename": "DSC09736.JPG",
+      "caption": "White Nissan",
+      "alt": "A white Nissan coupe parked in front of a metal warehouse in low sun; its license plate is blurred",
+      "shape": "portrait",
+      "category": "Automotive"
+    },
+    {
+      "id": "DSC09351",
+      "slug": "blue-audi",
+      "status": "published",
+      "sourceFilename": "DSC09351.JPG",
+      "caption": "Blue Audi",
+      "alt": "A dark blue Audi coupe parked on a stone-paved street at night, brick buildings in shadow behind it",
+      "shape": "portrait",
+      "category": "Automotive",
+      "tags": [
+        "Night"
+      ]
+    },
+    {
+      "id": "DSC00214",
+      "slug": "yellow-railing",
+      "status": "published",
+      "sourceFilename": "DSC00214.JPG",
+      "caption": "Yellow railing",
+      "alt": "A yellow railing casts long shadows across a leaf-covered canal path beside a lift bridge",
+      "shape": "landscape",
+      "category": "Places",
+      "tags": [
+        "Water"
+      ]
+    },
+    {
+      "id": "DSC09891",
+      "slug": "marsh",
+      "status": "published",
+      "sourceFilename": "DSC09891.JPG",
+      "caption": "Marsh",
+      "alt": "A wooded hillside in orange, red and green autumn colour above a field of golden cattails under a clear blue sky",
+      "shape": "landscape",
+      "category": "Landscape"
+    },
+    {
+      "id": "DSC09718",
+      "slug": "rb26",
+      "status": "published",
+      "sourceFilename": "DSC09718.JPG",
+      "caption": "RB26",
+      "alt": "The engine bay of a car with its bonnet up: a white RB26 cover, purple intake piping and braided hoses",
+      "shape": "portrait",
+      "category": "Automotive"
+    },
+    {
+      "id": "DSC09654",
+      "slug": "ladder-and-skyline",
+      "status": "published",
+      "sourceFilename": "DSC09654.JPG",
+      "caption": "Ladder",
+      "alt": "A steel ladder rail at the edge of a riverside wall frames city towers and an arched bridge, with gulls resting along the concrete edge and grass in the foreground",
+      "shape": "portrait",
+      "category": "Places",
+      "tags": [
+        "Water"
+      ]
+    },
+    {
+      "id": "shore-curve",
+      "slug": "shore-curve",
+      "status": "published",
+      "sourceFilename": "DSC09234.JPG",
+      "caption": "Lakeshore",
+      "alt": "The edge of a lake curving away along an empty beach toward a tree line, under a fan of clouds at dusk",
       "shape": "landscape",
       "category": "Landscape",
       "tags": [
         "Dusk",
         "Water"
       ]
-    },
-    {
-      "id": "DSC00331",
-      "slug": "clothespins",
-      "status": "published",
-      "sourceFilename": "DSC00331.JPG",
-      "caption": "Clothespins",
-      "alt": "Yellow and pink clothespins marked with the number 15, clipped to a rope tied around a thin tree, with blurred autumn branches behind",
-      "shape": "landscape",
-      "category": "Places"
     },
     {
       "id": "DSC09766",
@@ -601,118 +902,47 @@
       "category": "Automotive"
     },
     {
-      "id": "afterglow-road",
-      "slug": "afterglow-road",
+      "id": "white-dahlia",
+      "slug": "white-dahlia",
       "status": "published",
-      "sourceFilename": "DSC00292.JPG",
-      "caption": "Afterglow",
-      "alt": "A red afterglow sky above a dark road lined with silhouetted trees and power lines, headlights approaching",
+      "sourceFilename": "DSC09528.JPG",
+      "caption": "White dahlia",
+      "alt": "A single white dahlia in full bloom, its layered petals around a small orange center, lit by sun against dark, out-of-focus foliage",
+      "shape": "portrait",
+      "category": "Nature",
+      "collectionCover": true
+    },
+    {
+      "id": "rust-framed-room",
+      "slug": "rust-framed-room",
+      "status": "published",
+      "sourceFilename": "DSC00153.ARW",
+      "caption": "Through the rust",
+      "alt": "A view through a rusted, riveted window frame into an abandoned room with peeling walls and an open doorway",
+      "shape": "portrait",
+      "category": "Places"
+    },
+    {
+      "id": "DSC00342",
+      "slug": "birdhouse",
+      "status": "published",
+      "sourceFilename": "DSC00342.JPG",
+      "caption": "Birdhouse",
+      "alt": "A weathered wooden birdhouse with several rows of compartments on a metal pole, seen from below against an overcast sky",
+      "shape": "landscape",
+      "category": "Places"
+    },
+    {
+      "id": "_DSC0003",
+      "slug": "_DSC0003",
+      "status": "published",
+      "sourceFilename": "_DSC0003.JPG",
+      "caption": "Rochester at night",
+      "alt": "A white arch bridge lit up at night over a river, with downtown Rochester towers and their reflections behind it",
       "shape": "landscape",
       "category": "Places",
       "tags": [
-        "Dusk",
         "Night"
-      ]
-    },
-    {
-      "id": "DSC09675",
-      "slug": "black-eyed-susans",
-      "status": "published",
-      "sourceFilename": "DSC09675.JPG",
-      "caption": "Black-eyed Susans",
-      "alt": "Yellow black-eyed Susan flowers with dark centres in bright sun against shadowed leaves",
-      "shape": "portrait",
-      "category": "Nature"
-    },
-    {
-      "id": "IMGP0739",
-      "slug": "IMGP0739",
-      "status": "published",
-      "sourceFilename": "IMGP0739.JPG",
-      "caption": "Ithaca Falls",
-      "alt": "Layered waterfalls flowing over a rocky cliff in Ithaca",
-      "shape": "portrait",
-      "category": "Landscape",
-      "collectionCover": true,
-      "tags": [
-        "Water"
-      ]
-    },
-    {
-      "id": "PBTM8581",
-      "slug": "PBTM8581",
-      "status": "published",
-      "sourceFilename": "PBTM8581.PNG",
-      "caption": "Rush Rhees in winter",
-      "alt": "Rush Rhees Library framed by bare winter branches",
-      "shape": "landscape",
-      "category": "Places"
-    },
-    {
-      "id": "DSC09696",
-      "slug": "nissan-370z",
-      "status": "published",
-      "sourceFilename": "DSC09696.JPG",
-      "caption": "Nissan 370Z",
-      "alt": "A blue Nissan 370Z leading a line of cars along a roadside in low morning sun, with autumn trees and power lines beyond; licence plates are blurred",
-      "shape": "landscape",
-      "category": "Automotive"
-    },
-    {
-      "id": "DSC00351",
-      "slug": "carved-dog",
-      "status": "published",
-      "sourceFilename": "DSC00351.JPG",
-      "caption": "Carved dog",
-      "alt": "A wooden carving of a seated dog on a tree stump in front of a white house with steep gables",
-      "shape": "portrait",
-      "category": "Places"
-    },
-    {
-      "id": "waves-on-rocks",
-      "slug": "waves-on-rocks",
-      "status": "published",
-      "sourceFilename": "DSC00240.JPG",
-      "caption": "Waves",
-      "alt": "A wave breaking white over dark rocks at the edge of a lake, green plants in the foreground",
-      "shape": "landscape",
-      "category": "Landscape",
-      "tags": [
-        "Water"
-      ]
-    },
-    {
-      "id": "DSC09579",
-      "slug": "red-brick",
-      "status": "published",
-      "sourceFilename": "DSC09579.JPG",
-      "caption": "Red brick",
-      "alt": "A red brick industrial building with towers, pipes and silver tanks above trees turning yellow at the edge of a gorge, under a blue sky",
-      "shape": "portrait",
-      "category": "Places"
-    },
-    {
-      "id": "IMGP0579",
-      "slug": "IMGP0579",
-      "status": "published",
-      "sourceFilename": "IMGP0579.JPG",
-      "caption": "Bristol Mountain",
-      "alt": "Looking upward through a dense green forest canopy at Bristol Mountain",
-      "shape": "portrait",
-      "category": "Nature"
-    },
-    {
-      "id": "DSC00043",
-      "slug": "arch-underside",
-      "status": "published",
-      "sourceFilename": "DSC00043.JPG",
-      "caption": "Under the arch",
-      "alt": "A white steel arch bridge lit at night, seen from the riverbank below its deck: cables and cross braces against a dark sky, a blue-lit tower between them, and an orange-lit stone wall and lawn in the foreground",
-      "shape": "landscape",
-      "category": "Places",
-      "tags": [
-        "Night",
-        "Water"
       ]
     },
     {
@@ -730,396 +960,80 @@
       ]
     },
     {
-      "id": "DSC09699",
-      "slug": "rays-wheel",
+      "id": "IMGP0739",
+      "slug": "IMGP0739",
       "status": "published",
-      "sourceFilename": "DSC09699.JPG",
-      "caption": "Rays wheel",
-      "alt": "Low view of the rear quarter of a grey-green coupe on a polished multi-spoke RAYS wheel beside a curb, under a pale blue sky",
+      "sourceFilename": "IMGP0739.JPG",
+      "caption": "Ithaca Falls",
+      "alt": "Layered waterfalls flowing over a rocky cliff in Ithaca",
       "shape": "portrait",
+      "category": "Landscape",
+      "tags": [
+        "Water"
+      ]
+    },
+    {
+      "id": "DSC09795",
+      "slug": "banana-dog",
+      "status": "published",
+      "sourceFilename": "DSC09795.JPG",
+      "caption": "Banana dog",
+      "alt": "A small white dog in a yellow banana costume beside a green Porsche race car, its leash held by someone in a monkey costume cropped at the waist",
+      "shape": "landscape",
       "category": "Automotive"
     },
     {
-      "id": "DSC09912",
-      "slug": "rail-switch",
+      "id": "DSC00010",
+      "slug": "twin-overpasses",
       "status": "published",
-      "sourceFilename": "DSC09912.JPG",
-      "caption": "Switch",
-      "alt": "Railway tracks splitting at a switch beneath a road bridge, leading toward orange and red autumn trees",
+      "sourceFilename": "DSC00010.ARW",
+      "caption": "Overpasses",
+      "alt": "Two concrete overpasses curving toward each other against a blue sky, seen from the grass below",
       "shape": "portrait",
       "category": "Places"
     },
     {
-      "id": "DSC09809",
-      "slug": "rose-hips",
+      "id": "letchworth-gorge",
+      "slug": "letchworth-gorge",
       "status": "published",
-      "sourceFilename": "DSC09809.JPG",
-      "caption": "Rose hips",
-      "alt": "A cluster of red rose hips on a thin branch among green and brown leaves against a blue sky",
+      "sourceFilename": "_DSC0051.JPG",
+      "caption": "Letchworth",
+      "alt": "A river bending white through a deep gorge between sheer, layered rock walls",
+      "shape": "portrait",
+      "category": "Landscape",
+      "tags": [
+        "Water"
+      ]
+    },
+    {
+      "id": "DSC00351",
+      "slug": "carved-dog",
+      "status": "published",
+      "sourceFilename": "DSC00351.JPG",
+      "caption": "Carved dog",
+      "alt": "A wooden carving of a seated dog on a tree stump in front of a white house with steep gables",
+      "shape": "portrait",
+      "category": "Places"
+    },
+    {
+      "id": "larch-cones",
+      "slug": "larch-cones",
+      "status": "published",
+      "sourceFilename": "DSC09517.JPG",
+      "caption": "Larch cones",
+      "alt": "Strands of a larch hanging from a branch overhead, their small cones silhouetted against a sunlit lawn and the shadow of the tree",
       "shape": "portrait",
       "category": "Nature"
     },
     {
-      "id": "DSC00002",
-      "slug": "canal-reflection",
+      "id": "DSC00207",
+      "slug": "vine-footbridge",
       "status": "published",
-      "sourceFilename": "DSC00002.JPG",
-      "caption": "Canal",
-      "alt": "A still canal between autumn banks reflecting the sky and a bridge in the distance",
-      "shape": "portrait",
-      "category": "Landscape",
-      "tags": [
-        "Water"
-      ]
-    },
-    {
-      "id": "harbor-golden-hour",
-      "slug": "harbor-golden-hour",
-      "status": "published",
-      "sourceFilename": "DSC09202.JPG",
-      "caption": "Golden hour",
-      "alt": "A white waterfront building and radio mast in late gold light, reflected in rippled blue water",
-      "shape": "portrait",
-      "category": "Places",
-      "tags": [
-        "Dusk",
-        "Water"
-      ]
-    },
-    {
-      "id": "DSC09763",
-      "slug": "nissan-silvia",
-      "status": "published",
-      "sourceFilename": "DSC09763.JPG",
-      "caption": "Nissan Silvia S15",
-      "alt": "A grey Nissan Silvia S15 on chrome multi-spoke wheels, seen low from the front corner in a parking lot, with people gathered on the grass behind it",
-      "shape": "landscape",
-      "category": "Automotive"
-    },
-    {
-      "id": "river-gorge",
-      "slug": "river-gorge",
-      "status": "published",
-      "sourceFilename": "DSC09193.JPG",
-      "caption": "River gorge",
-      "alt": "A river curving around a wooded island below a steep rock wall, a green truss bridge crossing behind it and a city skyline with a pointed-roof tower under a clear blue sky",
-      "shape": "landscape",
-      "category": "Landscape",
-      "tags": [
-        "Water"
-      ]
-    },
-    {
-      "id": "colonnade-steps",
-      "slug": "colonnade-steps",
-      "status": "published",
-      "sourceFilename": "DSC09308.JPG",
-      "caption": "Colonnade",
-      "alt": "Wide stone steps climbing between two globe-topped columns toward a green-roofed colonnade on a grassy rise, under a deep blue sky",
+      "sourceFilename": "DSC00207.JPG",
+      "caption": "Footbridge",
+      "alt": "A broken footbridge overgrown with vines, missing most of its boards, leading into the trees",
       "shape": "portrait",
       "category": "Places"
-    },
-    {
-      "id": "DIBS2164",
-      "slug": "DIBS2164",
-      "status": "published",
-      "sourceFilename": "DIBS2164.JPG",
-      "caption": "On the grass",
-      "alt": "A small bird standing in vivid green grass at Cornell",
-      "shape": "portrait",
-      "category": "Nature"
-    },
-    {
-      "id": "DSC09967",
-      "slug": "three-pipes",
-      "status": "published",
-      "sourceFilename": "DSC09967.JPG",
-      "caption": "Pipes",
-      "alt": "Three large pipes with bolted flanges running side by side along a fenced walkway into a sunlit wood",
-      "shape": "landscape",
-      "category": "Places"
-    },
-    {
-      "id": "streaked-sky",
-      "slug": "streaked-sky",
-      "status": "published",
-      "sourceFilename": "DSC00280.JPG",
-      "caption": "Streaked sky",
-      "alt": "Gold-lit streaks of cloud across a deep blue evening sky above silhouetted street lights and trees",
-      "shape": "landscape",
-      "category": "Landscape",
-      "tags": [
-        "Dusk"
-      ]
-    },
-    {
-      "id": "DSC09803",
-      "slug": "painted-hood",
-      "status": "published",
-      "sourceFilename": "DSC09803.JPG",
-      "caption": "Painted hood",
-      "alt": "A white BMW E36 with its bonnet raised to show a painted green monster face, seen low from the front under pine trees and a blue sky",
-      "shape": "portrait",
-      "category": "Automotive"
-    },
-    {
-      "id": "downtown-rochester-dusk",
-      "slug": "downtown-rochester-dusk",
-      "status": "published",
-      "sourceFilename": "_DSC0032--c0c129d8.JPG",
-      "caption": "Downtown Rochester",
-      "alt": "Downtown Rochester towers silhouetted against a pink dusk sky above a band of trees",
-      "shape": "portrait",
-      "category": "Places",
-      "tags": [
-        "Dusk"
-      ]
-    },
-    {
-      "id": "DSC09923",
-      "slug": "red-shrub",
-      "status": "published",
-      "sourceFilename": "DSC09923.JPG",
-      "caption": "Red shrub",
-      "alt": "A round shrub of bright red autumn leaves on a gravel bed above a dry stone wall, under a blue sky",
-      "shape": "portrait",
-      "category": "Nature"
-    },
-    {
-      "id": "DSC09684",
-      "slug": "docks",
-      "status": "published",
-      "sourceFilename": "DSC09684.JPG",
-      "caption": "Docks",
-      "alt": "Rows of floating docks stretching across calm blue water toward a low wooded shore under a clear sky",
-      "shape": "landscape",
-      "category": "Landscape",
-      "tags": [
-        "Water"
-      ]
-    },
-    {
-      "id": "TERM5977",
-      "slug": "TERM5977",
-      "status": "published",
-      "sourceFilename": "TERM5977.JPG",
-      "caption": "Stone and valley",
-      "alt": "A stone building overlooking a wide valley at Cornell",
-      "shape": "portrait",
-      "category": "Places"
-    },
-    {
-      "id": "DSC09692",
-      "slug": "lotus-emira",
-      "status": "published",
-      "sourceFilename": "DSC09692.JPG",
-      "caption": "Lotus Emira",
-      "alt": "A purple Lotus Emira parked at the edge of a road beside a guardrail and trees in low autumn sun",
-      "shape": "portrait",
-      "category": "Automotive"
-    },
-    {
-      "id": "IMG_0811",
-      "slug": "IMG_0811",
-      "status": "published",
-      "sourceFilename": "IMG_0811.JPG",
-      "caption": "Lower Falls",
-      "alt": "A broad waterfall surrounded by summer greenery at Rochester Lower Falls",
-      "shape": "landscape",
-      "category": "Landscape",
-      "tags": [
-        "Water"
-      ]
-    },
-    {
-      "id": "_DSC0023",
-      "slug": "_DSC0023",
-      "status": "published",
-      "sourceFilename": "_DSC0023.JPG",
-      "caption": "Cornell",
-      "alt": "A church spire rising between brick buildings at Cornell",
-      "shape": "portrait",
-      "category": "Places"
-    },
-    {
-      "id": "NTIO3912",
-      "slug": "NTIO3912",
-      "status": "published",
-      "sourceFilename": "NTIO3912.JPG",
-      "caption": "Stream",
-      "alt": "A narrow stream winding through a sunlit woodland at Cornell",
-      "shape": "portrait",
-      "category": "Nature",
-      "tags": [
-        "Water"
-      ]
-    },
-    {
-      "id": "DSC09678",
-      "slug": "riverside-path",
-      "status": "published",
-      "sourceFilename": "DSC09678.JPG",
-      "caption": "Riverside path",
-      "alt": "A paved riverside path curving past red autumn shrubs toward city towers and a white arched bridge over the river",
-      "shape": "landscape",
-      "category": "Places",
-      "tags": [
-        "Water"
-      ]
-    },
-    {
-      "id": "nissan-350z",
-      "slug": "nissan-350z",
-      "status": "published",
-      "sourceFilename": "DSC09322.JPG",
-      "caption": "Nissan 350Z",
-      "alt": "A light blue Nissan 350Z with an aftermarket front bumper at the edge of a lawn beside a row of townhouses, seen from a low angle under a cloudy blue sky",
-      "shape": "portrait",
-      "category": "Automotive"
-    },
-    {
-      "id": "IMG_0845",
-      "slug": "IMG_0845",
-      "status": "published",
-      "sourceFilename": "IMG_0845.JPG",
-      "caption": "Irondequoit Bay",
-      "alt": "Pink sunset clouds above a calm lakeshore in Irondequoit Bay",
-      "shape": "landscape",
-      "category": "Landscape",
-      "tags": [
-        "Dusk",
-        "Water"
-      ]
-    },
-    {
-      "id": "IMG_0758",
-      "slug": "IMG_0758",
-      "status": "published",
-      "sourceFilename": "IMG_0758.JPG",
-      "caption": "Genesee River",
-      "alt": "A red metal bridge crossing the Genesee River",
-      "shape": "portrait",
-      "category": "Places"
-    },
-    {
-      "id": "DSC00266",
-      "slug": "DSC00266",
-      "status": "published",
-      "sourceFilename": "DSC00266.jpeg",
-      "caption": "Evening light",
-      "alt": "Golden sunset above open water with sunlight reflecting across the surface",
-      "shape": "landscape",
-      "category": "Landscape",
-      "tags": [
-        "Dusk",
-        "Water"
-      ]
-    },
-    {
-      "id": "YJMZ4301",
-      "slug": "YJMZ4301",
-      "status": "published",
-      "sourceFilename": "YJMZ4301.PNG",
-      "caption": "Blue Cactus",
-      "alt": "A colorful Blue Cactus sign on a brick street at the University of Rochester",
-      "shape": "landscape",
-      "category": "Places"
-    },
-    {
-      "id": "DSC09836",
-      "slug": "huracan-sto",
-      "status": "published",
-      "sourceFilename": "DSC09836.JPG",
-      "caption": "Huracán STO",
-      "alt": "A gold Lamborghini Huracán STO with black lettering and yellow brake callipers, parked side-on on grass beside a traffic cone",
-      "shape": "landscape",
-      "category": "Automotive"
-    },
-    {
-      "id": "IMG_0858",
-      "slug": "IMG_0858",
-      "status": "published",
-      "sourceFilename": "IMG_0858.JPG",
-      "caption": "Niagara Falls",
-      "alt": "A distant city skyline beyond a misty waterfall at Niagara Falls",
-      "shape": "portrait",
-      "category": "Landscape",
-      "tags": [
-        "Water"
-      ]
-    },
-    {
-      "id": "mill-wheel",
-      "slug": "mill-wheel",
-      "status": "published",
-      "sourceFilename": "DSC09155.JPG",
-      "caption": "Waterwheel",
-      "alt": "A weathered wooden waterwheel set in a narrow stone channel, overgrown with vines and leaves",
-      "shape": "portrait",
-      "category": "Places"
-    },
-    {
-      "id": "_DSC0003",
-      "slug": "_DSC0003",
-      "status": "published",
-      "sourceFilename": "_DSC0003.JPG",
-      "caption": "Rochester at night",
-      "alt": "A white arch bridge lit up at night over a river, with downtown Rochester towers and their reflections behind it",
-      "shape": "landscape",
-      "category": "Places",
-      "tags": [
-        "Night"
-      ]
-    },
-    {
-      "id": "IMG_0776",
-      "slug": "IMG_0776",
-      "status": "published",
-      "sourceFilename": "IMG_0776.JPG",
-      "caption": "Last light",
-      "alt": "The sun meeting a dark lake at the horizon",
-      "shape": "portrait",
-      "category": "Landscape",
-      "tags": [
-        "Dusk",
-        "Water"
-      ]
-    },
-    {
-      "id": "IMG_0846",
-      "slug": "IMG_0846",
-      "status": "published",
-      "sourceFilename": "IMG_0846.JPG",
-      "caption": "Subaru WRX",
-      "alt": "A white 2011 Subaru WRX parked in a driveway at night",
-      "shape": "landscape",
-      "category": "Automotive",
-      "tags": [
-        "Night"
-      ]
-    },
-    {
-      "id": "DSC00006",
-      "slug": "steel-truck",
-      "status": "published",
-      "sourceFilename": "DSC00006.JPG",
-      "caption": "Steel truck",
-      "alt": "A life-size pickup truck sculpture built from rusted steel plates on a gravel island in an empty parking lot, with a silver aircraft fuselage behind it",
-      "shape": "landscape",
-      "category": "Places"
-    },
-    {
-      "id": "IMG_0931",
-      "slug": "IMG_0931",
-      "status": "published",
-      "sourceFilename": "IMG_0931.JPG",
-      "caption": "Pink sky",
-      "alt": "A vivid pink and purple sunset above silhouetted trees and a parking lot in Rochester",
-      "shape": "landscape",
-      "category": "Landscape",
-      "tags": [
-        "Dusk"
-      ]
     }
   ]
 }

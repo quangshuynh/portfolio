@@ -5,6 +5,12 @@
  * Optional: PORTFOLIO_URL and CDP_URL override the local server/debugger URLs.
  */
 import assert from 'node:assert/strict';
+import { loadPublicCollection } from './photography-catalog-files.mjs';
+
+// Catalog order: the last photograph (deep link) and two neighbours in the first row.
+const { merged: photographs } = await loadPublicCollection();
+const last = photographs.at(-1);
+const [opened, next] = photographs.slice(1, 3);
 
 const origin = process.env.PORTFOLIO_URL || 'http://127.0.0.1:5173';
 const debuggerUrl = process.env.CDP_URL || 'http://127.0.0.1:9222';
@@ -75,31 +81,31 @@ try {
   await evaluate(`Promise.all([...document.querySelectorAll('.photography-page-grid img')].map(image => { image.loading = 'eager'; return image.decode().catch(() => {}); }))`);
   await expectTop('Image loading does not move the page');
 
-  await enter('/photography/#IMG_0846', viewerReady);
-  assert.match(await evaluate("document.querySelector('.photography-lightbox').textContent"), /Subaru WRX/);
+  await enter(`/photography/#${last.slug}`, viewerReady);
+  assert.ok((await evaluate("document.querySelector('.photography-lightbox').textContent")).includes(last.caption));
   await click(close);
   await waitFor(`!(${viewerReady})`);
   await expectTop('Deep-link close does not scroll to the last thumbnail');
-  assert.equal(await evaluate('document.activeElement.closest("[data-photo-slug]")?.dataset.photoSlug'), 'IMG_0846');
+  assert.equal(await evaluate('document.activeElement.closest("[data-photo-slug]")?.dataset.photoSlug'), last.slug);
 
   await evaluate("window.scrollTo({top: 700, behavior: 'instant'})");
   const position = await evaluate('scrollY');
-  await click('[data-photo-slug="_DSC0023"] a');
+  await click(`[data-photo-slug="${opened.slug}"] a`);
   await waitFor(viewerReady);
   await click('[aria-label="Next photograph"]');
-  await waitFor("location.hash === '#docks'");
+  await waitFor(`location.hash === '#${next.slug}'`);
   await click('[aria-label="Previous photograph"]');
-  await waitFor("location.hash === '#_DSC0023'");
+  await waitFor(`location.hash === '#${opened.slug}'`);
   await click(close);
   await settle();
   assert.equal(await evaluate('scrollY'), position, 'Close preserves the gallery position');
-  assert.equal(await evaluate('document.activeElement.closest("[data-photo-slug]")?.dataset.photoSlug'), '_DSC0023');
+  assert.equal(await evaluate('document.activeElement.closest("[data-photo-slug]")?.dataset.photoSlug'), opened.slug);
   // One entry per viewing: closing went Back to the gallery, so Forward reopens the photograph
   // left and Back closes it again.
   await waitFor("location.hash === ''");
   await evaluate('history.forward()');
   await waitFor(viewerReady);
-  assert.equal(await evaluate('location.hash'), '#_DSC0023', 'Forward reopens the photograph left');
+  assert.equal(await evaluate('location.hash'), `#${opened.slug}`, 'Forward reopens the photograph left');
   await evaluate('history.back()');
   await waitFor(`!(${viewerReady})`);
   await settle();

@@ -16,6 +16,7 @@ import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/p
 import os from 'node:os';
 import path from 'node:path';
 import { serializeCatalog } from '../../scripts/photography-catalog.mjs';
+import { isInside } from '../../scripts/photography-catalog-files.mjs';
 
 export class WorkspaceError extends Error {
   constructor(code, message, details) {
@@ -31,8 +32,7 @@ export const defaultWorkspaceDir = () => path.join(os.homedir(), '.photography-c
 /** Refuses workspace folders inside the repository, where Vite, Git or a build could see them. */
 export function resolveWorkspaceDir(dir, repoDir) {
   const resolved = path.resolve(dir ?? defaultWorkspaceDir());
-  const relative = path.relative(path.resolve(repoDir), resolved);
-  if (!relative || (!relative.startsWith('..') && !path.isAbsolute(relative))) {
+  if (isInside(repoDir, resolved)) {
     throw new WorkspaceError('unsafe-location', `The CMS workspace must be outside the repository; ${resolved} is inside it.`);
   }
   return resolved;

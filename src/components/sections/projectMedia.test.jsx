@@ -4,7 +4,7 @@ import { HomeLightboxProvider } from '../utilities/homeLightbox';
 import { isPinnedGithubAsset, pinnedAssetUrl } from '../../data/githubAssets.mjs';
 import { featuredProjects, projects } from '../../data/projects.mjs';
 import FeaturedProjects from './featuredProjects';
-import MoreProjects from './moreProjects';
+import MoreProjects, { ProjectLinks } from './moreProjects';
 import { imageSource, ProjectGallery, ProjectScreenshot, ProjectVisual, SLOW_VIDEO_MS, videoPoster, videoSource } from './projectMedia';
 
 const project = (slug) => projects.find((entry) => entry.slug === slug);
@@ -414,12 +414,15 @@ test('every rendered external link opens safely in a new tab', () => {
   });
 });
 
-test('private projects render without a repository link or an empty action row', () => {
+test('a private project without links says so instead of leaving an empty action row', () => {
+  render(<ProjectLinks project={{ name: 'Fixture', private: true, links: {} }} />);
+  expect(screen.queryAllByRole('link')).toHaveLength(0);
+  expect(screen.getByText('Private repository')).toBeInTheDocument();
+});
+
+test('private projects never link their repository', () => {
   withLightbox(<><FeaturedProjects /><MoreProjects /></>);
   fireEvent.click(screen.getByRole('button', { name: 'View more projects' }));
-  const devpulse = screen.getByRole('heading', { level: 3, name: 'DevPulse' }).closest('article');
-  expect(within(devpulse).queryAllByRole('link')).toHaveLength(0);
-  expect(devpulse).toHaveTextContent('Private repository');
   const storefront = screen.getByRole('heading', { level: 3, name: '585Dashcam585' }).closest('article');
   expect(within(storefront).getAllByRole('link').map((link) => link.getAttribute('href')).filter((href) => href.includes('github.com'))).toEqual([]);
   expect(document.body.innerHTML).not.toMatch(/github\.com\/quangshuynh\/(devpulse|585dashcam585|585photo585|autosexplained)/i);

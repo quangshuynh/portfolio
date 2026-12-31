@@ -16,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
+import { photoFixture } from './photo-fixtures.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -178,7 +179,7 @@ const SCENES = [
 async function cleanImage(scene) {
   if (scene.picture) return synth(scene.size[0], scene.size[1], pictures[scene.picture]);
   const p = scene.photo;
-  const file = path.join(root, 'src/assets/photography/generated', `${p.file}-viewer.jpg`);
+  const file = photoFixture(p.file);
   const width = Math.round(p.width / p.scale); const height = Math.round(p.height / p.scale);
   const { data } = await sharp(file).extract({ left: p.x, top: p.y, width: p.width, height: p.height }).resize(width, height, { kernel: 'lanczos3' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return { width, height, data: new Uint8ClampedArray(data) };
@@ -370,7 +371,7 @@ async function quality(baseline, candidate, out) {
 // 24 MP timing and memory, each measurement in its own process (peak RSS above the loaded photo).
 async function timing(ref) {
   const raw = path.join(os.tmpdir(), 'bench-remove-24mp.rgba');
-  const file = path.join(root, 'src/assets/photography/generated/DSC09696-viewer.jpg');
+  const file = photoFixture('DSC09696');
   const { data } = await sharp(file).resize(6000, 4000, { fit: 'fill', kernel: 'lanczos3' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   writeFileSync(raw, data);
   const rows = [];

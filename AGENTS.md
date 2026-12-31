@@ -18,8 +18,13 @@ read it before changing projects or project assets.
 | `scripts/check-project-assets.mjs` | `npm run check:assets`: validation plus network probe of every remote image. |
 | `scripts/photography-responsive.mjs` | Build-time 1600 px photography derivative (from the viewer file, cached in `node_modules/.cache`); `npm run measure:photography` measures page, viewer and editor loading. |
 | `scripts/prepare-site-images.mjs` | `npm run prepare:images`: WebP derivatives in `src/assets/optimized`. |
+| `scripts/prepare-social-preview.mjs` | `npm run prepare:social`: the card shown when the site is shared. |
+| `scripts/photo-location.mjs` | Finds and clears coordinates in images; its test fails when any tracked image holds them. |
 | `docs/project-assets.md` | Data model, caching rationale, screenshot guidelines. |
 | `src/data/photography.catalog.json` | Photography catalog: every photograph, published or draft, in curated order. Schema and workflows in `docs/photography-catalog.md`; logic in `scripts/photography-catalog.mjs`. |
+| `scripts/review-photography.mjs`, `photography-archive.mjs` | `npm run review:photography`: private, resumable review of the camera archive (index, contact sheets, ratings), kept outside the repository. Docs in `docs/photography-catalog.md` (Reviewing the archive). |
+| `scripts/publish-photography.mjs`, `photography-plan.mjs`, `photography-apply.mjs`, `photography-develop.mjs`, `photography-watermark.mjs` | `npm run publish:photography`: renders and applies a private refresh plan with QuangEdit's own pipeline and watermark. Docs in `docs/photography-catalog.md` (Publishing a refresh). |
+| `scripts/photo-fixtures.mjs` | Photographs used by editor checks and benchmarks, read from a fixed commit so gallery changes never move their measurements. |
 | `cms/` | Local photography CMS (`npm run cms`): server, API, publication, dashboard. Docs in `docs/photography-cms.md`. |
 | `cms/lib/treatments.mjs`, `editor-api.mjs`, `treatment-publish.mjs`, `cms/admin/editorHost.jsx` | QuangEdit in the CMS (Interval 15): private treatments (edit document v10), editing sources, staged renders, approval, approved images in publication; the editor's CMS host (`EditorApp` `host` prop, served only by the CMS). Docs in `docs/photography-cms.md` (Editing in QuangEdit). |
 | `docs/photography-platform/` | Interval 0 audit and architecture for the photography CMS and editor (planning only). |
@@ -129,6 +134,8 @@ factual (no invented places, dates, or EXIF). Never rerun
 - Drafts must never get a manifest entry or derivative; the build fails if
   they do.
 - Never change a published `id` or `slug`.
+- Never write to the camera archive, and keep ratings, contact sheets, refresh plans and rejection
+  reasons out of commits and pull requests.
 - Keep the 14 orphaned derivatives until the owner approves removing them.
 - The CMS is local-only (loopback, sign-in link, session cookie). Do not add
   a hosted admin route, API or CMS code to the public build.

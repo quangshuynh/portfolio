@@ -31,7 +31,7 @@ function Header() {
         <TopoField className="hero-topo" />
         <div className="hero-inner section-inner">
           <div className="hero-copy">
-            <p className="eyebrow hero-eyebrow" style={{ '--i': 0 }}>Software Engineering · Backend · Developer Tools · Native Apps</p>
+            <p className="eyebrow hero-eyebrow" style={{ '--i': 0 }}>Software engineer · Rochester, NY</p>
             <p className="hero-intro" style={{ '--i': 1 }}>
               Hi, I’m Quang.
               <button
@@ -43,11 +43,11 @@ function Header() {
                 <span key={waveRun} className={`wave${isWaving ? ' is-waving' : ''}`} role="img" aria-label="Waving hand">👋🏻</span>
               </button>
             </p>
-            <h1 id="hero-title" style={{ '--i': 2 }}>I build reliable backend systems, developer tools, automation, and native applications.</h1>
+            <h1 id="hero-title" style={{ '--i': 2 }}>I build reliable web, backend, and native software.</h1>
             <p className="hero-lede" style={{ '--i': 3 }}>
-              I’m a software developer with professional experience in .NET applications,
-              databases, and enterprise workflows. I build and maintain software across
-              production web systems, backend infrastructure, developer tooling, and native applications.
+              Recent work includes a RAW photo editor that runs in your browser, an online store
+              for a Rochester business, and an iOS app for delivery drivers. Before that, I worked on
+              production .NET and SQL Server software as a co-op at KORE Wireless.
             </p>
             <div className="hero-actions" style={{ '--i': 4 }}>
               <PersonalityButton href="#projects" personality="rally" personalityKey="hero-view-work">View my work <FaArrowRight aria-hidden="true" /></PersonalityButton>
@@ -57,7 +57,7 @@ function Header() {
             </div>
             {/* The original horizontal Meet Quang card, restored. */}
             <a className="meet-quang-card" href={aboutHref} style={{ '--i': 5 }}>
-              <img className="meet-quang-card__photo" src={quangPhoto} alt="" />
+              <img className="meet-quang-card__photo" src={quangPhoto} width="421" height="421" alt="" />
               <span className="meet-quang-card__copy">
                 <strong>Meet Quang</strong>
                 <span>A little more about me</span>

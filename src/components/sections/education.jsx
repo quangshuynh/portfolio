@@ -1,6 +1,7 @@
 import React from 'react';
 import ritLogo from '../../assets/optimized/rit-logo.webp';
-import { aboutHref } from './siteNav';
+import { aboutHref, photographyPageHref } from './siteNav';
+
 const honors = [
   { name: 'Farash Foundation First in Family Scholar' },
   {
@@ -22,7 +23,7 @@ function Education() {
       <div className="section-inner">
         <div className="section-heading" data-reveal>
           <div><p className="eyebrow">Background</p><h2 id="about-title">About & education</h2></div>
-          <p>I enjoy the parts of software engineering where application logic, data, APIs, and real operational problems meet.</p>
+          <p>Engineer first. Photographer and car enthusiast the rest of the time.</p>
         </div>
         <div className="about-grid">
           <div className="about-card" data-reveal>
@@ -30,13 +31,14 @@ function Education() {
               I like building practical software, but there’s more to me than what ends up in a repository.
             </p>
             <p>
-              Outside the editor, I spend time around photography, cars, technology, gaming, music,
-              and the occasional hike. My About page covers a little more of how I got into software,
-              what I value when I build, and what I’m interested in beyond engineering.
+              Away from software, I photograph cars, places, and landscapes, and I make animated
+              car videos as Autos Explained. My About page covers how I got into software, how I
+              work, and what else I spend time on.
             </p>
-            <a className="text-link" href={aboutHref}>
-              More about me →
-            </a>
+            <div className="about-card__links">
+              <a className="text-link" href={aboutHref}>More about me →</a>
+              <a className="text-link" href={photographyPageHref}>See my photographs →</a>
+            </div>
           </div>
           <article className="education-card" data-reveal style={{ '--reveal-delay': '120ms' }}>
             <div className="education-title">

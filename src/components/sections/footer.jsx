@@ -41,7 +41,6 @@ function Footer({ variant = 'default' }) {
           <p className="contact-lede" data-reveal>
             I’m open to software engineering internships and co-op opportunities, especially
             in backend systems, full-stack development, automation, and developer tooling.
-            I’m always glad to connect with recruiters, engineering teams, and other developers.
           </p>
 
           <div className="contact-links" data-reveal>

@@ -10,6 +10,12 @@ export const DEFAULT_CATALOG_PATH = path.join(projectRoot, 'src', 'data', 'photo
 export const GENERATED_MANIFEST_PATH = path.join(projectRoot, 'src', 'data', 'photographs.generated.json');
 export const DERIVATIVES_DIRECTORY = path.join(projectRoot, 'src', 'assets', 'photography', 'generated');
 
+/** True when `child` is `parent` or lies anywhere in it. */
+export function isInside(parent, child) {
+  const relative = path.relative(path.resolve(parent), path.resolve(child));
+  return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+}
+
 export function catalogPath() {
   return process.env.PHOTOGRAPHY_CATALOG ? path.resolve(process.env.PHOTOGRAPHY_CATALOG) : DEFAULT_CATALOG_PATH;
 }

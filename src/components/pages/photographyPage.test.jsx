@@ -617,6 +617,7 @@ test('camera names are shown in readable form, never as raw EXIF model codes', (
   expect(formatCameraName('SONY ILCE-6400')).toBe('Sony A6400');
   expect(formatCameraName('SONY ILCE-7M3')).toBe('Sony A7 III');
   expect(formatCameraName('SONY ILCE-6700')).toBe('Sony A6700');
+  expect(formatCameraName('SONY DSC-W550')).toBe('Sony Cyber-shot W550');
 
   photographs
     .filter(({ camera }) => camera)
@@ -632,13 +633,13 @@ test('collections index lists each category with its real count and opens it in 
 
   const automotive = photographs.filter(({ category }) => category === 'Automotive');
   const card = screen.getByRole('button', { name: `Automotive, ${automotive.length} photographs. Show in all photographs` });
-  const covers = { Automotive: 'DSC09713', Places: 'pier-light', Landscape: 'IMGP0739', Nature: 'white-dahlia' };
+  const covers = Object.fromEntries(photographs.filter(({ collectionCover }) => collectionCover).map(({ category, id }) => [category, id]));
+  expect(Object.keys(covers).sort()).toEqual([...new Set(photographs.map(({ category }) => category))].sort());
   for (const [category, id] of Object.entries(covers)) {
     const members = photographs.filter((photo) => photo.category === category);
     const coverCard = screen.getByRole('button', { name: `${category}, ${members.length} photographs. Show in all photographs` });
     expect(coverCard.querySelector('img')).toHaveAttribute('src', members.find((photo) => photo.id === id).gallerySrc);
   }
-  expect(featuredPhotographs.some(({ id }) => id === covers.Automotive)).toBe(true);
 
   fireEvent.click(card);
 
@@ -666,6 +667,27 @@ test('the opening photograph is an existing photograph and opens in the existing
   expect(window.location.hash).toBe(`#${photograph.slug}`);
   expect(screen.getByRole('dialog', { name: new RegExp(photograph.caption, 'i') })).toBeInTheDocument();
 });
+
+
+test.each([['every photograph', ''], ['one collection', '?collection=automotive']])(
+  'the viewer keeps its place when stepping on from the opening photograph, with %s listed below',
+  async (_, search) => {
+    window.history.replaceState({}, '', `/photography/${search}`);
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Huynh Photography' });
+    const position = () => document.querySelector('.photography-lightbox-count').textContent.split(' / ').map(Number);
+
+    fireEvent.click(document.querySelector('[data-hero-slug] a'));
+    const hero = window.location.hash;
+    const [start, total] = position();
+    for (let step = 1; step <= 3; step += 1) {
+      fireEvent.click(screen.getByRole('button', { name: 'Next photograph' }));
+      expect(position()).toEqual([start + step, total]);
+    }
+    for (let step = 0; step < 3; step += 1) fireEvent.click(screen.getByRole('button', { name: 'Previous photograph' }));
+    expect(window.location.hash).toBe(hero);
+  },
+);
 
 
 test('a discreet link opens the photo editor in-app, without a page load', async () => {
@@ -738,7 +760,7 @@ test('a collection is a shareable URL: direct links open it, filters push histor
 
 test('the archive is laid out in justified rows: every photograph once, in order, uncropped, rows filling the width', () => {
   const ordered = sortPhotographs(photographs);
-  [1440, 1024, 768, 390, 320].forEach((viewport) => {
+  [1440, 1024, 768, 680, 600, 390, 320].forEach((viewport) => {
     const layout = archiveLayout(viewport - 40);
     const rows = justifyRows(ordered, layout);
     expect(rows.flatMap(({ items }) => items.map(({ slug }) => slug))).toEqual(ordered.map(({ slug }) => slug));

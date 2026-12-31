@@ -30,6 +30,24 @@ test('collapsing while focus is inside a project being hidden returns focus to t
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'View more projects' }));
 });
 
+test('closing the list a link opened brings its button back into view', () => {
+  const scrolledTo = vi.fn();
+  const original = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function scrollIntoView() { scrolledTo(this); };
+  window.history.replaceState({}, '', `/#project-${moreProjects.at(-1).slug}`);
+  try {
+    render(<MoreProjects />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show fewer projects' }));
+
+    const toggle = screen.getByRole('button', { name: 'View more projects' });
+    expect(scrolledTo.mock.calls).toEqual([[toggle]]);
+    expect(document.activeElement).toBe(toggle);
+  } finally {
+    Element.prototype.scrollIntoView = original;
+    window.history.replaceState({}, '', '/');
+  }
+});
+
 test('each "How it’s built" row is a closed native disclosure with a chevron that names its project', () => {
   const { container } = render(<MoreProjects />);
   const details = container.querySelectorAll('.more-card__detail');

@@ -7,8 +7,8 @@ export const SITE_NAME = 'Quang Huynh';
 export const DEFAULT_SOCIAL_IMAGE = {
   url: `${SITE_URL}/social-preview.png`,
   width: 1200,
-  height: 675,
-  alt: 'Quang Huynh software engineering portfolio preview',
+  height: 630,
+  alt: 'Quang Huynh, software engineer: reliable web, backend, and native software. Beside it, the QuangEdit photo editor.',
 };
 
 // Every real, indexable page. Homepage sections (#experience, #projects, …) and
@@ -21,8 +21,8 @@ export const ROUTES = Object.freeze([
     path: '/',
     file: 'index.html',
     chunk: 'src/components/pages/homePage.jsx',
-    title: 'Quang Huynh | Software Engineer & Developer',
-    description: 'Quang Huynh is a software engineer and computer science student at Rochester Institute of Technology, building backend systems, developer tools, automation, and native applications.',
+    title: 'Quang Huynh | Software Engineer',
+    description: 'Quang Huynh is a software engineer in Rochester, New York, building web, backend, and native software, from a RAW photo editor in the browser to iOS and macOS apps.',
     ogType: 'website',
   },
   {
@@ -30,8 +30,8 @@ export const ROUTES = Object.freeze([
     path: '/about',
     file: 'about/index.html',
     chunk: 'src/components/pages/aboutPage.jsx',
-    title: 'About Quang Huynh | Software Engineer & CS Student',
-    description: 'About Quang Huynh, a software developer and computer science student in Rochester, New York: background, approach to engineering, and interests in photography, cars, tech, and music.',
+    title: 'About Quang Huynh | Software Engineer in Rochester, NY',
+    description: 'From Minecraft mods to production software: how Quang Huynh got into engineering and approaches it, plus photography, cars, music, and gaming.',
     ogType: 'profile',
   },
   {
@@ -65,7 +65,7 @@ export const NOT_FOUND_ROUTE = Object.freeze({
   path: null,
   file: '404.html',
   title: 'Page not found | Quang Huynh',
-  description: 'This page does not exist. Visit the portfolio of Quang Huynh, a software engineer and computer science student.',
+  description: 'This page does not exist. Visit the portfolio of Quang Huynh, a software engineer in Rochester, New York.',
   ogType: 'website',
   indexable: false,
 });
@@ -106,7 +106,7 @@ export const person = Object.freeze({
   '@id': PERSON_ID,
   name: 'Quang Huynh',
   url: `${SITE_URL}/`,
-  description: 'Software developer and computer science student at Rochester Institute of Technology.',
+  description: 'Software engineer in Rochester, New York, who also publishes photography and animated car videos.',
   homeLocation: { '@type': 'Place', name: 'Rochester, New York, USA' },
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Rochester Institute of Technology', url: 'https://www.rit.edu/' },
   sameAs: ['https://github.com/quangshuynh', 'https://www.linkedin.com/in/quangs'],
