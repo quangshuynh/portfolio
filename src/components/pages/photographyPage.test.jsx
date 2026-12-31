@@ -669,6 +669,27 @@ test('the opening photograph is an existing photograph and opens in the existing
 });
 
 
+test.each([['every photograph', ''], ['one collection', '?collection=automotive']])(
+  'the viewer keeps its place when stepping on from the opening photograph, with %s listed below',
+  async (_, search) => {
+    window.history.replaceState({}, '', `/photography/${search}`);
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Huynh Photography' });
+    const position = () => document.querySelector('.photography-lightbox-count').textContent.split(' / ').map(Number);
+
+    fireEvent.click(document.querySelector('[data-hero-slug] a'));
+    const hero = window.location.hash;
+    const [start, total] = position();
+    for (let step = 1; step <= 3; step += 1) {
+      fireEvent.click(screen.getByRole('button', { name: 'Next photograph' }));
+      expect(position()).toEqual([start + step, total]);
+    }
+    for (let step = 0; step < 3; step += 1) fireEvent.click(screen.getByRole('button', { name: 'Previous photograph' }));
+    expect(window.location.hash).toBe(hero);
+  },
+);
+
+
 test('a discreet link opens the photo editor in-app, without a page load', async () => {
   vi.stubGlobal('createImageBitmap', () => Promise.reject(new Error('not in jsdom')));
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation((type) => (type === '2d' ? {} : null));

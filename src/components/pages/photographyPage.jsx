@@ -175,6 +175,8 @@ export const photographyCollections = PHOTOGRAPHY_CATEGORIES.map((category) => {
 // The opening frame is the catalog's `hero`. The hero <img> srcSet/sizes are mirrored by the
 // build's preload (scripts/seo-plugin.mjs) so the browser reuses that response.
 const heroPhotograph = findPhotograph(PHOTOGRAPHY_HERO_SLUG) ?? featuredPhotographs[0];
+// What the viewer steps through from the opening photograph: Featured when it is part of it.
+const heroContext = featuredPhotographs.some(({ id }) => id === heroPhotograph?.id) ? 'featured' : 'all';
 const cameraCount = new Set(photographs.map(({ camera }) => camera).filter(Boolean)).size;
 export const HERO_SIZES = '100vw';
 
@@ -217,7 +219,7 @@ export default function PhotographyPage({ selectedPhotograph, invalidPhotoId = f
   const viewerCollection = useMemo(() => {
     if (!selectedPhotograph) return collectionPhotographs;
     if (viewerContext === 'featured' && featuredPhotographs.some(({ id }) => id === selectedPhotograph.id)) return featuredPhotographs;
-    if (collectionPhotographs.some(({ id }) => id === selectedPhotograph.id)) return collectionPhotographs;
+    if (viewerContext !== 'all' && collectionPhotographs.some(({ id }) => id === selectedPhotograph.id)) return collectionPhotographs;
     return sortPhotographs(photographs);
   }, [collectionPhotographs, selectedPhotograph, viewerContext]);
 
@@ -297,7 +299,7 @@ export default function PhotographyPage({ selectedPhotograph, invalidPhotoId = f
         <header className="photography-hero" aria-labelledby="photography-title">
           {heroPhotograph && (
             <figure className="photography-hero__media" data-hero-slug={heroPhotograph.slug}>
-              <a href={hrefFor(heroPhotograph)} onClick={(event) => openPhotograph(event, 'featured')} aria-label={`View photograph: ${heroPhotograph.caption}`}>
+              <a href={hrefFor(heroPhotograph)} onClick={(event) => openPhotograph(event, heroContext)} aria-label={`View photograph: ${heroPhotograph.caption}`}>
                 <img
                   src={heroPhotograph.viewerSrc}
                   srcSet={srcSet(heroPhotograph)}
