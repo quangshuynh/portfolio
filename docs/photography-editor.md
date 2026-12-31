@@ -1451,6 +1451,8 @@ Browsers (`check:editor:layer-masks`, a Recover detail stroke over that antenna)
 result 1.1–1.5 s later (Chromium, Firefox); the PNG export equals the Node reference with the stroke
 applied in Chromium, Firefox, WebKit, iPhone 13 and Pixel 7 emulation and without WebGL2 (iPhone: 461 px).
 
+## Retouch (Remove, Spot Heal and Clone Stamp)
+
 `model/retouch.mjs` (data), `pipeline/retouch.mjs` (rendering), `ui/RetouchTool.jsx` (on the
 photo), `ui/RetouchPanel.jsx`. Edit document v12 adds `adjustments.retouch`; v11 and older read
 with none.
@@ -1572,7 +1574,7 @@ with none.
 8. Size and Hardness sliders and the Retouch header are easy to hit; Undo/Redo step repairs.
 9. Rotate 90° and crop, then export full size: repairs stay on their objects.
 
-
+## Masks and local adjustments
 
 **Using them** (Masks panel, below Layers; Adjust tab on phones). **New local adjustment →
 Brush, Linear or Radial** adds an empty local adjustment with that tool on: paint, or drag on the
