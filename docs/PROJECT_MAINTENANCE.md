@@ -3,7 +3,8 @@
 How to add, change, reorder, and retire projects on the homepage, and how to
 keep their GitHub-hosted screenshots and logos current. Background on the data
 model, why assets are served from jsDelivr, and screenshot guidelines is in
-[project-assets.md](project-assets.md).
+[project-assets.md](project-assets.md). The [file map](#file-map) at the end lists
+important files across the repository; the steps below do not need it.
 
 ## Quick reference
 
@@ -89,7 +90,8 @@ Everything about a project lives in two files:
 5. `npm test`, `npm run check:assets`, look at it with `npm run dev`, review
    `git diff`, commit, and open a pull request.
 
-No test expectations need editing: tests read sizes from `projects.mjs`.
+No test expectations need editing: tests derive project expectations, sizes
+included, from `projects.mjs`.
 
 ### What the Flipper refresh looked like
 
@@ -427,3 +429,65 @@ rejects them.
 
 `npm test` and `npm run build` never touch the network, so a GitHub or jsDelivr
 outage cannot break them.
+
+## File map
+
+Important files across the repository, by area. `AGENTS.md` loads at the start of every
+agent session, so it stays within 6,000 characters (about 1,500 tokens) and keeps only a
+short map; add new rows here.
+
+### Projects and site images
+
+| Path | Role |
+| --- | --- |
+| `src/data/projects.mjs` | Single source of truth for homepage projects. Plain data, no asset imports (Node scripts read it). Array order is display order. |
+| `src/data/githubAssets.mjs` | One commit pin per public project repository; `githubAsset(key, path)` builds pinned jsDelivr URLs. |
+| `src/data/validateProjects.mjs` | Deterministic metadata checks, run by `npm test` and `check:assets`. |
+| `src/components/sections/projectMedia.jsx` | Video/screenshot gallery (opens on the product, never the logo); the video player's error, retry, and slow-load handling; `homeLightbox.jsx` is the image trigger, fallback, and viewer. |
+| `scripts/prepare-project-videos.mjs`, `mp4-inspect.mjs`, `check-project-video.mjs` | Project videos are served by the site (`src/assets/video`, never hot-linked releases): `npm run prepare:videos` encodes them, `mp4-inspect.mjs` checks them offline in `npm test`, `npm run check:video` plays them in real engines. Rules and rationale in `docs/project-assets.md` (Project videos). |
+| `scripts/asset-refresh.mjs` | Logic for `npm run assets:refresh` (CLI: `refresh-project-assets.mjs`). |
+| `scripts/check-project-assets.mjs` | `npm run check:assets`: validation plus network probe of every remote image. |
+| `scripts/prepare-site-images.mjs` | `npm run prepare:images`: WebP derivatives in `src/assets/optimized`. |
+| `scripts/prepare-social-preview.mjs` | `npm run prepare:social`: the card shown when the site is shared. |
+| `docs/project-assets.md` | Data model, caching rationale, screenshot guidelines. |
+
+### Photography
+
+| Path | Role |
+| --- | --- |
+| `src/data/photography.catalog.json` | Photography catalog: every photograph, published or draft, in curated order. Schema and workflows in `docs/photography-catalog.md`; logic in `scripts/photography-catalog.mjs`. |
+| `scripts/review-photography.mjs`, `photography-archive.mjs` | `npm run review:photography`: private, resumable review of the camera archive (index, contact sheets, ratings), kept outside the repository. Docs in `docs/photography-catalog.md` (Reviewing the archive). |
+| `scripts/publish-photography.mjs`, `photography-plan.mjs`, `photography-apply.mjs`, `photography-develop.mjs`, `photography-watermark.mjs` | `npm run publish:photography`: renders and applies a private refresh plan with QuangEdit's own pipeline and watermark. Docs in `docs/photography-catalog.md` (Publishing a refresh). |
+| `scripts/photography-responsive.mjs` | Build-time 1600 px photography derivative (from the viewer file, cached in `node_modules/.cache`); `npm run measure:photography` measures page, viewer and editor loading. |
+| `scripts/photo-location.mjs` | Finds and clears coordinates in images; its test fails when any tracked image holds them. |
+| `scripts/photo-fixtures.mjs` | Photographs used by editor checks and benchmarks, read from a fixed commit so gallery changes never move their measurements. |
+
+### Photography CMS
+
+| Path | Role |
+| --- | --- |
+| `cms/` | Local photography CMS (`npm run cms`): server, API, publication, dashboard. Docs in `docs/photography-cms.md`. |
+| `cms/lib/treatments.mjs`, `editor-api.mjs`, `treatment-publish.mjs`, `cms/admin/editorHost.jsx` | QuangEdit in the CMS (Interval 15): private treatments (edit document v10), editing sources, staged renders, approval, approved images in publication; the editor's CMS host (`EditorApp` `host` prop, served only by the CMS). Docs in `docs/photography-cms.md` (Editing in QuangEdit). |
+| `docs/photography-platform/` | Interval 0 audit and architecture for the photography CMS and editor (planning only). |
+
+### QuangEdit (photo editor)
+
+| Path | Role |
+| --- | --- |
+| `src/editor/raw/` | Editor RAW support (Interval 5, 12 formats since Interval 21): content sniffing (`rawFormat.mjs` lists validated formats), LibRaw wrapper, colour math, worker tasks, queue. Behaviour in `docs/photography-editor.md` (RAW); per-camera matrix and its checks (`check:raw:compat`, `check:editor:raw-formats`, `RAW_COMPAT_DIR`) in `docs/raw-compatibility.md`; notices in `public/photography/third-party-notices.txt`. Add a format only with genuine files passing both checks. |
+| `src/editor/raw/rawProfiles.mjs`, `rawAutoExposure.mjs` | RAW rendering profiles (Intervals 22–22.1: Camera Natural v1/v2 with measured camera calibration, Linear, Legacy; doc v14–v15) and the corrective Auto Exposure suggestion. Behaviour and measurements in `docs/photography-editor.md` (RAW); per-camera results in `docs/raw-compatibility.md`. Add a calibration only with many genuine reference photos of that model. |
+| `src/editor/model/rawConvert.mjs`, `src/editor/ui/RawConvertDialog.jsx`, `src/editor/io/jpegExif.mjs` | RAW to JPG (single or batch, through the batch export queue) and the camera EXIF written into JPEGs exported from RAW files (no GPS or serials). Behaviour, limits and measurements in `docs/photography-editor.md` (RAW to JPG); check `check:editor:raw-convert` with `RAW_CONVERT_DIR`. |
+| `src/editor/hdr/` | Merge HDR (Interval 6): bracket validation, registration, radiance merge, exposure fusion, ghost masks, staged export. Behaviour, limits and measurements in `docs/photography-editor.md` (Merge HDR). Genuine-file tests need `HDR_FIXTURE_DIR`. |
+| `src/editor/batch/` | Batch export (Interval 8): queue, collision-safe `-quangedit` names, ZIP parts with client-zip. Selection, sync and batch undo are in `src/editor/model/`; behaviour and limits in `docs/photography-editor.md` (Batch editing). |
+| `src/editor/pipeline/geometry.mjs`, `warp.mjs` | Crop & Transform (Interval 10): geometry model and transform order, inverse-mapped resampling shared by preview (shader mirror) and export. Behaviour and limits in `docs/photography-editor.md` (Geometry). |
+| `src/editor/pipeline/creative.mjs`, `src/editor/model/overlays.mjs`, `src/editor/text/` | Creative stage and looks (Interval 11), text overlays (schema, bundled OFL fonts, layout, export sprites). Behaviour and limits in `docs/photography-editor.md` (Creative and text). |
+| `src/editor/pipeline/digital.mjs`, `src/editor/model/filters.mjs` | Digital effects and the Filter Library (Interval 11.5): capture, JPEG, channel shift, noise; original filters, filter record, thumbnails (`ui/filterThumbs.mjs`). Behaviour, resolution semantics and limits in `docs/photography-editor.md` (Creative and text). |
+| `src/editor/model/layers.mjs`, `src/editor/pipeline/composite.mjs`, `blend.mjs`, `compositeShader.mjs` | Layers (Interval 12): stack schema and v8→v9 migration, W3C blend modes, CPU compositor and GLSL mirror; export in `src/editor/io/composeLayers.mjs`, UI `ui/LayersPanel.jsx`. Groups and clipping (Interval 24, doc v17): tree repair in `layers.mjs`, render program and unit edits in `model/layerTree.mjs`, begin/end passes in `composite.mjs`; tests `groups.test.js`, `layerTree.test.js`. Behaviour and limits in `docs/photography-editor.md` (Layers; Groups and clipping). |
+| `src/editor/model/masks.mjs`, `src/editor/pipeline/mask.mjs` | Masks and local adjustments (Interval 13): mask schema (image, canvas or layer space; brush strokes, linear and radial gradients), doc v10, per-pixel coverage used by `composite.mjs` and the composite shader; UI `ui/MaskPanel.jsx`, `ui/MaskTool.jsx`. Behaviour and limits in `docs/photography-editor.md` (Masks and local adjustments). |
+| `src/editor/model/recipes.mjs`, `recipeReference.mjs` | QuangEdit Recipes (Interval 14): portable recipe JSON (own version, v1), validation, replace/merge apply, saved library, generated authoring reference (`npm run recipe:reference`). UI `ui/RecipeDialog.jsx`, `ui/RecipePanel.jsx`. Behaviour and limits in `docs/photography-editor.md` (QuangEdit Recipes). |
+| `src/editor/watermark/`, `cms/lib/watermark.mjs`, `cms/lib/watermark-rules.mjs`, `cms/admin/components/WatermarkView.jsx` | HUYNH Photography watermark (Interval 16.7): the one design spec, layout and renderer (`adjustments.watermark`, doc v11); CMS global preference, portfolio overview, bulk staging rules and review view. Behaviour in `docs/photography-editor.md` (Watermark) and `docs/photography-cms.md` (Watermark). |
+| `src/editor/segment/`, `public/photography/editor-models/` | Intelligent selections (Interval 23): Select Sky (U²-Net sky model), Subject/Background (U²-Netp + MobileSAM), Object (MobileSAM taps) in a worker with onnxruntime-web; selection mask components (doc v16, coverage grid stored, never photo pixels). Models are self-hosted with SHA-256 checks; licences in `public/photography/third-party-notices.txt`. Behaviour and measurements in `docs/photography-editor.md` (Intelligent selections); Interval 23.1: candidate ranking and confidence in `subject.mjs`, sky spatial checks in `analysis.mjs`, fp16-stored weights, benchmark `scripts/selection-benchmark.json` (`selection:references`). Checks `check:editor:selection`, `bench:selection`. |
+| `src/editor/segment/layerSource.mjs`, `pipeline/composite.mjs` (`adjustmentLayerPass`) | Interval 24.1 (doc v18): selections of an image layer's own source in its 'layer'-space mask; Detail on adjustment layers (one Detail pass, colour after, mixed once). Behaviour and measurements in `docs/photography-editor.md` (Image layer masks and Detail adjustment layers); checks `check:editor:layer-masks`, `scripts/bench-layer-detail.mjs`. |
+| `src/editor/segment/recover.mjs` | Recover Detail (Interval 24.3, doc v20): strokes on a selection (`recover`) find thin missed parts in the original pixels inside the refinement pass; automatic recovery was measured and rejected. Behaviour and measurements in `docs/photography-editor.md` (Recover Detail); benchmark `scripts/refine-bench/recover.mjs`. |
+| `src/editor/segment/refine.mjs`, `refineClient.mjs`, `scripts/refine-bench/` | Edge refinement (Interval 24.2, doc v19): a selection's grid refined against its owner's original pixels (up to 6144 px) into a sparse tile map, computed in a worker, registered by key (`selectionMask.mjs`) for preview and export (also on export render workers). Only `refine { version, radius }` is saved. Behaviour, measurements and the benchmark (`npm run bench:refine`) in `docs/photography-editor.md` (Edge refinement). |
+| `experiments/raw-decode-poc/` | Isolated RAW decoding proof of concept with its own `package.json`; not part of the site build or root `npm test`. |

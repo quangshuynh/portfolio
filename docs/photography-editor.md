@@ -100,6 +100,7 @@ screen recording or saved edit JSON if shareable; never private originals.
 | `src/editor/dev/parity.html` | Dev-server-only GPU/CPU parity harness (not a build input). |
 | `scripts/check-editor-browser.mjs` | `npm run check:editor`: end-to-end check in Chromium. |
 | `scripts/check-editor-engines.mjs` | `npm run check:editor:engines`: the same flow in WebKit, mobile Chromium and Firefox, with forced fallbacks. |
+| `scripts/photo-fixtures.mjs` | Photographs for benchmarks and browser checks, read from a fixed commit, so that gallery changes never move their measurements. |
 | `src/editor/io/diagnostics.mjs` | Local capability report and startup failures (Diagnostics panel, `window.__photoEditorDiagnostics`). |
 | `src/editor/raw/` | RAW: format sniffing, LibRaw wrapper (`rawDecoder`), colour math (`rawColor`), worker tasks, job queue and export (`rawClient`). |
 | `src/editor/hdr/` | Merge HDR: bracket metadata and validation, registration (`hdrAlign`), radiance merge, ghost masks and exposure fusion (`hdrMerge`), worker tasks, page orchestration and export (`hdrClient`), document form (`hdrSource`). |
