@@ -1,4 +1,5 @@
 import { openEditorTool } from './editor-mobile-controls.mjs';
+import { photoFixture } from './photo-fixtures.mjs';
 // Intelligent selections (Interval 23) on a production build: Select Sky, Subject, Background and
 // Object from the Masks panel with the real models (served by the preview server, as the site
 // serves them), in Chromium, Firefox and WebKit (Playwright builds; WebKit is not Safari on iOS),
@@ -27,7 +28,7 @@ const work = mkdtempSync(path.join(tmpdir(), 'editor-selection-'));
 const PORT = 4199;
 const URL_EDITOR = `http://localhost:${PORT}/photography/editor/`;
 const AUTOSAVE_KEY = 'photo-editor:edits:v1';
-const PHOTO = 'nissan-350z-viewer.jpg';
+const PHOTO = 'nissan-350z';
 const ONLY = process.env.SELECTION_RUNS?.split(',');
 const RUNS = [
   { id: 'chromium', name: 'Chromium, desktop', type: chromium },
@@ -301,8 +302,8 @@ async function checkRaws(dir) {
 async function main() {
   if (!process.env.SELECTION_SKIP_BUILD) await build({ root, logLevel: 'silent', configFile: path.join(root, 'vite.config.mjs') });
   const server = await preview({ root, logLevel: 'silent', configFile: path.join(root, 'vite.config.mjs'), preview: { port: PORT, strictPort: true } });
-  const file = path.join(work, PHOTO.replace('-viewer', ''));
-  copyFileSync(path.join(root, 'src/assets/photography/generated', PHOTO), file);
+  const file = path.join(work, `${PHOTO}.jpg`);
+  copyFileSync(photoFixture(PHOTO), file);
   let failed = 0;
   try {
     for (const run of RUNS.filter((r) => !ONLY || ONLY.includes(r.id))) {

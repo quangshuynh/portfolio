@@ -13,6 +13,7 @@ import * as ort from 'onnxruntime-web/wasm';
 import { analysisSize, refineEdges } from '../src/editor/segment/analysis.mjs';
 import { MODELS } from '../src/editor/segment/models.mjs';
 import { createSegmenter } from '../src/editor/segment/segmenter.mjs';
+import { photoFixture } from './photo-fixtures.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -32,7 +33,7 @@ const segmenter = createSegmenter({
 
 const { photos } = JSON.parse(readFileSync(path.join(root, 'scripts/selection-benchmark.json'), 'utf8'));
 for (const photo of photos.filter((p) => !only || only.includes(p.id))) {
-  const file = photo.local ? extra && path.join(extra, `${photo.id}.jpg`) : path.join(root, 'src/assets/photography/generated', `${photo.id}-viewer.jpg`);
+  const file = photo.local ? extra && path.join(extra, `${photo.id}.jpg`) : photoFixture(photo.id);
   if (!file || !existsSync(file)) { console.log(`${photo.id}: no file`); continue; } // eslint-disable-line no-continue
   const meta = await sharp(file).rotate().metadata();
   const [w, h] = (meta.orientation ?? 1) >= 5 ? [meta.height, meta.width] : [meta.width, meta.height];

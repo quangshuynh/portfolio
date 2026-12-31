@@ -17,6 +17,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import * as ort from 'onnxruntime-web/wasm';
+import { photoFixture } from './photo-fixtures.mjs';
 
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -50,7 +51,7 @@ function benchmarkPhotos(manifestFile = path.join(here, 'scripts/selection-bench
   const { photos } = JSON.parse(readFileSync(manifestFile, 'utf8'));
   return photos.map((p) => ({
     ...p,
-    file: p.local ? (extraDir ? path.join(extraDir, `${p.id}.jpg`) : null) : path.join(here, 'src/assets/photography/generated', `${p.id}-viewer.jpg`),
+    file: p.local ? (extraDir ? path.join(extraDir, `${p.id}.jpg`) : null) : photoFixture(p.id),
   }));
 }
 

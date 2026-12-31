@@ -38,6 +38,7 @@ import { adjustmentLayerPass, compositeImageSync, groupPass, rasterPass } from '
 import { layerMatrix, rasterSize } from '../src/editor/pipeline/layerTransform.mjs';
 import { canvasMaskMap, layerMaskMap } from '../src/editor/pipeline/mask.mjs';
 import { openEditorTool } from './editor-mobile-controls.mjs';
+import { photoFixture } from './photo-fixtures.mjs';
 import { REFINE_VERSION, refineSelection, refineSize, tileMapCode } from '../src/editor/segment/refine.mjs';
 import { registerRefined } from '../src/editor/segment/selectionMask.mjs';
 import { RECOVER_VERSION } from '../src/editor/segment/recover.mjs';
@@ -164,14 +165,13 @@ function compare(expected, actual) {
 const ANTENNA = { u: 0.62, v0: 0.395, v1: 0.3, height: 1650 };
 
 async function fixtures() {
-  const generated = path.join(root, 'src/assets/photography/generated');
   // 6 MP background; the car layer 1100 px wide, kept at source size on the export canvas.
   const backgroundFile = path.join(work, 'shore-background.png');
-  await sharp(path.join(generated, 'beach-cloud-bank-viewer.jpg')).resize(3000, 2000, { fit: 'fill' }).removeAlpha().png().toFile(backgroundFile);
+  await sharp(photoFixture('beach-cloud-bank')).resize(3000, 2000, { fit: 'fill' }).removeAlpha().png().toFile(backgroundFile);
   const carFile = path.join(work, 'car-layer.png');
   // A thin dark antenna (3 px) rising from the roof: too thin for the 1024 px analysis, for Recover detail.
   const antenna = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="${ANTENNA.height}"><line x1="${ANTENNA.u * 1100}" y1="${ANTENNA.v0 * ANTENNA.height}" x2="${ANTENNA.u * 1100 + 18}" y2="${ANTENNA.v1 * ANTENNA.height}" stroke="#141416" stroke-width="3"/></svg>`);
-  await sharp(path.join(generated, 'nissan-350z-viewer.jpg')).resize(1100).composite([{ input: antenna }]).removeAlpha().png().toFile(carFile);
+  await sharp(photoFixture('nissan-350z')).resize(1100).composite([{ input: antenna }]).removeAlpha().png().toFile(carFile);
   const read = async (file) => { const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { width: info.width, height: info.height, data: new Uint8ClampedArray(data) }; };
   return { backgroundFile, carFile, background: await read(backgroundFile), car: await read(carFile), hashes: { background: sha(backgroundFile), car: sha(carFile) } };
 }
