@@ -1,5 +1,5 @@
 // Develops photographs with QuangEdit's own pipeline, in Node: a RAW file through the RAW to JPG
-// path (Camera Natural v2, Auto Exposure), or a camera JPEG through the same retouch, geometry and
+// path (Camera Natural, Auto Exposure), or a camera JPEG through the same retouch, geometry and
 // adjustment stages. One edit describes a photograph, so a render can always be repeated:
 //   { exposure: 'auto' | EV, adjust: { shadows: 20 … }, angle, crop: { x, y, width, height },
 //     heal: [{ x, y, radius, dx, dy }], blur: [{ points: [[x, y] …], strength }] }
@@ -11,10 +11,10 @@ import { fork } from 'node:child_process';
 import { mkdir, readFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import exifr from 'exifr';
 import sharp from 'sharp';
 import { neutralAdjustments, normalizeAdjustments } from '../src/editor/model/adjustments.mjs';
 import { autoExposurePlan } from '../src/editor/model/rawConvert.mjs';
+import { adobeToSrgb } from '../src/editor/io/adobeRgb.mjs';
 import { exportGeometry } from '../src/editor/io/files.mjs';
 import { prepareRender, renderRgba8 } from '../src/editor/pipeline/cpuRenderer.mjs';
 import { renderAnyImage } from '../src/editor/pipeline/detailRenderer.mjs';
@@ -24,6 +24,7 @@ import { warpImage, warpSpec } from '../src/editor/pipeline/warp.mjs';
 import { NATURAL_VERSION } from '../src/editor/raw/rawProfiles.mjs';
 import { createRawHandlers } from '../src/editor/raw/rawTasks.mjs';
 import { AUTO_EXPOSURE } from '../src/editor/raw/rawAutoExposure.mjs';
+import { isUntaggedAdobeRgb } from './photography-derivatives.mjs';
 
 const RAW_FILE = /\.(arw|nef|cr2|cr3|pef|dng|raf|orf|rw2|srw)$/i;
 const EDIT_KEYS = ['exposure', 'adjust', 'angle', 'crop', 'heal', 'blur'];
@@ -89,32 +90,6 @@ async function developRaw(file, edit) {
     pixels.set(band.data, band.row * (band.data.length / band.rows));
   });
   return { width: result.width, height: result.height, data: pixels, autoExposure };
-}
-
-// Adobe RGB (1998) samples to linear light, and linear sRGB to 8-bit sRGB.
-const ADOBE_LINEAR = Float32Array.from({ length: 256 }, (_, value) => (value / 255) ** (563 / 256));
-const SRGB_STEPS = 16384;
-const SRGB_ENCODED = Uint8Array.from({ length: SRGB_STEPS + 1 }, (_, step) => {
-  const value = step / SRGB_STEPS;
-  return Math.round(255 * (value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055));
-});
-const encoded = (value) => SRGB_ENCODED[Math.min(SRGB_STEPS, Math.max(0, Math.round(value * SRGB_STEPS)))];
-
-/** Converts straight RGBA8 pixels from Adobe RGB to sRGB in place (both have the same white). */
-export function adobeToSrgb(data) {
-  for (let i = 0; i < data.length; i += 4) {
-    const [r, g, b] = [ADOBE_LINEAR[data[i]], ADOBE_LINEAR[data[i + 1]], ADOBE_LINEAR[data[i + 2]]];
-    data[i] = encoded(1.39835574 * r - 0.39835574 * g);
-    data[i + 1] = encoded(g);
-    data[i + 2] = encoded(1.04292899 * b - 0.04292899 * g);
-  }
-}
-
-/** Cameras set to Adobe RGB (file names starting with "_") say so in EXIF only: browsers and sharp would show washed-out colours. */
-async function isUntaggedAdobeRgb(file) {
-  if ((await sharp(file).metadata()).icc) return false;
-  const exif = await exifr.parse(file, { pick: ['InteropIndex'], interop: true }).catch(() => null);
-  return exif?.InteropIndex === 'R03';
 }
 
 async function developJpeg(file, edit) {

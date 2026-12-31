@@ -1,10 +1,11 @@
 // @vitest-environment node
 // Develops small synthetic JPEGs with the editor's own stages.
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { adobeToSrgb, blurAreas, developPhotograph, editAdjustments } from './photography-develop.mjs';
+import { withInterop } from '../src/editor/dev/interopFixture.mjs';
+import { blurAreas, developPhotograph, editAdjustments } from './photography-develop.mjs';
 
 let dir;
 const at = (name) => path.join(dir, name);
@@ -32,6 +33,17 @@ test('an untouched photograph keeps its size and colours and loses its metadata'
   expect(Math.abs(mean(await pixels(at('same.jpg'), box)) - mean(await pixels(at('scene.jpg'), box)))).toBeLessThan(1);
   const metadata = await sharp(at('same.jpg')).metadata();
   expect([metadata.exif, metadata.xmp, metadata.icc]).toEqual([undefined, undefined, undefined]);
+});
+
+test('an Adobe RGB camera JPEG without a profile is developed in its real colours', async () => {
+  writeFileSync(at('_scene.jpg'), withInterop(new Uint8Array(readFileSync(at('scene.jpg'))), 'R03'));
+  await developPhotograph({ file: at('_scene.jpg'), output: at('real.jpg') });
+
+  // The flat blue frame: Adobe RGB (60, 110, 170) is a stronger blue in sRGB, with no red left.
+  const [r, g, b] = await pixels(at('real.jpg'), { left: 30, top: 220, width: 1, height: 1 });
+  expect(r).toBeLessThan(5);
+  expect(Math.abs(g - 110)).toBeLessThan(3);
+  expect(Math.abs(b - 174)).toBeLessThan(3);
 });
 
 test('crops to the part of the frame that was asked for, and brightens', async () => {
@@ -78,15 +90,6 @@ test('blurs a number plate beyond reading and nothing around it', async () => {
 test('blurring no areas returns the picture as it was', async () => {
   const image = { width: 2, height: 1, data: Buffer.from([1, 2, 3, 255, 4, 5, 6, 255]) };
   expect(await blurAreas(image)).toEqual(image);
-});
-
-test('converts Adobe RGB to sRGB: greys stay, colours get their real strength', () => {
-  const data = Uint8ClampedArray.from([128, 128, 128, 255, 200, 100, 50, 255, 0, 255, 0, 255]);
-  adobeToSrgb(data);
-
-  // From the published primaries of both spaces; pure green lies outside sRGB and clips.
-  const expected = [129, 129, 129, 255, 227, 100, 42, 255, 0, 255, 0, 255];
-  data.forEach((value, index) => expect(Math.abs(value - expected[index])).toBeLessThanOrEqual(1));
 });
 
 test('an edit with an unknown setting is refused', () => {
