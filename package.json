@@ -20,6 +20,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "prepare:photography": "node scripts/prepare-photography.mjs",
+    "review:photography": "node scripts/review-photography.mjs",
+    "publish:photography": "node scripts/publish-photography.mjs",
     "prepare:hero": "node scripts/render-hero-fallbacks.mjs",
     "prepare:images": "node scripts/prepare-site-images.mjs",
     "prepare:social": "node scripts/prepare-social-preview.mjs",

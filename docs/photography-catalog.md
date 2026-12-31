@@ -93,6 +93,8 @@ refreshes keep the camera-reported value in the generated manifest.
 | `npm run check:photography` | Validates schema, canonical formatting, manifest and derivatives; lists orphaned derivatives without failing |
 | `npm run check:photography -- --write` | Same, and rewrites the catalog in canonical form (fixed key order, two-space indent, trailing newline) |
 | `npm run prepare:photography -- --library-dir E:/cameras --only <ids>` | Generates derivatives and manifest entries for published photographs. Always pass `--only`: a full run rewrites every record. |
+| `npm run review:photography -- <command>` | Private review of the camera archive ([below](#reviewing-the-archive)) |
+| `npm run publish:photography -- --plan <file>` | Publishes, withdraws and reorders many photographs at once ([below](#publishing-a-refresh)); a dry run unless told otherwise |
 | `npm test`, `npm run build` | Both also validate the catalog; the build stops on any error |
 
 Error messages name the record and field, for example
@@ -116,6 +118,51 @@ Error messages name the record and field, for example
   3. The `PUBLISHED_PHOTOGRAPH_IDS` test in
      `src/data/photographyPipeline.test.js` protects older published links;
      changing it needs the owner's approval.
+
+## Reviewing the archive
+
+`npm run review:photography -- <command>` remembers what has been looked at, so an unchanged
+archive is never reviewed twice. It only reads the archive. Its index, previews, contact sheets
+and ratings live in `~/.photography-cms/archive` (or `PHOTOGRAPHY_REVIEW_DIR`), never in this
+repository.
+
+| Command | What it does |
+| --- | --- |
+| `scan --library <archive>` | Indexes new and changed files. Stop it whenever you like; the next run continues. Files are known by content, so a renamed or moved photograph keeps its rating. |
+| `status` | Frames, near-identical groups, ratings, and what nobody has seen |
+| `sheets` | Contact sheets of everything unrated, one cell per group. `--rated A,B`, `--only <text>` or `--published` pick others, such as frames rejected last time. |
+| `rate <sheet> "3=A 7=B:note" --rest D` | Records ratings (S+ to D) and how closely they were looked at (`--depth sheet`, `large` or `full`). The log only grows; the latest rating counts. |
+| `list --rated S,A` | The shortlist, best first, with notes |
+| `view <file…>` | One large copy per file, RAW files included |
+
+A RAW file and its JPEG count as one frame. Ratings are private opinions: keep them, and the
+reasons for rejecting a photograph, out of commits and pull requests.
+
+### Publishing a refresh
+
+A refresh is one private JSON plan, kept beside the review data: `withdraw` (with reasons),
+`publish` (source in the archive, edit, watermark, copy), `order`, `featured`, `hero` and
+`covers`. The fields are described at the top of `scripts/photography-plan.mjs`, and the edit
+settings at the top of `scripts/photography-develop.mjs`.
+
+1. `publish:photography -- --plan <file>` checks the plan and prints what would change.
+2. `--render` develops and watermarks its photographs beside the plan. Look at every one.
+   RAW files go through QuangEdit's Camera Natural v2 and Auto Exposure; camera JPEGs go through
+   the same adjustment stages. Unchanged photographs are not rendered again.
+3. `--apply` writes the catalog, manifest, library paths and derivatives, and removes the
+   derivatives of withdrawn photographs. Undo it with git.
+4. Look at the real page at desktop and phone width: rows depend on photo shapes, not only on
+   the order.
+
+After a correction, edit the plan and repeat the steps; only what changed is touched. Withdrawing
+a photograph deletes its record, so its link stops working; git keeps the old files.
+
+- **Color:** some cameras save Adobe RGB JPEGs without a color profile (names starting with
+  `_`), which browsers show washed out. Refresh plans convert them to sRGB.
+- **People, plates, places:** publish no identifiable people, and blur number plates with the
+  plan's `blur`. Derivatives carry no metadata; `scripts/photo-location.test.mjs` also fails when
+  any image in the repository holds coordinates (clear a JPEG with
+  `node scripts/photo-location.mjs --remove <file>`).
 
 ## How the CMS reads and updates it
 

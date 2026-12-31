@@ -1,7 +1,6 @@
 import { access, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import exifr from 'exifr';
 import sharp from 'sharp';
 import { publishedRecords } from './photography-catalog.mjs';
 import {
@@ -11,9 +10,10 @@ import {
   catalogPath,
   readCatalog,
 } from './photography-catalog-files.mjs';
-import { DERIVATIVE_SIZES, createDerivative } from './photography-derivatives.mjs';
+import { createDerivatives } from './photography-derivatives.mjs';
+import { extractExif, hasGps, manifestText, normalizeExif } from './photography-exif.mjs';
 import { photographLibraryPaths } from './photography-sources.mjs';
-import { derivativeFilenames, normalizeCamera, parseExifTimestamp } from './photography-utils.mjs';
+import { derivativeFilenames } from './photography-utils.mjs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicSourcePath = path.join(projectRoot, 'src', 'assets', 'about', 'photography');
@@ -76,67 +76,6 @@ function validateDeclarations({ catalog, photographOverrides }, catalogFile) {
     ids.add(record.id);
     sources.add(key);
     derivativeFilenames(record.id);
-  }
-}
-
-function finiteNumber(value, precision = 6) {
-  const number = Number(value);
-  return Number.isFinite(number) ? Number(number.toFixed(precision)) : null;
-}
-
-// EXIF LightSource names, used when white balance was set manually rather than Auto.
-const LIGHT_SOURCES = {
-  1: 'Daylight', 2: 'Fluorescent', 3: 'Tungsten', 4: 'Flash', 9: 'Fine Weather', 10: 'Cloudy', 11: 'Shade',
-  12: 'Daylight Fluorescent', 13: 'Day White Fluorescent', 14: 'Cool White Fluorescent', 15: 'White Fluorescent',
-};
-
-function whiteBalanceName(whiteBalance, lightSource) {
-  if (whiteBalance === 0) return 'Auto';
-  if (whiteBalance === 1) return LIGHT_SOURCES[lightSource] ?? 'Manual';
-  return null;
-}
-
-function normalizeExif(exif, captureTimeZone) {
-  const capturedAt = parseExifTimestamp(
-    exif?.DateTimeOriginal ?? exif?.CreateDate,
-    exif?.OffsetTimeOriginal ?? exif?.OffsetTime,
-    captureTimeZone,
-  );
-  const values = {
-    capturedAt,
-    camera: normalizeCamera(exif?.Make, exif?.Model),
-    lens: exif?.LensModel ? String(exif.LensModel).trim() : null,
-    focalLength: finiteNumber(exif?.FocalLength, 3),
-    focalLength35mm: finiteNumber(exif?.FocalLengthIn35mmFormat, 1),
-    aperture: finiteNumber(exif?.FNumber, 2),
-    shutterSpeed: finiteNumber(exif?.ExposureTime, 8),
-    iso: finiteNumber(exif?.ISO, 0),
-    exposureCompensation: finiteNumber(exif?.ExposureCompensation, 8),
-    flash: Number.isInteger(exif?.Flash) ? (exif.Flash & 1 ? 'On' : 'Off') : null,
-    whiteBalance: whiteBalanceName(exif?.WhiteBalance, exif?.LightSource),
-  };
-  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== null && value !== ''));
-}
-
-async function extractExif(sourcePath) {
-  try {
-    return await exifr.parse(sourcePath, {
-      pick: ['DateTimeOriginal', 'CreateDate', 'OffsetTimeOriginal', 'OffsetTime', 'Make', 'Model', 'LensModel', 'FocalLength', 'FNumber', 'ExposureTime', 'ISO', 'Orientation',
-        'FocalLengthIn35mmFormat', 'ExposureCompensation', 'Flash', 'WhiteBalance', 'LightSource'],
-      reviveValues: false,
-      translateValues: false,
-    }) ?? {};
-  } catch (error) {
-    throw new Error(`EXIF parsing failed for ${path.basename(sourcePath)}: ${error.message}`);
-  }
-}
-
-async function hasGps(sourcePath) {
-  try {
-    const gps = await exifr.gps(sourcePath);
-    return Number.isFinite(gps?.latitude) && Number.isFinite(gps?.longitude);
-  } catch (error) {
-    throw new Error(`GPS parsing failed for ${path.basename(sourcePath)}: ${error.message}`);
   }
 }
 
@@ -209,21 +148,9 @@ async function main() {
     const sourceMetadata = await sharp(sourcePath).metadata();
     const exif = await extractExif(sourcePath);
     const gpsPresent = await hasGps(sourcePath);
-    const { galleryFilename, viewerFilename } = derivativeFilenames(override.id);
-    const gallery = await createDerivative(sourcePath, path.join(outputDirectory, galleryFilename), DERIVATIVE_SIZES.gallery.dimensions, DERIVATIVE_SIZES.gallery.quality);
-    const viewer = await createDerivative(sourcePath, path.join(outputDirectory, viewerFilename), DERIVATIVE_SIZES.viewer.dimensions, DERIVATIVE_SIZES.viewer.quality);
     const publicMetadata = normalizeExif(exif, captureTimeZone);
-    generatedById.set(override.id, {
-      id: override.id,
-      sourceFilename: override.sourceFilename,
-      galleryFilename,
-      viewerFilename,
-      galleryWidth: gallery.width,
-      galleryHeight: gallery.height,
-      viewerWidth: viewer.width,
-      viewerHeight: viewer.height,
-      ...publicMetadata,
-    });
+    const { entry, gallery, viewer } = await createDerivatives(override, sourcePath, outputDirectory, publicMetadata);
+    generatedById.set(override.id, entry);
     audit.push({
       id: override.id,
       sourceFilename: override.sourceFilename,
@@ -240,9 +167,7 @@ async function main() {
   const missing = photographOverrides.filter(({ id }) => !generatedById.has(id));
   if (missing.length) throw new Error(`No generated metadata for: ${missing.map(({ id }) => id).join(', ')}`);
   const generated = photographOverrides.map(({ id }) => generatedById.get(id));
-  const serialized = `${JSON.stringify(generated, null, 2)}\n`;
-  if (/latitude|longitude|coordinates/i.test(serialized)) throw new Error('Coordinate-like fields cannot be written to public metadata.');
-  await writeFile(manifestPath, serialized, 'utf8');
+  await writeFile(manifestPath, manifestText(generated), 'utf8');
   console.log(JSON.stringify({ outputDirectory, manifestPath, audit }, null, 2));
 }
 
