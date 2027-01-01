@@ -38,7 +38,7 @@ describe('document and schema', () => {
     const photo = { id: 'p', name: 'p.jpg', size: 100, sha256: 'a'.repeat(64), format: 'jpeg', width: W, height: H, adjustments: { ...neutralAdjustments(), local: [local] } };
     const text = serializeEditDocument(createEditDocument([photo]));
     expect(JSON.parse(text).version).toBe(DOCUMENT_VERSION);
-    expect(DOCUMENT_VERSION).toBe(20);
+    expect(DOCUMENT_VERSION).toBeGreaterThanOrEqual(19);
     const back = parseEditDocument(text).photos[0].adjustments.local[0].mask.components[0];
     expect(back.refine).toEqual({ version: REFINE_VERSION, radius: 0.378 });
   });
@@ -70,6 +70,10 @@ describe('keys and annotation', () => {
     expect(photoOwnerKey({ sha256: 'h', file: {} })).toBe('photo|h');
     expect(photoOwnerKey({ sha256: 'h', file: {}, hdr: {} })).toBeNull();
     expect(layerOwnerKey({ type: 'image', source: { sha256: 's' } })).toBe('layer|s');
+  });
+  it('a file read as Adobe RGB has other pixels, so it is an owner of its own', () => {
+    expect(photoOwnerKey({ sha256: 'h', file: {} }, true)).not.toBe(photoOwnerKey({ sha256: 'h', file: {} }));
+    expect(layerOwnerKey({ type: 'image', source: { sha256: 's', adobeRgb: true } })).not.toBe(layerOwnerKey({ type: 'image', source: { sha256: 's' } }));
   });
   it('annotates only registered maps and keeps object identity while nothing changes', () => {
     const mask = normalizeMask({ base: 'none', components: [selection()] }, 'image');

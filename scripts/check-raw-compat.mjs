@@ -19,8 +19,8 @@ import factory from 'libraw-wasm/dist/libraw.js';
 import { identifyRaw, sniffRaw, RAW_SNIFF_BYTES } from '../src/editor/raw/rawFormat.mjs';
 import { decodeRaw, downsampleRaw } from '../src/editor/raw/rawDecoder.mjs';
 import { rawDevelopParams } from '../src/editor/raw/rawColor.mjs';
-import { rawProfileParams } from '../src/editor/raw/rawProfiles.mjs';
-import { AUTO_EXPOSURE, luminanceSamples, previewLightness, suggestExposure } from '../src/editor/raw/rawAutoExposure.mjs';
+import { NATURAL_VERSION, rawProfileParams } from '../src/editor/raw/rawProfiles.mjs';
+import { AUTO_EXPOSURE, luminanceSamples, previewLightness, previewTones, suggestExposure } from '../src/editor/raw/rawAutoExposure.mjs';
 import { createRawHandlers } from '../src/editor/raw/rawTasks.mjs';
 import { deriveParams } from '../src/editor/pipeline/spec.mjs';
 import { renderRawRgba8 } from '../src/editor/pipeline/cpuRenderer.mjs';
@@ -127,8 +127,9 @@ function colourSanity(small, info, camera) {
 /**
  * Each RAW rendering profile with no edits, against the camera's rendering: median L* gap,
  * highlight and shadow clipping, chroma relative to the camera's, neutral balance, render time.
+ * :param autoExposure: the suggested correction per Camera Natural version, { 2: EV or null, 3: … }
  */
-function profileComparison(small, info, camera, autoExposure = null) {
+function profileComparison(small, info, camera, autoExposure) {
   const count = small.width * small.height;
   const linear = (data, stride, i, c) => SRGB_TO_LINEAR_8BIT[data[i * stride + c]];
   const luminance = (data, stride, i) => 0.2126 * linear(data, stride, i, 0) + 0.7152 * linear(data, stride, i, 1) + 0.0722 * linear(data, stride, i, 2);
@@ -147,9 +148,12 @@ function profileComparison(small, info, camera, autoExposure = null) {
     ['legacy', { profile: 'legacy' }],
     ['linear', { profile: 'linear' }],
     ['camera-natural', { profile: 'camera-natural', profileVersion: 1 }],
-    ['natural-v2', { profile: 'camera-natural', profileVersion: 2 }],
   ];
-  if (autoExposure !== null) variants.push(['natural-v2-auto', { profile: 'camera-natural', profileVersion: 2, autoExposure }]);
+  for (const profileVersion of [2, 3]) {
+    const raw = { profile: 'camera-natural', profileVersion };
+    variants.push([`natural-v${profileVersion}`, raw]);
+    if (autoExposure[profileVersion] !== null) variants.push([`natural-v${profileVersion}-auto`, { ...raw, autoExposure: autoExposure[profileVersion] }]);
+  }
   return Object.fromEntries(variants.map(([name, raw]) => {
     const start = performance.now();
     const out = renderRawRgba8(small.data, deriveParams({ ...neutralAdjustments(), raw: { whiteBalance: 'as-shot', ...raw } }, { raw: info }));
@@ -211,7 +215,7 @@ function whiteBalanceParity(Module, bytes, info, image) {
 // The representative edit: tone, colour, Detail, custom white balance, a heal, crop and straighten.
 const EDIT = normalizeAdjustments({
   exposure: 0.3, contrast: 15, highlights: -30, shadows: 25, vibrance: 15, saturation: 5, sharpening: 30, luminanceNoise: 20, grainAmount: 10,
-  rawTemperature: 5200, rawTint: 5, raw: { whiteBalance: 'custom', profile: 'camera-natural' },
+  rawTemperature: 5200, rawTint: 5, raw: { whiteBalance: 'custom', profile: 'camera-natural', profileVersion: NATURAL_VERSION },
   geometry: { angle: 2, crop: { x: 0.05, y: 0.05, width: 0.9, height: 0.9 } },
   retouch: [{ id: 'heal-1', type: 'heal', enabled: true, points: [[0.4, 0.5]], radius: 0.02, offset: { x: 0.05, y: 0 } }],
 });
@@ -288,16 +292,23 @@ for (const name of names) {
     row.reference = camera ? (jpegPath ? 'camera JPEG' : 'embedded preview') : 'none';
     Object.assign(row, colourSanity(small, half.info, camera));
     // Auto Exposure from the same samples the editor takes at import (the embedded preview's
-    // lightness decoded here with sharp, in the editor by the browser), for Camera Natural version 2.
-    const natural = rawProfileParams('camera-natural', half.info, 2);
+    // lightness decoded here with sharp, in the editor by the browser), per Camera Natural version.
     const samples = luminanceSamples(half.image, rawDevelopParams(half.info, { whiteBalance: 'as-shot' }));
     if (preview?.format === 'jpeg') {
       const small = await sharp(Buffer.from(preview.data)).resize(AUTO_EXPOSURE.sampleEdge, AUTO_EXPOSURE.sampleEdge, { fit: 'inside' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-      samples.previewLightness = previewLightness({ width: small.info.width, height: small.info.height, data: small.data }, Math.max(meta.thumb_width, meta.thumb_height));
+      const decoded = { width: small.info.width, height: small.info.height, data: small.data };
+      const previewEdge = Math.max(meta.thumb_width, meta.thumb_height);
+      samples.previewLightness = previewLightness(decoded, previewEdge);
+      samples.previewTones = previewTones(decoded, previewEdge);
     }
-    const suggestion = suggestExposure(samples, { baseEv: natural.exposureEv, curve: natural.curve, raw: half.info });
+    const suggest = (version) => {
+      const { exposureEv, curve, camera: look } = rawProfileParams('camera-natural', half.info, version);
+      return suggestExposure(samples, { baseEv: exposureEv, curve, camera: look, raw: half.info });
+    };
+    const suggestion = suggest(3);
+    row.ev100 = suggestion.ev100;
     row.autoExposure = suggestion.ev === null ? { ev: null, source: suggestion.source, reason: suggestion.reason } : { ev: suggestion.ev, source: suggestion.source, limitedBy: suggestion.limitedBy };
-    row.profiles = profileComparison(small, half.info, camera, suggestion.ev);
+    row.profiles = profileComparison(small, half.info, camera, { 2: suggest(2).ev, 3: suggestion.ev });
     half.image = null;
     start = performance.now();
     const full = decodeRaw(Module, bytes, { format: row.accepted });
@@ -337,10 +348,12 @@ for (const row of report) {
   if (row.tintedHighlights > COLOUR.tinted) failures.push(`tinted highlights ${row.tintedHighlights}`);
   // Camera Natural: brighter than legacy, no clipping beyond what the sensor clipped (legacy shows
   // exactly that), neutral balance unchanged.
-  const { legacy, 'natural-v2': natural } = row.profiles ?? {};
-  if (natural && natural.medianL < legacy.medianL) failures.push('Camera Natural is darker than legacy');
-  if (natural && natural.clipped > legacy.clipped + COLOUR.clip) failures.push(`Camera Natural clips ${natural.clipped} vs legacy ${legacy.clipped}`);
-  if (natural?.neutralLog > COLOUR.neutral) failures.push(`Camera Natural neutral balance differs by ${natural.neutralLog}`);
+  for (const version of row.profiles ? ['natural-v2', 'natural-v3'] : []) {
+    const { legacy, [version]: natural } = row.profiles;
+    if (natural.medianL < legacy.medianL) failures.push(`${version} is darker than legacy`);
+    if (natural.clipped > legacy.clipped + COLOUR.clip) failures.push(`${version} clips ${natural.clipped} vs legacy ${legacy.clipped}`);
+    if (natural.neutralLog > COLOUR.neutral) failures.push(`${version} neutral balance differs by ${natural.neutralLog}`);
+  }
   if (row.export && (row.export.size !== row.export.expected || !row.export.complete || row.export.meanGreen < 8 || row.export.meanGreen > 250)) failures.push(`export ${JSON.stringify(row.export)}`);
   row.node = failures.length ? 'fail' : 'pass';
   if (failures.length) row.failures = failures;
@@ -351,19 +364,18 @@ console.table(report.map((row) => ({
   file: row.file, camera: row.camera, as: row.accepted ?? row.identified, cfa: row.cfa, bits: row.bits, image: row.fullSize ?? row.image,
   half: row.halfDecodeMs, full: row.fullDecodeMs, export: row.export?.ms, heap: row.wasmHeapMb, wb: row.wbParity?.p999, gap: row.closestGap, nR: row.neutralRedLog, nB: row.neutralBlueLog, node: row.node,
 })));
-console.table(report.filter(({ profiles }) => profiles).map(({ file, reference, profiles: p, autoExposure }) => ({
+console.table(report.filter(({ profiles }) => profiles).map(({ file, reference, ev100, profiles: p, autoExposure }) => ({
   file,
   ref: reference,
-  'legacy gap L*': p.legacy.gapL,
-  'linear gap L*': p.linear.gapL,
-  'natural v1 gap L*': p['camera-natural'].gapL,
-  'natural v2 gap L*': p['natural-v2'].gapL,
+  EV100: ev100 ?? '–',
+  'gap L* legacy/linear/v1/v2': [p.legacy, p.linear, p['camera-natural'], p['natural-v2']].map(({ gapL }) => gapL ?? '–').join(' / '),
+  'v3 gap L*': p['natural-v3'].gapL,
   'auto EV': autoExposure.ev ?? '–',
-  'v2 + auto gap L*': p['natural-v2-auto']?.gapL ?? '–',
-  'white clip legacy/v2/camera %': `${(p.legacy.clipped * 100).toFixed(2)} / ${(p['natural-v2'].clipped * 100).toFixed(2)} / ${((p.legacy.cameraClipped ?? 0) * 100).toFixed(2)}`,
-  'crushed v2 %': +(p['natural-v2'].crushed * 100).toFixed(2),
-  'chroma vs camera v2': p['natural-v2'].chromaRatio,
-  'neutral v2': p['natural-v2'].neutralLog,
+  'v2, v3 + auto gap L*': [p['natural-v2-auto'], p['natural-v3-auto']].map((entry) => entry?.gapL ?? '–').join(', '),
+  'white clip legacy/v2/v3/camera %': [p.legacy.clipped, p['natural-v2'].clipped, p['natural-v3'].clipped, p.legacy.cameraClipped ?? 0].map((share) => (share * 100).toFixed(2)).join(' / '),
+  'crushed v3 %': +(p['natural-v3'].crushed * 100).toFixed(2),
+  'chroma vs camera v2, v3': `${p['natural-v2'].chromaRatio}, ${p['natural-v3'].chromaRatio}`,
+  'neutral v3': p['natural-v3'].neutralLog,
 })));
 for (const row of report.filter(({ failures, refusal }) => failures || refusal)) console.log(`${row.file}: ${row.failures?.join('; ') ?? row.refusal}${row.decodeError ? ` (decoder: ${row.decodeError})` : ''}`);
 assert.ok(report.every(({ node }) => node !== 'fail'), 'RAW compatibility failures (see above)');

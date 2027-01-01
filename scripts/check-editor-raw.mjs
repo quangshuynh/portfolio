@@ -4,7 +4,9 @@ import { openEditorTool, editorOptions } from './editor-mobile-controls.mjs';
 // forced CPU preview. Each run: GPU/CPU parity of the RAW shader (dev server), import of
 // a synthetic DNG and unsupported or damaged RAW files, RAW panel and white balance,
 // undo, comparison, and PNG/JPEG exports checked against the Node reference (same
-// LibRaw build). With RAW_FIXTURE_DIR set (DSC09420.ARW, a genuine A7 III 14-bit file)
+// LibRaw build); then a night scene whose saved edit holds Camera Natural version 2: it keeps
+// that look, and switching to the current version changes the export and the "before" side.
+// With RAW_FIXTURE_DIR set (DSC09420.ARW, a genuine A7 III 14-bit file)
 // it also imports that file and exports it at full resolution, with timings and,
 // on Windows, browser memory. NEF_FIXTURE_DIR (a folder with _DSC0051.NEF, a genuine Nikon
 // D3100 file) adds a NEF developed with exposure, a square crop and the watermark, exported
@@ -24,6 +26,9 @@ import { decodeRaw } from '../src/editor/raw/rawDecoder.mjs';
 import { renderRawRgba8 } from '../src/editor/pipeline/cpuRenderer.mjs';
 import { deriveParams } from '../src/editor/pipeline/spec.mjs';
 import { normalizeAdjustments } from '../src/editor/model/adjustments.mjs';
+import { DOCUMENT_TYPE } from '../src/editor/model/editDocument.mjs';
+import { NATURAL_VERSION } from '../src/editor/raw/rawProfiles.mjs';
+import { contentHash } from '../src/editor/io/hash.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const work = mkdtempSync(path.join(tmpdir(), 'editor-raw-'));
@@ -42,6 +47,8 @@ const RUNS = [
   // Playwright's Windows WebKit intermittently crashes the page growing the decoder's
   // shared wasm heap for a 49 MB ARW ("mprotect failed: 487"), not seen in Chromium or
   // Firefox; RAW_WEBKIT_GENUINE=1 runs it anyway. Safari on macOS/iOS is unverified.
+  // Two RAW exports in quick succession crash it most (about one run in three), so without that
+  // setting WebKit skips the night photo's exports; the parity page compares its rendering there.
   { name: 'WebKit, desktop', type: webkit, genuine: process.env.RAW_WEBKIT_GENUINE === '1' },
   { name: 'WebKit, iPhone 13 emulation', type: webkit, device: 'iPhone 13' },
   { name: 'Chromium, desktop, no WebGL2', type: chromium, init: 'noWebgl2', expectEngine: 'cpu' },
@@ -55,10 +62,14 @@ const INIT = {
 
 // 600×400 sensor: a smooth colour field, a grey ramp and a clipped band; orientation 6.
 const SCENE = (x, y) => (y < 20 ? [1.2, 1.2, 1.2] : y > 340 ? [x / 600, x / 600, x / 600] : [0.15 + 0.6 * (x / 600), 0.1 + 0.5 * (y / 400), 0.4 - 0.3 * (x / 600)]);
+// The same size, dim and strongly coloured, with a night exposure.
+const NIGHT_SCENE = (x, y) => (y > 340 ? [x / 600, x / 600, x / 600] : [0.01 + 0.9 * (x / 600) ** 2, 0.005 + 0.25 * (y / 400), 0.005 + 0.1 * (1 - x / 600)]);
 
-function makeFixtures() {
+async function makeFixtures() {
   const files = {
     dng: path.join(fixtures, 'synthetic.dng'),
+    night: path.join(fixtures, 'night.dng'),
+    nightEdits: path.join(fixtures, 'night-edits-v20.json'),
     damaged: path.join(fixtures, 'damaged.dng'),
     samsung: path.join(fixtures, 'SAM_0001.SRW'),
     chart: path.join(fixtures, 'chart.png'),
@@ -66,6 +77,12 @@ function makeFixtures() {
   const dng = createSyntheticDng({ width: 600, height: 400, orientation: 6, scene: SCENE });
   writeFileSync(files.dng, dng);
   writeFileSync(files.damaged, dng.slice(0, 2000));
+  const night = createSyntheticDng({ width: 600, height: 400, scene: NIGHT_SCENE, exposureTime: [1, 30], fNumber: 2.8, iso: 6400 });
+  writeFileSync(files.night, night);
+  writeFileSync(files.nightEdits, JSON.stringify({ type: DOCUMENT_TYPE, version: 20, photos: [{
+    source: { name: 'night.dng', size: night.length, sha256: await contentHash(night), format: 'dng', width: 600, height: 400 },
+    adjustments: { exposure: 0.5, raw: { whiteBalance: 'as-shot', profile: 'camera-natural', profileVersion: 2 } },
+  }] }));
   // TIFF-based, maker Samsung (no genuine file validated): identified and refused by content, whatever its name.
   const samsung = Buffer.from(createSyntheticDng({ width: 8, height: 8, make: 'SAMSUNG' }));
   // Remove the DNGVersion tag (0xC612) so only the maker identifies it.
@@ -120,6 +137,13 @@ async function runOne(run, files, reference) {
   const result = { environment: run.name, browser: `${run.type.name()} ${context.browser()?.version() ?? ''}`.trim() };
   const tab = async (index) => { if (run.device) await page.click(`.pe-tabs button:nth-child(${index})`); };
   const step = async (name, fn) => { result.step = name; return fn(); };
+  const exportPng = async (name) => {
+    await tab(3);
+    await page.check('input[name=pe-format][value=png]');
+    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.click('.pe-export-button')]);
+    assert.equal(download.suggestedFilename(), `${name}-quangedit.png`);
+    return sharp(await download.path()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  };
   try {
     await step('RAW GPU/CPU parity', async () => {
       await page.goto(`http://localhost:${DEV_PORT}/src/editor/dev/parity.html`);
@@ -189,13 +213,9 @@ async function runOne(run, files, reference) {
       await editorOptions(page, false);
     });
     await step('RAW export equals the Node reference, named -quangedit', async () => {
-      await tab(3);
-      await page.check('input[name=pe-format][value=png]');
-      const [download] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.click('.pe-export-button')]);
-      assert.equal(download.suggestedFilename(), 'synthetic-quangedit.png');
-      const pixels = await sharp(await download.path()).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      const pixels = await exportPng('synthetic');
       assert.deepEqual([pixels.info.width, pixels.info.height], [400, 600]);
-      const expected = renderRawRgba8(reference.image.data, deriveParams(normalizeAdjustments({ exposure: 0.5, raw: { whiteBalance: 'custom', profile: 'camera-natural', profileVersion: 2 }, rawTemperature: 4000, rawTint: reference.asShotTint }), { raw: reference.info }));
+      const expected = renderRawRgba8(reference.image.data, deriveParams(normalizeAdjustments({ exposure: 0.5, raw: { whiteBalance: 'custom', profile: 'camera-natural', profileVersion: NATURAL_VERSION }, rawTemperature: 4000, rawTint: reference.asShotTint }), { raw: reference.info }));
       result.pngMaxDifference = maxDifference(expected, pixels.data);
       assert.ok(result.pngMaxDifference <= 1, `PNG differs from the reference by ${result.pngMaxDifference}`);
       if (await page.isEnabled('input[name=pe-format][value=jpeg]')) {
@@ -209,6 +229,40 @@ async function runOne(run, files, reference) {
         await page.selectOption('[data-section=export] select', 'original');
       } else {
         result.jpeg = 'not supported by this browser (reported to the user)';
+      }
+    });
+    await step('night photo: a saved version 2 edit, the current version, and the before side of each', async () => {
+      await page.setInputFiles('input[type=file][accept="application/json,.json"]:not([aria-label])', files.nightEdits);
+      await tab(1);
+      await page.setInputFiles('input[type=file][multiple]', files.night);
+      await poll(() => page.$$eval('.pe-photo--list', (items) => items.at(-1).dataset.status), (status) => status === 'ready', 'night DNG import', 60_000);
+      await page.click('.pe-photo--list:last-child button.pe-photo__select');
+      await poll(() => page.evaluate(() => [document.querySelector('.pe-canvas')?.width, Boolean(document.querySelector('.pe-stage-message'))]), ([width, busy]) => width === 300 && !busy, 'night preview', 60_000);
+      const profile = page.locator('.pe-section[data-section-id=raw]').getByRole('combobox', { name: 'Profile' });
+      const exported = run.type !== webkit || process.env.RAW_WEBKIT_GENUINE === '1';
+      result.nightMaxDifference = exported ? {} : 'not exported (Windows WebKit LibRaw crash)';
+      for (const [version, value] of [[2, 'camera-natural@2'], [NATURAL_VERSION, 'camera-natural']]) {
+        await tab(2); await openEditorTool(page, 'raw');
+        if (version === 2) assert.equal(await profile.inputValue(), value, 'the saved edit keeps version 2');
+        else await profile.selectOption(value);
+        if (!exported) continue;
+        const params = (exposure) => deriveParams(normalizeAdjustments({ exposure, raw: { profile: 'camera-natural', profileVersion: version } }), { raw: reference.night.info });
+        if (result.engine === 'cpu') {
+          // "Original" is the photo's development in its own profile version, without edits.
+          const expected = Buffer.from(renderRawRgba8(reference.night.preview.data, params(0))).toString('base64');
+          await page.evaluate((text) => { window.__before = Uint8Array.from(atob(text), (c) => c.charCodeAt(0)); }, expected);
+          await page.click('.pe-compare button:nth-child(2)');
+          await poll(() => page.evaluate(() => {
+            const canvas = document.querySelector('.pe-canvas');
+            const shown = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+            return shown.length === window.__before.length ? shown.reduce((max, v, i) => Math.max(max, Math.abs(v - window.__before[i])), 0) : 255;
+          }), (max) => max <= 1, `the before side in version ${version}`, 20_000);
+          await page.click('.pe-compare button:nth-child(1)');
+        }
+        const pixels = await exportPng('night');
+        const difference = maxDifference(renderRawRgba8(reference.night.image.data, params(0.5)), pixels.data);
+        result.nightMaxDifference[`v${version}`] = difference;
+        assert.ok(difference <= 1, `night PNG in version ${version} differs from the reference by ${difference}`);
       }
     });
     if (run.genuine && GENUINE && existsSync(GENUINE)) {
@@ -324,11 +378,13 @@ async function runOne(run, files, reference) {
 }
 
 async function main() {
-  const files = makeFixtures();
+  const files = await makeFixtures();
   const Module = await factory({ wasmBinary: readFileSync(fileURLToPath(import.meta.resolve('libraw-wasm/dist/libraw.wasm'))) });
   const decoded = decodeRaw(Module, new Uint8Array(readFileSync(files.dng)), { format: 'dng' });
   const { multipliersToKelvinTint } = await import('../src/editor/raw/rawColor.mjs');
-  const reference = { ...decoded, asShotTint: multipliersToKelvinTint(decoded.info.asShot, decoded.info.camXyz).tint };
+  const nightBytes = new Uint8Array(readFileSync(files.night));
+  const night = { ...decodeRaw(Module, nightBytes, { format: 'dng' }), preview: decodeRaw(Module, nightBytes, { format: 'dng', halfSize: true }).image };
+  const reference = { ...decoded, night, asShotTint: multipliersToKelvinTint(decoded.info.asShot, decoded.info.camXyz).tint };
   await build({ root, logLevel: 'silent', configFile: path.join(root, 'vite.config.mjs') });
   const server = await preview({ root, configFile: path.join(root, 'vite.config.mjs'), preview: { port: PORT, strictPort: true }, logLevel: 'silent' });
   const dev = await createServer({ root, configFile: path.join(root, 'vite.config.mjs'), server: { port: DEV_PORT, strictPort: true }, logLevel: 'silent' });

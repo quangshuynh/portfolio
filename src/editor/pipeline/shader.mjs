@@ -13,6 +13,7 @@
 import { LUMA } from './colorMath.mjs';
 import { CURVE_TABLE_SIZE } from './curves.mjs';
 import { BLACK_EPSILON, HSL_CENTERS, HSL_LUMINANCE_EV, SHADOW_LIFT_SCALE, TONE_PIVOT } from './spec.mjs';
+import { CAMERA_LOOK } from '../raw/rawProfiles.mjs';
 import { POSITION_GRID, ROUNDING_BIAS } from './warp.mjs';
 import { CREATIVE } from './creative.mjs';
 import { DIGITAL } from './digital.mjs';
@@ -21,6 +22,7 @@ const f = (value) => {
   const text = String(value);
   return /[.e]/.test(text) ? text : `${text}.0`;
 };
+const ramp = ([from, to]) => `vec2(${f(from)}, ${f(to)})`;
 
 export const VERTEX_SHADER = `#version 300 es
 in vec2 aPosition;
@@ -54,6 +56,8 @@ uniform float uRolloffKnee;
 // Camera Natural RAW profile (raw/rawProfiles.mjs): contrast, pivot, shoulder, white.
 uniform bool uProfileActive;
 uniform vec4 uProfileCurve;
+// Its version 3: contrast of the curve per channel (0: not version 3), night depth, green mix.
+uniform vec3 uProfileCamera;
 uniform bool uWhiteBalanceActive;
 uniform mat3 uWhiteBalance;
 uniform float uExposureGain;
@@ -141,6 +145,11 @@ const float HSL_EV = ${f(HSL_LUMINANCE_EV)};
 const float HSL_CENTERS[8] = float[8](${HSL_CENTERS.map(f).join(', ')});
 const float PI = 3.141592653589793;
 const float SHADOW_LIFT_SCALE = ${f(SHADOW_LIFT_SCALE)};
+const vec2 COLOUR_SATURATION = ${ramp(CAMERA_LOOK.colour)};
+const vec2 WARM_SATURATION = ${ramp(CAMERA_LOOK.saturation)};
+const vec2 WARM_HUE_FROM = ${ramp(CAMERA_LOOK.hueFrom)};
+const vec2 WARM_HUE_TO = ${ramp(CAMERA_LOOK.hueTo)};
+const vec2 WARM_LEVEL = ${ramp(CAMERA_LOOK.level)};
 const float POSITION_GRID = ${f(POSITION_GRID)};
 const float ROUNDING_BIAS = ${f(ROUNDING_BIAS)};
 const float BLEACH_PROTECT_FROM = ${f(CREATIVE.bleachProtectFrom)};
@@ -199,10 +208,31 @@ float highlightRolloff(float y) {
   return uRolloffKnee + excess / (1.0 + excess * a);
 }
 
-float naturalTone(float y) {
-  float q = uProfileCurve.y * pow(y / uProfileCurve.y, uProfileCurve.x) / uProfileCurve.z;
-  float w = uProfileCurve.y * pow(uProfileCurve.w / uProfileCurve.y, uProfileCurve.x) / uProfileCurve.z;
+vec3 naturalTone(vec3 v, float contrast) {
+  vec3 q = uProfileCurve.y * pow(v / uProfileCurve.y, vec3(contrast)) / uProfileCurve.z;
+  float w = uProfileCurve.y * pow(uProfileCurve.w / uProfileCurve.y, contrast) / uProfileCurve.z;
   return q * (1.0 + q / (w * w)) / (1.0 + q);
+}
+float naturalTone(float y, float contrast) { return naturalTone(vec3(y), contrast).r; }
+
+float ramp(vec2 range, float value) { return smoothstep(range.x, range.y, value); }
+
+// neutralTone() and cameraShare() of rawProfiles.mjs.
+float neutralTone(float y) {
+  float soft = naturalTone(y, uProfileCurve.x);
+  return uProfileCamera.y > 0.0 ? soft + uProfileCamera.y * (naturalTone(y, uProfileCamera.x) - soft) : soft;
+}
+float cameraShare(vec3 rgb) {
+  float high = max(rgb.r, max(rgb.g, rgb.b));
+  if (high <= 0.0) return 0.0;
+  float low = min(rgb.r, min(rgb.g, rgb.b));
+  float saturation = 1.0 - max(0.0, low) / high;
+  float night = uProfileCamera.y;
+  float share = night * ramp(COLOUR_SATURATION, saturation);
+  if (night >= 1.0 || rgb.r < high || rgb.r <= WARM_LEVEL.x || saturation <= WARM_SATURATION.x) return share;
+  float hue = (rgb.g - rgb.b) / (rgb.r - low);
+  return share + (1.0 - night) * ramp(WARM_SATURATION, saturation) * ramp(WARM_HUE_FROM, hue)
+    * (1.0 - ramp(WARM_HUE_TO, hue)) * ramp(WARM_LEVEL, rgb.r);
 }
 
 vec3 process(vec3 rgb) {
@@ -219,8 +249,14 @@ vec3 process(vec3 rgb) {
     rgb *= ratio;
     y *= ratio;
   }
-  if (uProfileActive && y > BLACK_EPSILON) {
-    float ratio = naturalTone(y) / y;
+  float share = uProfileCamera.x > 0.0 ? cameraShare(rgb) : 0.0;
+  if (share > 0.0) {
+    float keep = share < 1.0 && y > BLACK_EPSILON ? (1.0 - share) * (neutralTone(y) / y) : 0.0;
+    vec3 channels = max(vec3(rgb.r, rgb.g + uProfileCamera.z * min(0.0, rgb.b - rgb.g), rgb.b), 0.0);
+    rgb = rgb * keep + min(naturalTone(channels, uProfileCamera.x), 1.0) * share;
+    y = dot(LUMA, rgb);
+  } else if (uProfileActive && y > BLACK_EPSILON) {
+    float ratio = neutralTone(y) / y;
     rgb *= ratio;
     y *= ratio;
   }
@@ -619,17 +655,14 @@ void main() {
   vec3 p;
   float alpha = 1.0;
   vec2 position = uGeometry ? sourcePosition() : vec2(0.0);
-  if (uRaw) {
-    ivec2 size = textureSize(uRawSource, 0);
+  bool sensorData = uRaw || uHdr;
+  if (sensorData) {
+    ivec2 size = uRaw ? textureSize(uRawSource, 0) : textureSize(uHdrSource, 0);
     ivec2 at = min(ivec2(vUv * vec2(size)), size - 1);
-    vec3 sensor = uGeometry ? rawCubic(position) : vec3(texelFetch(uRawSource, at, 0).rgb);
-    vec3 camera = min(sensor / 65535.0 * uRawGain, uRawWhite);
-    p = toSrgb3(process(uRawMatrix * camera));
-  } else if (uHdr) {
-    ivec2 size = textureSize(uHdrSource, 0);
-    ivec2 at = min(ivec2(vUv * vec2(size)), size - 1);
-    vec3 camera = min((uGeometry ? hdrCubic(position) : texelFetch(uHdrSource, at, 0).rgb) * uRawGain, uRawWhite);
-    p = toSrgb3(process(uRawMatrix * camera));
+    vec3 sensor;
+    if (uRaw) sensor = (uGeometry ? rawCubic(position) : vec3(texelFetch(uRawSource, at, 0).rgb)) / 65535.0;
+    else sensor = uGeometry ? hdrCubic(position) : texelFetch(uHdrSource, at, 0).rgb;
+    p = uRawMatrix * min(sensor * uRawGain, uRawWhite);
   } else {
     vec4 source = uDirect ? texelFetch(uSource, ivec2(gl_FragCoord.xy), 0) : uGeometry ? rgbaCubic(position) : texture(uSource, vUv);
     if (uNeutral) {
@@ -637,8 +670,9 @@ void main() {
       return;
     }
     alpha = source.a;
-    p = uBaseNeutral ? source.rgb : toSrgb3(process(toLinear3(source.rgb)));
+    p = uBaseNeutral ? source.rgb : toLinear3(source.rgb);
   }
+  if (sensorData || !uBaseNeutral) p = toSrgb3(process(p));
   if (uCurvesActive) p = applyCurves(p);
   if (uHslActive) p = applyHsl(p);
   if (uLutActive) p = applyLut(p);

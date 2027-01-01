@@ -189,6 +189,24 @@ the RAW worker decodes the preview in Chromium and Firefox (`check:editor:raw`: 
 which has no preview. Every validated file and both refusals pass `check:raw:compat`, and
 `check:editor:raw-formats` (20/20 in Chromium and Firefox, mixed-profile batch ZIP, reopen).
 
+## Camera Natural version 3 (December 2026)
+
+Version 3 ([photography-editor.md](photography-editor.md#raw)) leaves 16 of the 20 validated files as
+they were: daylight photos, and the EOS D60, which records no exposure. The three taken at dusk or
+night change, and the DSC-R1 with its strong reds a little (chroma is relative to the camera's; each
+gap with Auto Exposure is with that version's own suggestion):
+
+| File | EV100 | L* gap, v2 → v3 | Chroma, v2 → v3 | Auto Exposure, v2 → v3 | L* gap with it, v2 → v3 |
+| --- | --- | --- | --- | --- | --- |
+| IMG20231031184843.dng (OPPO) | 5.1 | +8.1 → +4.7 | 0.94 → 1.23 | −0.60 → −0.40 | 0.0 → −1.8 |
+| Nikon-Z6.NEF | 5.5 | −5.2 → −5.5 | 0.75 → 0.90 | +0.30 → none (under 0.3 EV) | −0.5 → −5.5 |
+| Canon-EOS-R.CR3 | 8.7 | −11.2 → −8.2 | 0.66 → 0.72 | +0.75 → +0.45 | −0.1 → 0.0 |
+| Sony-DSC-R1.SR2 | 12.5 | +4.8 → +4.7 | 0.80 → 0.85 | −0.30 → −0.30 | +0.3 → +0.3 |
+
+Neutral balance stays within 0.13 log. Auto Exposure works from luminance alone, so a very colourful
+night photo can end about 2 L* off. The evidence for version 3 is not these files but 2,434 pairs of
+RAW files and camera JPEGs, listed in the editor guide.
+
 ## RAW to JPG (December 2026)
 
 `check:editor:raw-convert` converted one genuine file per format at full size in Chromium 141

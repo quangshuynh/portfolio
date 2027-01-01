@@ -3,8 +3,8 @@
 // backlit, bright automotive, high ISO, clipped), its limits, determinism and the sampler.
 
 import { describe, expect, test } from 'vitest';
-import { AUTO_EXPOSURE, exposureValue100, luminanceSamples, previewLightness, suggestExposure, targetKey } from './rawAutoExposure.mjs';
-import { NATURAL_CURVE, naturalTone, rawProfileParams } from './rawProfiles.mjs';
+import { AUTO_EXPOSURE, luminanceSamples, previewLightness, previewTones, suggestExposure, targetKey } from './rawAutoExposure.mjs';
+import { CAMERA_LOOK, NATURAL_CURVE, exposureValue100, naturalTone, rawProfileParams } from './rawProfiles.mjs';
 import { rawDevelopParams } from './rawColor.mjs';
 
 const W = 96;
@@ -162,6 +162,93 @@ describe('Auto Exposure matched to the camera preview', () => {
     expect(previewLightness(grey, 1616)).toBe(50);
     expect(previewLightness(grey, 160)).toBeNull();
     expect(previewLightness(null, 1616)).toBeNull();
+  });
+});
+
+describe('Auto Exposure of dark photographs', () => {
+  const LIT = 0.22;
+  /**
+   * A night scene: most of the frame is near black, part of it lit. `key` is the luminance of the
+   * lit part after the profile's exposure (0.18 = middle grey).
+   */
+  const nightScene = (key) => scene((x, y) => {
+    const texture = 2 ** (1.2 * Math.sin(17 * x) * Math.cos(13 * y));
+    return (y < LIT ? key * texture : key * 0.02 * texture) / 2 ** natural.exposureEv;
+  });
+  const lightnessOf = (y) => (y > 216 / 24389 ? 116 * Math.cbrt(y) - 16 : (24389 / 27) * y);
+  /** The preview of a camera that puts its own steep curve on the scene, `stops` brighter or darker. */
+  const cameraPreview = (samples, stops) => {
+    const gain = 2 ** (natural.exposureEv + stops);
+    const encode = (y) => 255 * (y <= 0.0031308 ? 12.92 * y : 1.055 * y ** (1 / 2.4) - 0.055);
+    const data = new Uint8ClampedArray(W * H * 4).fill(255);
+    samples.y.forEach((value, i) => data.fill(Math.round(encode(Math.min(1, naturalTone(value * gain, CAMERA_LOOK.curve, 2 ** natural.exposureEv)))), i * 4, i * 4 + 3));
+    return { width: W, height: H, data };
+  };
+  const imported = (samples, stops) => {
+    const preview = cameraPreview(samples, stops);
+    return { ...samples, previewLightness: previewLightness(preview, 1616), previewTones: previewTones(preview, 1616) };
+  };
+  const settings = (version, ev100) => {
+    const raw = metered(ev100);
+    const { exposureEv, curve, camera } = rawProfileParams('camera-natural', raw, version);
+    return { baseEv: exposureEv, curve, camera, raw };
+  };
+
+  test('a night photograph exposed like its preview is left alone, not darkened for its black areas', () => {
+    const samples = nightScene(0.2);
+    const photo = imported(samples, 0);
+    expect(photo.previewLightness).toBeLessThan(AUTO_EXPOSURE.darkLightness);
+    // Matching the median alone, which lies in the black part, asked for about 1 EV less.
+    const { previewTones: _tones, ...medianOnly } = photo;
+    expect(suggestExposure(medianOnly, settings(2, 4)).ev).toBeLessThan(-0.6);
+    for (const version of [2, 3]) {
+      expect(suggestExposure(photo, settings(version, 4)), `version ${version}`).toMatchObject({ ev: null, source: 'camera' });
+    }
+  });
+
+  test('a night photograph the camera rendered brighter or darker is matched where it is lit', () => {
+    const samples = nightScene(0.12);
+    for (const stops of [-0.8, 0.6, 1]) {
+      const { ev, source } = suggestExposure(imported(samples, stops), settings(3, 4));
+      expect(source).toBe('camera');
+      expect(Math.abs(ev - stops), `${stops} EV, suggested ${ev}`).toBeLessThanOrEqual(0.1);
+    }
+  });
+
+  test('version 3 is judged by its own night rendering, so the lit part really matches', () => {
+    const samples = nightScene(0.05);
+    const photo = imported(samples, 0);
+    // Dim light sits where the two curves differ: version 2 shows it brighter than the camera.
+    expect(suggestExposure(photo, settings(2, 4)).ev).toBeLessThanOrEqual(-0.3);
+    expect(suggestExposure(photo, settings(3, 4)).ev).toBeNull();
+  });
+
+  test('a photo that is almost all black is judged by its brightest part', () => {
+    const samples = scene((x, y) => (Math.hypot(x - 0.5, y - 0.5) < 0.1 ? 0.3 : 0.001) / 2 ** natural.exposureEv);
+    const tones = previewTones(cameraPreview(samples, 0), 1616);
+    expect(tones.filter((value) => value >= AUTO_EXPOSURE.darkLightness).length).toBeLessThan(5);
+    expect(suggestExposure(imported(samples, 0), settings(3, 4)).ev).toBeNull();
+    expect(suggestExposure(imported(samples, 1), settings(3, 4)).ev).toBeGreaterThan(0.5);
+  });
+
+  test('photographs with a brighter preview keep the median match exactly', () => {
+    const samples = scene(textured(keyAtTarget));
+    for (const stops of [-0.6, 0, 0.8]) {
+      const photo = imported(samples, stops);
+      expect(photo.previewLightness).toBeGreaterThan(AUTO_EXPOSURE.darkLightness);
+      const { previewTones: _tones, ...medianOnly } = photo;
+      for (const version of [2, 3]) expect(suggestExposure(photo, settings(version, 13))).toEqual(suggestExposure(medianOnly, settings(version, 13)));
+    }
+  });
+
+  test('preview tones: the 1st to 99th percentile of L*, rounded to 0.5; small previews are not trusted', () => {
+    const ramp = { width: 100, height: 1, data: new Uint8ClampedArray(400) };
+    for (let i = 0; i < 100; i += 1) ramp.data.fill(i < 50 ? 0 : 255, i * 4, i * 4 + 4);
+    const tones = previewTones(ramp, 1616);
+    expect(tones).toHaveLength(99);
+    expect([tones[0], tones[48], tones[50], tones[98]]).toEqual([0, 0, 100, 100]);
+    expect(previewTones(ramp, 160)).toBeNull();
+    expect(previewTones(null, 1616)).toBeNull();
   });
 });
 

@@ -186,6 +186,8 @@ function normalizeSource(input) {
     format: input.format,
     width,
     height,
+    // Read as Adobe RGB (io/adobeRgb.mjs); absent otherwise, as in every layer before version 21.
+    ...(input.adobeRgb === true ? { adobeRgb: true } : {}),
   };
 }
 

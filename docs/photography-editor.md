@@ -95,7 +95,7 @@ screen recording or saved edit JSON if shareable; never private originals.
 | `scripts/check-editor-memory.mjs` | `npm run check:editor:memory`: identical cycles (`MEMORY_CYCLES`, default two) of the heavy workflows (import, switching, RAW exports, HDR merge and cancel, ZIP cancel and retry, remove all) with genuine files from `MEMORY_FIXTURE_DIR`; working set, page heap and live workers after each step (Chromium, Windows). |
 | `src/editor/pipeline/shader.mjs`, `glRenderer.mjs` | WebGL2 preview: GLSL mirror of `spec.mjs`, constants injected from it. |
 | `src/editor/model/` | Adjustment registry, bounded undo history, reducer, edit document. |
-| `src/editor/io/` | Header parsing, limits and filenames, decoding, the image worker. |
+| `src/editor/io/` | Header parsing, limits and filenames, decoding (Adobe RGB camera JPEGs: `adobeRgb.mjs`), the image worker. |
 | `src/editor/ui/` | React workspace (`EditorApp`, `Viewer`, panels) and `editor.css`. |
 | `src/editor/dev/parity.html` | Dev-server-only GPU/CPU parity harness (not a build input). |
 | `scripts/check-editor-browser.mjs` | `npm run check:editor`: end-to-end check in Chromium. |
@@ -106,7 +106,7 @@ screen recording or saved edit JSON if shareable; never private originals.
 | `src/editor/hdr/` | Merge HDR: bracket metadata and validation, registration (`hdrAlign`), radiance merge, ghost masks and exposure fusion (`hdrMerge`), worker tasks, page orchestration and export (`hdrClient`), document form (`hdrSource`). |
 | `scripts/check-editor-hdr.mjs` | `npm run check:editor:hdr`: HDR parity, Merge HDR flow and exports in Chromium, Firefox and WebKit; genuine A7 III files with `HDR_FIXTURE_DIR`. |
 | `scripts/check-editor-detail.mjs` | `npm run check:editor:detail`: Detail controls, preview, PNG export and 1:1 inspection against the Node reference, 24 MP export timing, iPhone emulation; a genuine ARW with `DETAIL_FIXTURE_DIR`. |
-| `scripts/check-editor-raw.mjs` | `npm run check:editor:raw`: RAW parity, import, white balance, exports in Chromium, Firefox and WebKit; genuine ARW with `RAW_FIXTURE_DIR`. |
+| `scripts/check-editor-raw.mjs` | `npm run check:editor:raw`: RAW parity, import, white balance, exports in Chromium, Firefox and WebKit, and a night photo in its saved and the current Camera Natural version; genuine ARW with `RAW_FIXTURE_DIR`. |
 | `scripts/check-editor-raw-convert.mjs` | `npm run check:editor:raw-convert`: RAW to JPG with genuine files in `RAW_CONVERT_DIR` (see [RAW to JPG](#raw-to-jpg)). |
 | `public/photography/third-party-notices.txt` | Licence notices for the RAW decoder, linked from the inspector. |
 
@@ -236,7 +236,7 @@ developed with wrong colour. A half-size import rounds an odd sensor width down 
 | 1–5 | Sensor decode, black-level subtraction, white-level normalisation, AHD demosaic (previews: half size, each 2×2 block one pixel), as-shot white balance normalised by the largest multiplier so nothing clips | LibRaw in a worker; 16-bit linear camera RGB (`DECODE_SETTINGS`) |
 | 6 | White balance: per-channel gain from as shot to the chosen multipliers, then LibRaw's clip at the sensor white | `developRaw`, both renderers |
 | 7 | Camera RGB → linear sRGB (Rec.709, D65) with LibRaw's `rgb_cam` (the camera's Adobe-derived D65 matrix, or a DNG's own ColorMatrix) | `developRaw` |
-| 8 | Relative white balance, exposure (plus the profile's baseline), Camera Natural tone or RAW highlight rolloff, tone, vibrance, saturation, range fit | `processLinear` |
+| 8 | Relative white balance, exposure (plus the profile's baseline), Camera Natural colour and tone or RAW highlight rolloff, tone, vibrance, saturation, range fit | `processLinear` |
 | 9 | sRGB encode, tone curves, HSL, LUT | `processDisplay` |
 | 10–11 | 8-bit quantisation; canvas encoding | renderer; page |
 
@@ -266,8 +266,9 @@ linear sensor values were shown with no scene-to-display rendering, and cameras 
 | Linear / Neutral | DNG BaselineExposure | None (highlight rolloff only when exposure pushes white past 1) | Technical editing |
 | Legacy | None | None | Edits saved before document version 14; shown in the list only for them |
 
-The curve acts on luminance (hue kept; out-of-gamut colours fitted toward luminance),
-after Exposure and before the tone sliders, curves and everything else. The profile's
+The curve acts on luminance (hue kept; out-of-gamut colours fitted toward luminance; version 3
+below differs for night scenes and strong reds), after Exposure and before the tone sliders,
+curves and everything else. The profile's
 baseline is never written into the Exposure slider. Positive Exposure moves the shoulder
 with the sensor white, so highlights roll into white instead of clipping. Constants were
 fitted to the tone response (camera luminance against our linear development) of 19
@@ -278,7 +279,7 @@ keep their own tone stage. Reset, Before and Original keep the photo's profile; 
 presets leave it out; Sync's RAW group copies it (not Auto Exposure). Results per camera:
 [raw-compatibility.md](raw-compatibility.md).
 
-**Camera Natural version 2** (Interval 22.1, new imports; `raw.profileVersion`). Measured on
+**Camera Natural version 2** (Interval 22.1; `raw.profileVersion`). Measured on
 120 photographs with camera references, the remaining brightness differences are a per-camera
 exposure calibration, not the curve: the offset that aligns the curve with a camera's tone
 response is stable within a model (D3100 −0.30 EV, MAD 0.10 over 62 NEF+JPEG pairs; A7 III
@@ -287,8 +288,47 @@ response is stable within a model (D3100 −0.30 EV, MAD 0.10 over 62 NEF+JPEG p
 is already centred (median model offset +0.05 EV), and a more camera-like toe (1.45) would
 lower the error only from 4.2 to 3.3 L*. So version 2 keeps the curve and adds the calibration
 for the two models with that evidence (`CAMERA_CALIBRATION`); single-sample models get none.
-Version 1 (Interval 22 edits) stays available for the edits that use it. Auto Exposure
-covers the rest per photo.
+Auto Exposure covers the rest per photo.
+
+**Camera Natural version 3** (December 2026, new imports). Edits keep the version they were saved
+with; the Profile menu offers them the current one. Measured on 2,434 RAW+JPEG pairs (A7 III, A6400,
+D3100), version 2 with Auto Exposure had two faults:
+
+- **Night photos too dark.** Cameras' own curves are steeper: in A7 III night photos the middle and
+  bright tones matched version 2, but the camera's shadows were 5–8 L* deeper. Auto Exposure matched
+  the preview's median, which lies in those shadows, and so darkened three quarters of these photos,
+  by up to 1.5 EV.
+- **Strong reds and oranges dull or pink.** Cameras apply that curve to each colour channel, so a
+  bright red clips to a strong red. Version 2 applied a soft curve to luminance and then pulled
+  colours that no longer fit toward grey, which turns red pink. The one daylight colour matrix also
+  leaves orange lamps too yellow.
+
+So version 3 (`CAMERA_LOOK`) gives night scenes (EV100 8 and below, fading out by 10; an unknown
+exposure counts as day) a steeper curve, contrast 1.6: on luminance for greys, on each channel for
+colours. By day only reds and oranges of at least 85 % saturation get it. In these colours, where
+blue is below green, 10 % of the difference is taken off green in daylight, up to 24 % under warm
+lamps. Other daylight colours are unchanged: at the same exposure the median daylight photo differs
+from version 2 by 0.001 ΔE, 99 % by less than 0.9.
+
+Median per photo against the camera's JPEG, version 2 with the earlier Auto Exposure → version 3 with
+the current one (day from EV100 10; brightness is of the part that is not black or clipped):
+
+| Photos | Brightness, EV | Within 0.3 EV | Whole frame, ΔE | Strong reds and oranges, ΔE |
+| --- | --- | --- | --- | --- |
+| A7 III night (314) | −0.40 → +0.10 | 45 → 93 % | 4.8 → 3.7 | 18.1 → 5.9 |
+| A7 III dusk (143) | −0.20 → −0.10 | 76 → 87 % | 6.4 → 5.8 | 15.2 → 13.1 |
+| A7 III day (884) | −0.15 → −0.10 | 83 → 87 % | 6.6 → 6.6 | 14.3 → 9.9 |
+| A6400 night (128) | −0.20 → −0.10 | 76 → 100 % | 6.8 → 5.0 | 17.2 → 6.7 |
+| A6400 dusk (72) | −0.15 → −0.10 | 83 → 94 % | 6.7 → 5.8 | 20.2 → 11.4 |
+| A6400 day (140) | −0.20 → −0.15 | 76 → 91 % | 6.3 → 6.1 | 23.9 → 16.4 |
+| D3100 night (210) | −0.10 → −0.05 | 90 → 99 % | 5.6 → 4.4 | 12.7 → 5.6 |
+| D3100 dusk (68) | −0.05 → −0.05 | 100 → 100 % | 3.9 → 3.7 | 14.1 → 7.1 |
+| D3100 day (455) | −0.10 → −0.10 | 98 → 99 % | 4.4 → 4.4 | 11.3 → 6.9 |
+
+Limits: the brightest sunset oranges come out slightly more golden than a D3100's; in daylight cameras
+still render a little steeper than version 3, which keeps the daylight look on purpose. On the CPU
+(exports, previews without WebGL2) a night photo renders 1.5 to 1.9 times as long as with version 2,
+up to 0.9 s more for 24 MP on one thread; by day the difference is about 6 %.
 
 **Auto Exposure** (`raw/rawAutoExposure.mjs`, RAW panel). A suggestion, never applied by itself:
 Preview, Apply (stored as `raw.autoExposure`, added to the gain like Exposure, never written into
@@ -301,6 +341,8 @@ about 3 ms.
 - **Camera match** (when there is a preview): the exposure, on the 0.05 EV grid within ±1.5 EV, at
   which the profile's median lightness meets the preview's. The preview is the camera's own
   rendering of that photo, so night, backlit and high-key intent is kept rather than normalised.
+  If the preview's median is below 20 L* (most of the frame is black), its lit tones are matched
+  instead: the percentiles from 20 L* up, at least the brightest 15 % of the frame.
   On 40 D3100 files the preview's median lightness equals the camera JPEG's within 0.05 L*.
   Differences under 0.3 EV are not offered; brightening never adds more than 1 % near-white
   unclipped pixels.
@@ -317,7 +359,8 @@ worse); Sony A7 III/A6400 previews 0.34 → 0.12 EV (39, 17 offered); the Interv
 0.52 → 0.04 EV (19, 15 offered; Canon bodies +0.75 to +1.0, CCD-era −0.55 to −0.95). The last two
 are measured against the same previews the suggestion reads, so they show it reaches its target,
 not independent accuracy. Scene fallback, on daylight photos underexposed by 1/1.5/2 EV:
-+0.26/+0.51/+0.84 on average, never the wrong direction.
++0.26/+0.51/+0.84 on average, never the wrong direction. Matching the lit tones of dark previews
+(December 2026) left 95 % of the daylight suggestions as they were.
 
 **RAW image layers** develop with their own profile (`rawProfile` on the layer, Layers panel
 "RAW profile") through the same layer render path: new RAW layers Camera Natural, layers
@@ -325,8 +368,8 @@ saved before document version 15 legacy (no field, so their saved form is unchan
 
 Not compared with Lightroom or another converter, so no equivalence is claimed. Limits:
 one D65 matrix for every illuminant (tungsten colour less accurate than dual-illuminant
-profiles), no DCP or camera profiles, no lens corrections. Auto Exposure is not offered for
-RAW layers or merged HDR.
+profiles, only partly made up for by version 3), no DCP or camera profiles, no lens
+corrections. Auto Exposure is not offered for RAW layers or merged HDR.
 
 **Highlights.** Clipped sensor channels stay clipped, as in LibRaw mode 0; there is
 no reconstruction and so no "highlight recovery" control. Raising Exposure on a RAW
@@ -547,6 +590,14 @@ ghosts), outdoor scenes, Firefox and WebKit timings for genuine files.
   `premultiplyAlpha: 'none'` (transparent areas came back opaque in reduced-size decodes, found
   in Interval 12); a 2×2 PNG probe detects it, and affected browsers decode at the stored size
   and let the canvas scale. Decodes at the stored size never pass resize options.
+- **Adobe RGB camera JPEGs.** Some cameras save Adobe RGB without a profile (names starting with
+  `_`, EXIF interoperability index `R03`). Browsers show them as sRGB, up to about a quarter less
+  colourful (Playwright's Chromium, Firefox and WebKit all do), so the editor converts them after
+  decoding (`io/adobeRgb.mjs`, also used for the gallery's images; about 0.13 s for 24 MP). A probe
+  leaves the conversion out where the browser does it; Safari is not tested. Photos, image layers
+  and Merge HDR are covered; `npm run check:editor:engines` checks it in each browser. Edits saved
+  before version 21 keep the old reading; to give such a photo its real colours, remove it and add
+  it again.
 - **Preview**: a proxy of at most 4096 px on the long edge, capped by
   `MAX_TEXTURE_SIZE`, drawn by WebGL2 into a canvas of the same size. Zoom and
   pan are CSS transforms of the processed pixels; past the proxy's resolution
@@ -2071,6 +2122,9 @@ Settings never change the text or typography.
   `sharpening`, `luminanceNoise`, `colorNoise`; older files open with Detail neutral.
 - Version 4 added merged HDR sources (see [Merge HDR](#merge-hdr)) and the HDR tone
   controls `hdrHighlights`, `hdrShadows`.
+- Version 21 added Camera Natural version 3 for new RAW imports (`raw.profileVersion: 3`) and
+  `adobeRgb: true` on photos and image layers read as Adobe RGB. Version 20 files read and render
+  unchanged; an Adobe RGB JPEG saved without edits is read as a new import.
 - Version 20 added `recover` (Recover Detail strokes) on selections (see
   [Recover Detail](#recover-detail-interval-243)); version 19 files read and render unchanged.
 - Version 19 added `refine` on selections (see [Edge refinement](#edge-refinement-interval-242)); version 18
@@ -2079,9 +2133,9 @@ Settings never change the text or typography.
 - Version 17 added layer groups (`type: 'group'`, a layer's `parent`), `clip` and selections in
   canvas layer masks (see [Groups and clipping](#groups-and-clipping-interval-24)); version 16 files
   read and render unchanged.
-- Version 15 added `raw.profileVersion` (2 for new imports; absent = 1), an accepted Auto
-  Exposure (`raw.autoExposure`, EV) and a RAW image layer's `rawProfile`; version 14 files
-  read and save unchanged.
+- Version 15 added `raw.profileVersion` (absent = 1), an accepted Auto Exposure
+  (`raw.autoExposure`, EV) and a RAW image layer's `rawProfile`; version 14 files read and save
+  unchanged.
 - Version 14 added the RAW rendering profile (`"raw": { "profile": "camera-natural" }`);
   RAW photos in older files read as `legacy` and render exactly as before.
 - Version 2 added curves, HSL and LUTs; version 3 RAW sources (`"format": "arw"`

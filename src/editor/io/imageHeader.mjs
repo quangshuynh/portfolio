@@ -1,4 +1,4 @@
-// Reads the format, pixel dimensions and EXIF orientation from the first bytes of a
+// Reads the format, pixel dimensions, EXIF orientation and colour space from the first bytes of a
 // file, before anything is decoded, so oversized or mislabelled files are rejected
 // without allocating their pixels. Never trusts the file extension or MIME type.
 
@@ -27,29 +27,50 @@ export function sniffFormat(bytes) {
   return null;
 }
 
+/**
+ * Finds one value in a TIFF block. `tags` are the pointers to follow from the first IFD, then the
+ * value's own tag.
+ * :returns: { at, little } its offset and byte order, or null when it is absent or malformed
+ */
+function findTiffValue(view, tiffStart, tags) {
+  if (tiffStart + 8 > view.byteLength) return null;
+  const order = view.getUint16(tiffStart);
+  if (order !== 0x4949 && order !== 0x4d4d) return null;
+  const little = order === 0x4949;
+  let at = tiffStart + 4;
+  for (const tag of tags) {
+    const ifd = tiffStart + view.getUint32(at, little);
+    if (ifd + 2 > view.byteLength) return null;
+    const count = view.getUint16(ifd, little);
+    at = null;
+    for (let i = 0; i < count && at === null; i += 1) {
+      const entry = ifd + 2 + i * 12;
+      if (entry + 12 > view.byteLength) return null;
+      if (view.getUint16(entry, little) === tag) at = entry + 8;
+    }
+    if (at === null) return null;
+  }
+  return { at, little };
+}
+
 /** EXIF orientation (1–8) from a TIFF block, or 1 when absent or malformed. */
 export function readTiffOrientation(view, tiffStart) {
-  if (tiffStart + 8 > view.byteLength) return 1;
-  const order = view.getUint16(tiffStart);
-  if (order !== 0x4949 && order !== 0x4d4d) return 1;
-  const little = order === 0x4949;
-  const ifd = tiffStart + view.getUint32(tiffStart + 4, little);
-  if (ifd + 2 > view.byteLength) return 1;
-  const count = view.getUint16(ifd, little);
-  for (let i = 0; i < count; i += 1) {
-    const entry = ifd + 2 + i * 12;
-    if (entry + 12 > view.byteLength) return 1;
-    if (view.getUint16(entry, little) === 0x0112) {
-      const value = view.getUint16(entry + 8, little);
-      return value >= 1 && value <= 8 ? value : 1;
-    }
-  }
-  return 1;
+  const found = findTiffValue(view, tiffStart, [0x0112]);
+  const value = found ? view.getUint16(found.at, found.little) : 1;
+  return value >= 1 && value <= 8 ? value : 1;
+}
+
+/** Whether a TIFF block's interoperability index (Exif IFD → Interoperability IFD) is Adobe RGB's, "R03". */
+function namesAdobeRgb(view, tiffStart) {
+  const found = findTiffValue(view, tiffStart, [0x8769, 0xa005, 0x0001]);
+  return Boolean(found) && [0x52, 0x30, 0x33].every((letter, i) => view.getUint8(found.at + i) === letter);
 }
 
 function parseJpeg(bytes, view) {
   let offset = 2;
   let orientation = 1;
+  let adobeRgb = false;
+  let profile = false;
   while (offset + 4 <= bytes.length) {
     if (bytes[offset] !== 0xff) throw new ImageHeaderError('corrupt', 'The JPEG structure is damaged.');
     const marker = bytes[offset + 1];
@@ -60,11 +81,13 @@ function parseJpeg(bytes, view) {
     if (length < 2) throw new ImageHeaderError('corrupt', 'The JPEG structure is damaged.');
     if (marker === 0xe1 && offset + 10 <= bytes.length && ascii(bytes, offset + 4, 6) === 'Exif\0\0') {
       orientation = readTiffOrientation(view, offset + 10);
+      adobeRgb = namesAdobeRgb(view, offset + 10);
     }
+    if (marker === 0xe2 && ascii(bytes, offset + 4, 12) === 'ICC_PROFILE\0') profile = true;
     // SOF0–SOF15 except DHT (C4), JPG (C8) and DAC (CC) carry the frame size.
     if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
       if (offset + 9 > bytes.length) break;
-      return { width: view.getUint16(offset + 7), height: view.getUint16(offset + 5), orientation };
+      return { width: view.getUint16(offset + 7), height: view.getUint16(offset + 5), orientation, ...(adobeRgb && !profile ? { adobeRgb } : {}) };
     }
     offset += 2 + length;
   }
@@ -118,7 +141,8 @@ function parseWebp(bytes, view) {
 
 /**
  * :param bytes: Uint8Array holding at least the file's header (the first 512 KB is plenty)
- * :returns: { format, width, height, orientation, displayWidth, displayHeight }
+ * :returns: { format, width, height, orientation, displayWidth, displayHeight }, and adobeRgb: true for a
+ *   JPEG whose values are Adobe RGB without a profile saying so (adobeRgb.mjs)
  */
 export function readImageHeader(bytes) {
   const format = sniffFormat(bytes);

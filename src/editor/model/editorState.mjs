@@ -9,7 +9,7 @@
 // (settings before and after per photo, never pixels), so it can be undone per photo or
 // as a whole; undoing a batch skips photos edited since.
 
-import { adjustmentsEqual, clampAdjustment, developmentBase, neutralAdjustments, neutralGroup, normalizeAdjustments } from './adjustments.mjs';
+import { adjustmentsEqual, clampAdjustment, developmentBase, isNeutral, neutralAdjustments, neutralGroup, normalizeAdjustments } from './adjustments.mjs';
 import { DEFAULT_RAW_PROFILE, NATURAL_VERSION } from '../raw/rawProfiles.mjs';
 import { presetPatch } from './presets.mjs';
 import { layerAdjustments, normalizeLayerSettings, updateLayer } from './layers.mjs';
@@ -91,12 +91,19 @@ function retarget(present, { layerId, localId }, change) {
   return { ...present, layers: updateLayer(present.layers, layerId, { settings: normalizeLayerSettings(change(layerAdjustments(layer.settings)), layer.type) }) };
 }
 
-/** Settings of a newly imported photo: neutral, and a RAW (not a merged HDR) starts with Camera Natural (current version). */
+/**
+ * Settings of a newly imported photo: neutral; a RAW (not a merged HDR) starts with Camera Natural
+ * (current version), and a camera's Adobe RGB JPEG is read as such.
+ */
 export function importedAdjustments(info) {
   const neutral = neutralAdjustments();
   if (info?.raw && !info.hdr && !(info.raw.hdrWhite > 1)) neutral.raw = { ...neutral.raw, profile: DEFAULT_RAW_PROFILE, profileVersion: NATURAL_VERSION };
+  if (info?.adobeRgb) neutral.adobeRgb = true;
   return neutral;
 }
+
+/** Settings a saved entry gives its photo. Without edits it has no look to keep, so a camera's Adobe RGB JPEG is read as in a new import. */
+const savedAdjustments = (saved, photo) => (photo.adobeRgb && isNeutral(saved) ? importedAdjustments(photo) : normalizeAdjustments(saved));
 
 export function editorReducer(state, action) {
   const target = (h, change) => retarget(h.present, action, change);
@@ -123,7 +130,7 @@ export function editorReducer(state, action) {
         ...action.info,
         status: 'ready',
         restored: Boolean(match),
-        history: history.createHistory(match ? match.adjustments : importedAdjustments(action.info)),
+        history: history.createHistory(match ? savedAdjustments(match.adjustments, action.info) : importedAdjustments(action.info)),
       }));
       return match ? { ...next, pendingEdits: next.pendingEdits.filter((entry) => entry !== match) } : next;
     }
@@ -245,7 +252,7 @@ export function editorReducer(state, action) {
         if (!photo) { unmatched.push(entry); return; }
         next = updatePhoto(next, photo.id, (current) => ({
           restored: true,
-          history: history.apply(current.history, normalizeAdjustments(entry.adjustments)),
+          history: history.apply(current.history, savedAdjustments(entry.adjustments, current)),
         }));
       });
       return { ...next, pendingEdits: unmatched };

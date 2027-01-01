@@ -28,6 +28,7 @@ import { deriveParams } from '../src/editor/pipeline/spec.mjs';
 import { finishRows, warpImage, warpSpec } from '../src/editor/pipeline/warp.mjs';
 import { exportGeometry } from '../src/editor/io/files.mjs';
 import { normalizeAdjustments } from '../src/editor/model/adjustments.mjs';
+import { NATURAL_VERSION } from '../src/editor/raw/rawProfiles.mjs';
 import { layerAdjustments, settingsNeutral } from '../src/editor/model/layers.mjs';
 import { layerProgram } from '../src/editor/model/layerTree.mjs';
 import { adjustmentPass, compositeImageSync, groupPass, rasterPass } from '../src/editor/pipeline/composite.mjs';
@@ -615,7 +616,7 @@ async function runOne(run, files) {
         assert.equal(download.suggestedFilename(), `${name.replace(/\.[^.]+$/, '')}-quangedit.jpg`);
         // The RAW layer develops with its own profile: Camera Natural when added, Linear when chosen.
         const saved = await savedWhen(name, (v) => v.layers?.length === 3, 'genuine layers');
-        assert.deepEqual(saved.layers.find((layer) => layer.source?.format === 'arw')?.rawProfile, { profile: 'camera-natural', profileVersion: 2 });
+        assert.deepEqual(saved.layers.find((layer) => layer.source?.format === 'arw')?.rawProfile, { profile: 'camera-natural', profileVersion: NATURAL_VERSION });
         await page.locator('.pe-layer[data-type=image]').first().locator('.pe-layer__name').click();
         const profileSelect = props().getByRole('combobox', { name: 'RAW profile' });
         assert.equal(await profileSelect.inputValue(), 'camera-natural');

@@ -65,6 +65,10 @@ const EDITS = [
   ['everything', { ...COMBINED, curves: CURVES, orangeHue: -20, blueLuminance: -40, greenSaturation: -50, lut: ref('look33'), lutIntensity: 70 }, 'look33'],
 ];
 
+// Camera Natural version 3 depends on how dark the scene was: the fourth item is the recorded exposure.
+const NATURAL_V3 = { profile: 'camera-natural', profileVersion: 3 };
+const NIGHT = { shutter: 1 / 30, aperture: 2.8, iso: 6400 };
+const DUSK = { shutter: 1 / 60, aperture: 2.8, iso: 100 };
 const RAW_EDITS = [
   ['RAW neutral', {}],
   ['RAW exposure -2', { exposure: -2 }],
@@ -78,6 +82,11 @@ const RAW_EDITS = [
   ['RAW Camera Natural -2', { exposure: -2, raw: { profile: 'camera-natural' } }],
   ['RAW Linear', { raw: { profile: 'linear' } }],
   ['RAW Camera Natural v2 + Auto Exposure', { contrast: 20, raw: { profile: 'camera-natural', profileVersion: 2, autoExposure: 0.6 } }],
+  ['RAW Camera Natural v3', { raw: NATURAL_V3 }],
+  ['RAW Camera Natural v3 +1', { exposure: 1, raw: NATURAL_V3 }],
+  ['RAW Camera Natural v3 dusk', { raw: { ...NATURAL_V3, whiteBalance: 'daylight' } }, null, DUSK],
+  ['RAW Camera Natural v3 night', { raw: NATURAL_V3 }, null, NIGHT],
+  ['RAW Camera Natural v3 night, 3200 K, combined', { ...COMBINED, exposure: 1.5, curves: CURVES, raw: { ...NATURAL_V3, whiteBalance: 'custom' }, rawTemperature: 3200 }, null, NIGHT],
 ];
 
 // Merged RAW HDR: float camera RGB up to 4x the sensor white (a -2 EV darkest frame).
@@ -197,8 +206,8 @@ function run() {
   // RAW sources: 16-bit integer texture, developed in the shader.
   const raw = rawChart();
   renderer.setSource(raw);
-  const rawResults = RAW_EDITS.map(([name, adjustments, lutKey]) => {
-    const params = deriveParams(adjustments, { lut: lutKey ? LUTS[lutKey] : null, raw: RAW_INFO });
+  const rawResults = RAW_EDITS.map(([name, adjustments, lutKey, exposure]) => {
+    const params = deriveParams(adjustments, { lut: lutKey ? LUTS[lutKey] : null, raw: { ...RAW_INFO, ...exposure } });
     return { name, ...compare(renderer.readPixels(params), renderRawRgba8(raw.data, params)) };
   });
   // RAW split: the left half is the neutral development, not undeveloped sensor data.
