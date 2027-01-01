@@ -37,6 +37,7 @@ const galleryLabels = {
   cars: 'More car photos',
   technology: 'More technology photos'
 };
+const moreLabels = { music: 'View listening', technology: 'View specs and photos' };
 
 function trapTabKey(event, container) {
   if (event.key !== 'Tab') return;
@@ -95,7 +96,7 @@ export function InterestCard({ icon: Icon, title, copy, photos, gallery, gallery
           <div className="interest-card-actions">
             {hasAdditionalContent && (
               <button className="interest-view-more" type="button" aria-haspopup="dialog" aria-describedby={titleId} onClick={(event) => onOpen(gallery, event.currentTarget)}>
-                {gallery === 'music' ? 'View listening' : 'View more'}
+                {moreLabels[gallery] ?? 'View more'}
               </button>
             )}
             {extra}
@@ -120,6 +121,23 @@ function PhotoGallery({ items, label, className = '', onOpen }) {
           </figure>
         );
       })}
+    </div>
+  );
+}
+
+function SpecSheet({ groups }) {
+  return (
+    <div className="setup-specs">
+      {groups.map(({ title, items }) => (
+        <section key={title}>
+          <h4>{title}</h4>
+          <dl>
+            {items.map(([label, name, detail]) => (
+              <div key={label}><dt>{label}</dt><dd>{name}{detail && <> <span>{detail}</span></>}</dd></div>
+            ))}
+          </dl>
+        </section>
+      ))}
     </div>
   );
 }
@@ -233,7 +251,7 @@ export function SpotifyListening() {
   return <div className="spotify-listening"><div className="spotify-track-list">{sortedTracks.map((track, index) => <a className={`spotify-track${index === 0 && getPlayedAtTime(track.playedAt) !== null ? ' spotify-track-latest' : ''}`} href={track.url} target="_blank" rel="noreferrer" key={`${track.id}-${track.playedAt}`}>{track.image && <img src={track.image} alt="" loading="lazy" />}<div><strong>{track.name}</strong><span>{track.artist}</span><small>{track.album}</small><TrackPlayTime playedAt={track.playedAt} /></div></a>)}</div><a className="interest-view-more spotify-profile-link" href={SPOTIFY_PROFILE} target="_blank" rel="noreferrer">View my Spotify</a></div>;
 }
 
-export function InterestGalleryModal({ activeGallery, galleries, onClose }) {
+export function InterestGalleryModal({ activeGallery, galleries, specs = null, onClose }) {
   const [lightboxImage, setLightboxImage] = useState(null);
   const [stageIndex, setStageIndex] = useState(0);
   const lightboxTrigger = useRef(null);
@@ -313,6 +331,7 @@ export function InterestGalleryModal({ activeGallery, galleries, onClose }) {
           </button>
         </div>
 
+        {specs && <SpecSheet groups={specs} />}
         {content}
       </section>
 

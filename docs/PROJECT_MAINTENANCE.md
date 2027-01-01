@@ -325,6 +325,7 @@ Nothing checks these against the real world, so read them at every refresh:
 | Open to internships and co-ops | `footer.jsx` |
 | Recent work named in the opening | `header.jsx`, `src/seo/site.mjs`, `scripts/prepare-social-preview.mjs` |
 | What I am building, shooting and making | `aboutPage.jsx` (`currently`) |
+| My PC, monitors and other gear | `aboutPage.jsx` (`currentSetup`; the Technology card also names the CPU and GPU) |
 | Test counts, formats, "live" and "in production" | `src/data/projects.mjs` |
 
 ## Adding a project video
