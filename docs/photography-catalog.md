@@ -100,6 +100,13 @@ refreshes keep the camera-reported value in the generated manifest.
 Error messages name the record and field, for example
 `photographs[12] ("pier-light"): "featured" must be a positive whole number.`
 
+Two more commands measure and check the public gallery in real browsers:
+
+| Command | Network | What it does |
+| --- | --- | --- |
+| `npm run measure:photography` | no | After `npm run build`: LCP, CLS, image bytes, full-scroll file choice, viewer open/step timings (first file and the sharp file), viewer bytes and blank frames, editor startup and first preview (`MEASURE_SCENARIOS=load,scroll,viewer,editor`), p50/p95 over `MEASURE_RUNS`, Chromium broadband and slow 4G, Firefox, WebKit. `MEASURE_PROFILES` (`desktop,desktop-2x,mobile`, also `mobile-2x`) and `MEASURE_NETWORKS` narrow a run; `--dist <dir>` compares another build; `--url` measures a deployment; `RAW_COMPAT_DIR` adds RAW previews. The viewer scenario also logs requests (gallery traffic while the viewer is open, cancellations, scroll restore); `MEASURE_VIEWER_SLOW_PAGE=1` throttles the whole visit, `MEASURE_THROTTLE=server` throttles in the server for every engine; `MEASURE_SCENARIOS=sessions` opens the viewer 30 times (`MEASURE_SESSIONS`) and samples heap, DOM nodes and listeners |
+| `npm run check:photography:viewer` | no | Builds the site and checks the gallery viewer's fullscreen in Playwright WebKit (iPhone 13 emulation, desktop), Chromium (Pixel 7 emulation, desktop) and Firefox: stage fills the viewport, portrait/landscape/square/panoramic photos fit uncropped, a 4× pinch uses the whole viewport and stays anchored, pans stop at the edges, double tap, Reset zoom, rotation, previous/next, swipes (a zoomed drag only pans), no DOM changes during pinch and pan (cost per move printed), Esc, page never scrolls and closing restores its scroll; a history stress run (hundreds of rapid steps, immediate closes, Back/Forward, reload) asserts no refused writes and at most 60 per 10 s. `VIEWER_ENGINES=webkit-iphone,…` limits runs; `SHOTS_DIR` saves screenshots |
+
 ## Common changes
 
 - **Add a photograph:**
@@ -147,7 +154,7 @@ settings at the top of `scripts/photography-develop.mjs`.
 
 1. `publish:photography -- --plan <file>` checks the plan and prints what would change.
 2. `--render` develops and watermarks its photographs beside the plan. Look at every one.
-   RAW files go through QuangEdit's Camera Natural v2 and Auto Exposure; camera JPEGs go through
+   RAW files go through QuangEdit's current Camera Natural and Auto Exposure; camera JPEGs go through
    the same adjustment stages. Unchanged photographs are not rendered again.
 3. `--apply` writes the derivatives, manifest, library paths and catalog, and removes the
    derivatives of withdrawn photographs. Everything is checked before the first write; if it
@@ -159,7 +166,8 @@ After a correction, edit the plan and repeat the steps; only what changed is tou
 a photograph deletes its record, so its link stops working; git keeps the old files.
 
 - **Color:** some cameras save Adobe RGB JPEGs without a color profile (names starting with
-  `_`), which browsers show washed out. Refresh plans convert them to sRGB.
+  `_`), which browsers show washed out. Every derivative (refresh plans, the CMS,
+  `prepare:photography`) and QuangEdit convert them to sRGB.
 - **People, plates, places:** publish no identifiable people, and blur number plates with the
   plan's `blur`. Derivatives carry no metadata; `scripts/photo-location.test.mjs` also fails when
   any image in the repository holds coordinates (clear a JPEG with
@@ -224,19 +232,9 @@ equivalent there and must stay out.
 
 ## Orphaned derivatives
 
-Fourteen viewer JPEGs in `src/assets/photography/generated/` belong to no
-record. They are earlier removals, and they still ship because the folder is
-globbed:
-
-`bird-in-bare-branches`, `genesee-gorge-kodak-tower`, `gorge-cascade`,
-`high-falls-rochester`, `impreza-through-the-fence`, `letchworth-gorge-wall`,
-`letchworth-upper-falls`, `orange-domes`, `rochester-skyline-dusk`,
-`rush-rhees-reading-room`, `shoreline-at-dusk`, `south-bristol-overlook`,
-`steel-over-white-water`, `waterfall-spring-runoff` (each `-viewer.jpg`).
-
-They are kept until the owner approves deleting them.
-`scripts/photography-catalog.repo.test.mjs` pins this exact list, so any
-change to it is deliberate.
+A JPEG in `src/assets/photography/generated/` that belongs to no record still
+ships, because the folder is globbed. `npm run check:photography` lists such
+files, and `scripts/photography-catalog.repo.test.mjs` fails while there are any.
 
 ## Fullscreen viewing
 
@@ -257,7 +255,7 @@ toolbar changes) and has `touch-action: none`, so the page behind never scrolls 
 gesture surface fills the stage in every mode: it is never sized to the fitted photograph, which
 was the old mobile bug (a pinch enlarged the photo only inside its fitted box). Pans paint the
 transform from a ref without re-rendering. `npm run check:photography:viewer` checks this in
-real layout (see PROJECT_MAINTENANCE.md). Zooming past 100% enlarges the 2200 px viewer image;
+real layout (see [Commands](#commands)). Zooming past 100% enlarges the 2200 px viewer image;
 there is no larger public derivative.
 
 **Loading** (Interval 23.2). Pages offer gallery, medium (1600 px, landscapes) and viewer files in
@@ -267,7 +265,7 @@ pixel ratio (`pickPhotographSource`), upgrades it when zooming, and shows an alr
 underneath until it is decoded. Neighbours are prefetched at low priority only after the shown
 photograph has arrived (at most four; obsolete ones and abandoned downloads are cancelled).
 Archive `sizes` cap the density at 2× (`ARCHIVE_MAX_DENSITY`), so 3× phones keep the 900 px files
-there. `npm run measure:photography` measures it (see PROJECT_MAINTENANCE.md); against Interval
+there. `npm run measure:photography` measures it (see [Commands](#commands)); against Interval
 23.1, a full scroll fell from 35.1 to 14.1 MB on a 2× desktop, 12.2 to 10.8 MB on a 3× phone and
 11.4 to 10.5 MB at 1×, and slow-4G hero LCP from 2.67 to 2.33 s (desktop) and 2.58 to 2.22 s (phone).
 

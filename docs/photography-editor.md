@@ -95,17 +95,18 @@ screen recording or saved edit JSON if shareable; never private originals.
 | `scripts/check-editor-memory.mjs` | `npm run check:editor:memory`: identical cycles (`MEMORY_CYCLES`, default two) of the heavy workflows (import, switching, RAW exports, HDR merge and cancel, ZIP cancel and retry, remove all) with genuine files from `MEMORY_FIXTURE_DIR`; working set, page heap and live workers after each step (Chromium, Windows). |
 | `src/editor/pipeline/shader.mjs`, `glRenderer.mjs` | WebGL2 preview: GLSL mirror of `spec.mjs`, constants injected from it. |
 | `src/editor/model/` | Adjustment registry, bounded undo history, reducer, edit document. |
-| `src/editor/io/` | Header parsing, limits and filenames, decoding, the image worker. |
+| `src/editor/io/` | Header parsing, limits and filenames, decoding (Adobe RGB camera JPEGs: `adobeRgb.mjs`), the image worker. |
 | `src/editor/ui/` | React workspace (`EditorApp`, `Viewer`, panels) and `editor.css`. |
 | `src/editor/dev/parity.html` | Dev-server-only GPU/CPU parity harness (not a build input). |
 | `scripts/check-editor-browser.mjs` | `npm run check:editor`: end-to-end check in Chromium. |
 | `scripts/check-editor-engines.mjs` | `npm run check:editor:engines`: the same flow in WebKit, mobile Chromium and Firefox, with forced fallbacks. |
+| `scripts/photo-fixtures.mjs` | Photographs for benchmarks and browser checks, read from a fixed commit, so that gallery changes never move their measurements. |
 | `src/editor/io/diagnostics.mjs` | Local capability report and startup failures (Diagnostics panel, `window.__photoEditorDiagnostics`). |
 | `src/editor/raw/` | RAW: format sniffing, LibRaw wrapper (`rawDecoder`), colour math (`rawColor`), worker tasks, job queue and export (`rawClient`). |
 | `src/editor/hdr/` | Merge HDR: bracket metadata and validation, registration (`hdrAlign`), radiance merge, ghost masks and exposure fusion (`hdrMerge`), worker tasks, page orchestration and export (`hdrClient`), document form (`hdrSource`). |
 | `scripts/check-editor-hdr.mjs` | `npm run check:editor:hdr`: HDR parity, Merge HDR flow and exports in Chromium, Firefox and WebKit; genuine A7 III files with `HDR_FIXTURE_DIR`. |
 | `scripts/check-editor-detail.mjs` | `npm run check:editor:detail`: Detail controls, preview, PNG export and 1:1 inspection against the Node reference, 24 MP export timing, iPhone emulation; a genuine ARW with `DETAIL_FIXTURE_DIR`. |
-| `scripts/check-editor-raw.mjs` | `npm run check:editor:raw`: RAW parity, import, white balance, exports in Chromium, Firefox and WebKit; genuine ARW with `RAW_FIXTURE_DIR`. |
+| `scripts/check-editor-raw.mjs` | `npm run check:editor:raw`: RAW parity, import, white balance, exports in Chromium, Firefox and WebKit, and a night photo in its saved and the current Camera Natural version; genuine ARW with `RAW_FIXTURE_DIR`. |
 | `scripts/check-editor-raw-convert.mjs` | `npm run check:editor:raw-convert`: RAW to JPG with genuine files in `RAW_CONVERT_DIR` (see [RAW to JPG](#raw-to-jpg)). |
 | `public/photography/third-party-notices.txt` | Licence notices for the RAW decoder, linked from the inspector. |
 
@@ -121,6 +122,44 @@ revalidate the editor chunks, workers or the 1.4 MB LibRaw wasm; the HTML pages 
 
 Touch screens (`pointer: coarse`) get 44 px buttons and a larger slider thumb; export
 progress announces stage changes only (the percentage is on the progress bar).
+
+## Commands
+
+Checks and benchmarks for the editor, RAW files and QuangEdit in the CMS. `npm test` and CI run
+none of them: run the ones for the part you change. `check:editor:selection` and
+`bench:selection` are described in [Intelligent selections](#intelligent-selections).
+
+| Command | Network | What it does |
+| --- | --- | --- |
+| `npm run check:editor:mobile` | no | Real editor layouts at 320–1280 px, phone landscape, mocked keyboard viewports for editing/export fields, repeated exports and viewport restoration in Chromium, Firefox and WebKit with phone emulation. Prints timings (including automation overhead) and Chromium post-GC JS heap. Screenshots: temporary directory or `EDITOR_MOBILE_OUTPUT`. Limit reruns with comma-separated `EDITOR_MOBILE_WIDTHS` / `EDITOR_MOBILE_ENGINES`. Requires Playwright browsers; does not test native keyboards or total device memory. |
+| `npm run check:editor` | no | Builds the site and checks the photo editor end to end in a local Playwright Chromium: GPU/CPU parity, import, export, memory |
+| `npm run check:editor:raw` | no | Builds the site and checks RAW in Playwright Chromium, Firefox and WebKit (plus iPhone emulation and no WebGL2): RAW GPU/CPU parity, synthetic DNG import, unsupported and damaged files, white balance, exports against the Node reference, `-quangedit` names, a night photo in its saved and the current Camera Natural version. With `RAW_FIXTURE_DIR` (folder with `DSC09420.ARW`) also a genuine ARW import and full-size export with timings and memory; `NEF_FIXTURE_DIR` (folder with `_DSC0051.NEF`) a genuine Nikon NEF with exposure, crop and watermark exported at full size. RAW camera files are never committed; both variables also enable `src/editor/raw/rawFixtures.test.js` in `npm test` |
+| `npm run check:editor:hdr` | no | Builds the site and checks Merge HDR in Playwright Chromium, Firefox and WebKit (plus iPhone emulation and no WebGL2): HDR GPU/CPU parity, bracket validation, roles from EXIF, merge, tone controls, export against the Node reference, cancellation, exposure fusion, saved edits. With `HDR_FIXTURE_DIR` (folder with the A7 III `_DSC9015–9017.ARW` DRO set) also the refusal of that set and full-size timings and memory; the same variable enables `src/editor/hdr/hdrFixtures.test.js` in `npm test`. `HDR_BRACKET_DIR` (a genuine three-file bracket, e.g. DSC09640–09642) adds a full-size merge and export; `HDR_BRACKET_DIR` and `HDR_AUTO_ISO_DIR` also enable their cases in `hdrFixtures.test.js` |
+| `npm run check:editor:detail` | no | Builds the site and checks the Detail section in Playwright Chromium, Firefox and WebKit (plus iPhone emulation and no WebGL2): controls, draft/final preview, compare, PNG export against the Node reference, 24 MP export timing and memory. With `DETAIL_FIXTURE_DIR` (folder with one `.ARW`) also a genuine RAW |
+| `npm run check:editor:creative` | no | Builds the site and checks the Creative and Text sections in Playwright Chromium, Firefox, WebKit, iPhone 13 and Pixel 7 emulation (touch) and without WebGL2: a look and every effect, PNG exports against the Node reference (also with geometry), text added, bold and italic faces drawn at their weight with the same advances in every engine, dragged and rotated with its placement compared between the preview and two export sizes, paste without text and a ZIP equal to the single export, 24 MP timing and memory. With `CREATIVE_FIXTURE_DIR` (three Sony `.ARW` of one scene) also a genuine RAW, a merged HDR with bloom and halation, and cancelled exports. `CHECK_GPU=1` runs Chromium on the machine's GPU |
+| `npm run check:editor:filters` | no | Builds the site and checks the Filter Library in Playwright Chromium, Firefox, WebKit, iPhone 13 and Pixel 7 emulation and without WebGL2: thumbnails, search, categories, favourites, switching latency, strength, Compare, undo, PNG exports of the digital filters (also with geometry and transparency) against the Node reference, a batch filter and a ZIP, 24 MP timing and memory. With `FILTER_FIXTURE_DIR` (genuine Sony `.ARW` and `.JPG`; three ARWs for HDR) also genuine JPEG, RAW and merged HDR exports. `CHECK_GPU=1` runs Chromium on the machine's GPU |
+| `npm run check:editor:layer-masks` | no | Interval 24.1 workflow on a production build (Chromium, Firefox, WebKit, iPhone 13 and Pixel 7 emulation, no WebGL2): a car photo as an image layer masked by Select Subject on its own image, edge-refined (Refine edge on, off, on), a Recover detail stroke over a thin antenna, transformed, Select Object tap, clipped Detail adjustment; PNG export equal to the Node reference (refined there too), preview vs export, save and reopen, timings. `LAYER_MASK_RUNS=chromium,…` limits runs; `LAYER_MASK_RAW_DIR` adds genuine RAW layers (Chromium) |
+| `npm run check:editor:recover` | no | Recover Detail on a genuine RAW image layer (Chromium): Subject, strokes over a missed mast, changes only under the stroke, overlapping edits, undo/redo, tool and layer switching, a cancelled export, version 20 save and a fresh reopen with an identical export, a version 19 document. `RECOVER_RAW` (default the harbour ORF sample among the RAW fixtures), `RECOVER_MAIN_ROOT` (a built checkout of main: the version 19 document must render identically there) |
+| `npm run bench:refine -- <dir> <originalsDir> name …` | no | Edge refinement quality and speed (Interval 24.2): the stored grid vs the refined map at full resolution, against exact alpha (synthetic scenes) or reviewed references; fixtures from `scripts/refine-bench/` (`synth.mjs`, `coarse.mjs`, `gtcoarse.mjs`, `refs.mjs`), kept outside the repository. `CROPS=1` writes before/after crops; `scripts/refine-bench/recover.mjs <dir> scene …` compares Recover detail with the Add brush and automatic recovery |
+| `npm run check:editor:layers` | no | Layer compositing parity (WebGL2 vs CPU and vs the browser's canvas blend modes, on the dev server), then a production build in Playwright Chromium, Firefox, WebKit, iPhone 13 and Pixel 7 emulation and without WebGL2: image, text and adjustment layers from the Layers panel, blend, opacity, transform, reorder, drag, undo, PNG exports against the Node reference, reload and reconnect, batch ZIP, 24 MP timing and memory. With `LAYER_FIXTURE_DIR` (genuine Sony `.ARW` and `.JPG`; three ARWs for HDR) also layers over RAW and merged HDR. `CHECK_GPU=1` runs Chromium on the machine's GPU; `LAYER_RUNS=chromium,…` limits runs |
+| `npm run check:editor:masks` | no | Masked-pass parity (WebGL2 vs CPU, dev server), then a production build in Playwright Chromium, Firefox, WebKit, iPhone 13 and Pixel 7 emulation and without WebGL2: local adjustments from the Masks panel (gradient dragged while zoomed, brush, radial with Clarity), undo, PNG exports against the Node reference, save/reload/reopen, geometry with masked adjustment and image layers, overlay and keys, touch painting and phone layout, 24 MP timing and memory (Chromium: exact PNG, so no band seams). With `MASK_FIXTURE_DIR` (genuine Sony `.ARW`; three for HDR) also RAW exports with unchanged pixels outside the masks, a masked text layer and a merged HDR with a local gradient. `MASK_RUNS=chromium,…` limits runs |
+| `npm run check:editor:brush` | no | Builds the site and paints a brush stroke on a 24 MP photo from inside the page (one move per frame) in Playwright Chromium, without WebGL2, iPhone 13 (WebKit) and Pixel 7 emulation: hovering with real mouse input first (input → frame showing the brush outline, p50/p95; fails if hovering draws the preview), then input → draw latency and frame intervals (p50/p95), long animation frames, overlay drawn incrementally equal to a full redraw, one undo step per stroke. `CHECK_GPU=1` uses the real GPU in Chromium (otherwise SwiftShader); `BRUSH_FIXTURE_DIR` adds a genuine JPEG; `BRUSH_PROFILE=1` prints the CPU profile; `BRUSH_STRICT=1` fails when the median exceeds `BRUSH_MAX_MAIN_MS` (40). `BRUSH_RUNS=chromium,…` limits runs. Also reports the first point (pointerdown → first composited frame) and, on touch runs, pinches with the brush on (zooms, paints nothing). `BRUSH_LOCAL=clarity` paints a local Clarity instead of exposure, twice, and reports how many moves showed it and release → final; `BRUSH_PAUSE_MS` (500) is the pause before painting. `BRUSH_GL_TRACE=1` times each draw by pass (`=all`: every WebGL call) with a 1×1 `readPixels` sync (headless SwiftShader returns from `gl.finish()` early); `BRUSH_CHROME_TRACE=file.json` writes a Chromium performance trace of the stroke |
+| `npm run check:editor:watermark` | no | Builds the site and checks the HUYNH watermark in Playwright Chromium, Firefox, WebKit, iPhone 13 and Pixel 7 emulation and without WebGL2: preview box against the export layout, PNG unchanged outside the mark and border at the exact blend, auto colour (charcoal on bright, white on dark), undo/redo, square crop, JPEG and WebP, Sync and ZIP with and without watermarks, text positions across engines, 24 MP export time and the watermark step itself. `WATERMARK_FIXTURE_DIR` (Sony `.ARW`) adds a RAW export; `WATERMARK_OUT` keeps the files; `EDITOR_ENGINES=chromium,…` limits runs |
+| `npm run check:editor:retouch` | no | Builds the site and checks Remove, Spot Heal and Clone Stamp in Playwright Chromium, Firefox, WebKit, iPhone 13 and Pixel 7 emulation and without WebGL2: heal by click or tap, clone with Alt-click or Set source, a removal filled in the background and a source area, undo/redo, PNG export equal to the Node reference, a 90° turn, save/reload/reopen, 24 MP timing; on the phone emulations a touch step (a pinch drops the stroke, a finger landing again mid-pinch paints nothing, a tool change drops a stroke, Pan moves the photo, Set source taken where the finger lifts, 44 px controls, no page scroll). `RETOUCH_RAW_DIR` (a Sony .ARW and a Nikon .NEF) adds genuine full-size exports changed only inside the repairs and a batch ZIP of both; `RETOUCH_HDR_DIR` (one three-frame RAW bracket) merges it in Chromium and Firefox, then heals, clones, removes (overlapping, one cancelled), applies grading, sharpening, a local mask, the watermark, crop, straighten and perspective through a v13 document and checks full-size exports and preview against export; `CHECK_GPU=1` times Chromium on the real GPU |
+| `npm run bench:remove` | no | Remove quality and speed against a baseline revision (`--baseline <ref>`, default `4357bd3`, Interval 19 merged): synthetic and portfolio-photo scenes in three groups (regression, hard, structure: lane markings, railings, building edges, wires, crossings, curves, tiles, irregular masks), 3 seeds each (colour error, low-frequency colour, continuity and false edges inside the object, structure, sharpness, seam, repetition, object leak), 24 MP fill time and peak memory per radius. Writes report.json and side-by-side PNGs to `--out` (default: a temp folder); never commit them |
+| `npm run check:editor:recipes` | no | Builds the site and checks QuangEdit Recipes in Playwright Chromium, Firefox, WebKit, iPhone 13 and Pixel 7 emulation and without WebGL2: invalid JSON errors, review and Cancel, merge and replace keeping crop, text layer and mask, undo/redo, Copy settings (clipboard or fallback), save/export/import, missing and wrong LUT, batch on PNG, JPEG and WebP with batch undo, PNG export against the Node reference, phone layout, no network requests. With `RECIPE_FIXTURE_DIR` (genuine Sony `.ARW` and `.JPG`; three ARW for HDR) also genuine JPEG/RAW and a merged HDR. `RECIPE_RUNS=chromium,…` limits runs |
+| `npm run recipe:reference` | no | Prints the QuangEdit Recipe authoring reference (same text as the editor's Recipe instructions) |
+| `npm run check:editor:geometry` | no | Builds the site and checks Crop & Transform in Playwright Chromium, Firefox and WebKit (plus iPhone emulation with touch and no WebGL2): crop by pointer and keyboard, Cancel/Apply, straighten, ratio, flip, perspective, zoom on the output grid, PNG exports (with and without Detail) against the Node reference, a batch ZIP with resize, 24 MP timing and memory. With `GEOMETRY_FIXTURE_DIR` (three Sony `.ARW` of one scene) also a genuine RAW (1:1 and export) and, in Chromium, a merged HDR export |
+| `npm run check:editor:batch` | no | Builds the site and checks batch editing in Playwright Chromium, Firefox, WebKit and iPhone/Pixel emulation: selection (click, Ctrl/Cmd, Shift, select all, touch mode), copy/paste and batch undo, Sync, presets, Export selected as a ZIP (entries, CRC, sizes) and as files, custom names, cancel and retry, repeated batches with memory. With `BATCH_FIXTURE_DIR` (three Sony `.ARW`, e.g. a bracket) also the genuine RAW and merged HDR flow in Chromium; `BATCH_OUT` keeps results and downloads |
+| `npm run check:raw:compat` | no | RAW compatibility matrix in Node with the editor's own decoder and worker handlers: identification, LibRaw metadata, half and full decode timings and wasm heap, white balance re-application, colour against the embedded JPEG, full-size export with a representative edit. Needs `RAW_COMPAT_DIR` (genuine RAW files, never committed); `RAW_COMPAT_ONLY` (regex), `RAW_COMPAT_OUT` (JSON). Results: `docs/raw-compatibility.md` |
+| `npm run check:editor:raw-formats` | no | Every file in `RAW_COMPAT_DIR` in the production editor: import and refusals, a v13 document (tone, HSL, curve, grading, Detail, white balance, crop, mask, heal, watermark), full-size and watermark exports, mixed-format ZIP, cancel and retry, save and reopen. Chromium and Firefox; `RAW_WEBKIT_GENUINE=1` adds WebKit and iPhone emulation; `EDITOR_ENGINES`, `RAW_FORMATS_OUT` |
+| `npm run check:editor:raw-convert` | no | RAW to JPG with every file in `RAW_CONVERT_DIR` (genuine RAW files; a non-RAW file and refused formats are checked for their messages): add through the dialog, convert all at full size with Auto Exposure into one ZIP, check each JPEG's size, camera EXIF, Orientation 1 and no GPS, the longest frame gap, then one file at Long edge 2048 as a separate file. Chromium and Firefox (`EDITOR_ENGINES`); `CHECK_GPU=1` uses the GPU in Chromium; `RAW_CONVERT_OUT` saves the report |
+| `npm run check:editor:raw-stability` | no | Regression check for the Playwright WebKit LibRaw crash (one-decoder pattern fixed in Interval 9; HDR exports from RAW still crash in WebKit) with the production RAW worker: fresh or reused workers, one or two at once, half or full decodes, desktop or iPhone emulation, each failure classified; exits non-zero on any failure (two decoders at once still crash, the editor runs one). Needs `RAW_STABILITY_DIR` (Sony `.ARW` files); `TRIALS`, `JOBS`, `SCENARIOS`, `ENGINES`, `OUT` |
+| `npm run check:editor:raw-reliability` | no | Builds the site and checks the RAW watchdog with simulated stalled workers: a decoder that never starts while hidden then visible (stopped with Retry), Cancel then Retry, a preview whose decoder goes silent (Try again), five import/remove cycles with every RAW worker ended, sustained memory per cycle. `RAW_RELIABILITY_DIR` adds genuine RAW files (per-stage timings, wasm heap). Runs Chromium desktop, iPhone 13 and Pixel 7 emulation, Playwright WebKit (iPhone 13) and Firefox; uninstalled engines are reported as not run. `RAW_RELIABILITY_RUNS`, `RAW_RELIABILITY_STEPS` (`never,cancel,preview,five,sustained,genuine`), `RAW_RELIABILITY_SKIP_BUILD=1`, `RAW_RELIABILITY_OUT`, `RAW_RELIABILITY_CYCLES` (sustained cycles, default 3). Not Safari on iOS. |
+| `npm run check:editor:sustained` | no | Builds the site and runs one long session per engine (Chromium, iPhone 13 WebKit and Pixel 7 emulation): per photo import, Camera Natural and Auto Exposure (RAW), Exposure with undo/redo, crop, brush mask, heal, remove, text layer and watermark through Save/load edits, full-size JPEG export (preview must agree), reload restoring the same edits and exporting identical pixels, removal; stuck indicators and memory between photos. `SUSTAINED_DIR` adds one genuine RAW per format (up to four); `SUSTAINED_RUNS`, `SUSTAINED_SKIP_BUILD=1`. Not Safari on iOS. |
+| `npm run check:editor:memory` | no | Identical cycles of the heavy editor workflows in Chromium with genuine files; records the test browser's working set and private memory per process type (browser, renderer, GPU), page heap, live ArrayBuffers, canvases, ImageBitmaps and workers after each step, a 250 ms timeline per step, and fails on growth between the last two cycles or leftover workers. Needs `MEMORY_FIXTURE_DIR` (three `.ARW` of a bracket and a `.JPG`); `MEMORY_CYCLES` (2), `MEMORY_REPEATS`, `MEMORY_OUT`, `MEMORY_GROWTH_LIMIT_MB`, `CHECK_GPU=1`, `MEMORY_SKIP_BUILD=1` |
+| `npm run check:editor:engines` | no | Builds the site and runs the editor flow (load, import, adjust, compare, export, an Adobe RGB camera JPEG) in Playwright WebKit (iPhone emulation and desktop), mobile Chromium and Firefox, plus no-WebGL2 and no-worker fallbacks. First run `npx playwright install webkit firefox chromium` |
+| `npm run check:cms:editor` | no | Starts the CMS (offline, temporary workspace, no GitHub call; branches only in a temporary clone) and checks QuangEdit in the CMS in Playwright Chromium, Firefox, WebKit, iPhone 13 and Pixel 7 emulation and without WebGL2: open from the details panel, saved treatment restored, recipe merged keeping mask and rotation, save, full-resolution render, review and approve, a published photograph's limitation and queued image, the Watermark view (preference, bulk staging of one photo through the queue, resume of a stopped run reporting it unchanged, explicit approval, the mark only inside its box, preference kept after remove-approved), phone layout, no request leaving 127.0.0.1. With `CMS_EDITOR_FIXTURE_DIR` (three Sony `.ARW`) Chromium also attaches and renders a RAW and a merged HDR, then runs the HDR watermark workflow on a published photograph: retouching and adjustments, an automatic draft cancelled mid-merge and resumed, a redraft after a retouch change, approval, and a publication dry run in a temporary clone (no camera file in its commit). `CMS_RAW_FORMATS_DIR` (other cameras, e.g. the RAW compatibility samples) adds one attach, full-size render and reopen per validated format plus a refused SRF. `CMS_EDITOR_RUNS=chromium,…` limits runs |
 
 ## Pipeline
 
@@ -197,7 +236,7 @@ developed with wrong colour. A half-size import rounds an odd sensor width down 
 | 1–5 | Sensor decode, black-level subtraction, white-level normalisation, AHD demosaic (previews: half size, each 2×2 block one pixel), as-shot white balance normalised by the largest multiplier so nothing clips | LibRaw in a worker; 16-bit linear camera RGB (`DECODE_SETTINGS`) |
 | 6 | White balance: per-channel gain from as shot to the chosen multipliers, then LibRaw's clip at the sensor white | `developRaw`, both renderers |
 | 7 | Camera RGB → linear sRGB (Rec.709, D65) with LibRaw's `rgb_cam` (the camera's Adobe-derived D65 matrix, or a DNG's own ColorMatrix) | `developRaw` |
-| 8 | Relative white balance, exposure (plus the profile's baseline), Camera Natural tone or RAW highlight rolloff, tone, vibrance, saturation, range fit | `processLinear` |
+| 8 | Relative white balance, exposure (plus the profile's baseline), Camera Natural colour and tone or RAW highlight rolloff, tone, vibrance, saturation, range fit | `processLinear` |
 | 9 | sRGB encode, tone curves, HSL, LUT | `processDisplay` |
 | 10–11 | 8-bit quantisation; canvas encoding | renderer; page |
 
@@ -227,8 +266,9 @@ linear sensor values were shown with no scene-to-display rendering, and cameras 
 | Linear / Neutral | DNG BaselineExposure | None (highlight rolloff only when exposure pushes white past 1) | Technical editing |
 | Legacy | None | None | Edits saved before document version 14; shown in the list only for them |
 
-The curve acts on luminance (hue kept; out-of-gamut colours fitted toward luminance),
-after Exposure and before the tone sliders, curves and everything else. The profile's
+The curve acts on luminance (hue kept; out-of-gamut colours fitted toward luminance; version 3
+below differs for night scenes and strong reds), after Exposure and before the tone sliders,
+curves and everything else. The profile's
 baseline is never written into the Exposure slider. Positive Exposure moves the shoulder
 with the sensor white, so highlights roll into white instead of clipping. Constants were
 fitted to the tone response (camera luminance against our linear development) of 19
@@ -239,7 +279,7 @@ keep their own tone stage. Reset, Before and Original keep the photo's profile; 
 presets leave it out; Sync's RAW group copies it (not Auto Exposure). Results per camera:
 [raw-compatibility.md](raw-compatibility.md).
 
-**Camera Natural version 2** (Interval 22.1, new imports; `raw.profileVersion`). Measured on
+**Camera Natural version 2** (Interval 22.1; `raw.profileVersion`). Measured on
 120 photographs with camera references, the remaining brightness differences are a per-camera
 exposure calibration, not the curve: the offset that aligns the curve with a camera's tone
 response is stable within a model (D3100 −0.30 EV, MAD 0.10 over 62 NEF+JPEG pairs; A7 III
@@ -248,8 +288,47 @@ response is stable within a model (D3100 −0.30 EV, MAD 0.10 over 62 NEF+JPEG p
 is already centred (median model offset +0.05 EV), and a more camera-like toe (1.45) would
 lower the error only from 4.2 to 3.3 L*. So version 2 keeps the curve and adds the calibration
 for the two models with that evidence (`CAMERA_CALIBRATION`); single-sample models get none.
-Version 1 (Interval 22 edits) stays available for the edits that use it. Auto Exposure
-covers the rest per photo.
+Auto Exposure covers the rest per photo.
+
+**Camera Natural version 3** (December 2026, new imports). Edits keep the version they were saved
+with; the Profile menu offers them the current one. Measured on 2,434 RAW+JPEG pairs (A7 III, A6400,
+D3100), version 2 with Auto Exposure had two faults:
+
+- **Night photos too dark.** Cameras' own curves are steeper: in A7 III night photos the middle and
+  bright tones matched version 2, but the camera's shadows were 5–8 L* deeper. Auto Exposure matched
+  the preview's median, which lies in those shadows, and so darkened three quarters of these photos,
+  by up to 1.5 EV.
+- **Strong reds and oranges dull or pink.** Cameras apply that curve to each colour channel, so a
+  bright red clips to a strong red. Version 2 applied a soft curve to luminance and then pulled
+  colours that no longer fit toward grey, which turns red pink. The one daylight colour matrix also
+  leaves orange lamps too yellow.
+
+So version 3 (`CAMERA_LOOK`) gives night scenes (EV100 8 and below, fading out by 10; an unknown
+exposure counts as day) a steeper curve, contrast 1.6: on luminance for greys, on each channel for
+colours. By day only reds and oranges of at least 85 % saturation get it. In these colours, where
+blue is below green, 10 % of the difference is taken off green in daylight, up to 24 % under warm
+lamps. Other daylight colours are unchanged: at the same exposure the median daylight photo differs
+from version 2 by 0.001 ΔE, 99 % by less than 0.9.
+
+Median per photo against the camera's JPEG, version 2 with the earlier Auto Exposure → version 3 with
+the current one (day from EV100 10; brightness is of the part that is not black or clipped):
+
+| Photos | Brightness, EV | Within 0.3 EV | Whole frame, ΔE | Strong reds and oranges, ΔE |
+| --- | --- | --- | --- | --- |
+| A7 III night (314) | −0.40 → +0.10 | 45 → 93 % | 4.8 → 3.7 | 18.1 → 5.9 |
+| A7 III dusk (143) | −0.20 → −0.10 | 76 → 87 % | 6.4 → 5.8 | 15.2 → 13.1 |
+| A7 III day (884) | −0.15 → −0.10 | 83 → 87 % | 6.6 → 6.6 | 14.3 → 9.9 |
+| A6400 night (128) | −0.20 → −0.10 | 76 → 100 % | 6.8 → 5.0 | 17.2 → 6.7 |
+| A6400 dusk (72) | −0.15 → −0.10 | 83 → 94 % | 6.7 → 5.8 | 20.2 → 11.4 |
+| A6400 day (140) | −0.20 → −0.15 | 76 → 91 % | 6.3 → 6.1 | 23.9 → 16.4 |
+| D3100 night (210) | −0.10 → −0.05 | 90 → 99 % | 5.6 → 4.4 | 12.7 → 5.6 |
+| D3100 dusk (68) | −0.05 → −0.05 | 100 → 100 % | 3.9 → 3.7 | 14.1 → 7.1 |
+| D3100 day (455) | −0.10 → −0.10 | 98 → 99 % | 4.4 → 4.4 | 11.3 → 6.9 |
+
+Limits: the brightest sunset oranges come out slightly more golden than a D3100's; in daylight cameras
+still render a little steeper than version 3, which keeps the daylight look on purpose. On the CPU
+(exports, previews without WebGL2) a night photo renders 1.5 to 1.9 times as long as with version 2,
+up to 0.9 s more for 24 MP on one thread; by day the difference is about 6 %.
 
 **Auto Exposure** (`raw/rawAutoExposure.mjs`, RAW panel). A suggestion, never applied by itself:
 Preview, Apply (stored as `raw.autoExposure`, added to the gain like Exposure, never written into
@@ -262,6 +341,8 @@ about 3 ms.
 - **Camera match** (when there is a preview): the exposure, on the 0.05 EV grid within ±1.5 EV, at
   which the profile's median lightness meets the preview's. The preview is the camera's own
   rendering of that photo, so night, backlit and high-key intent is kept rather than normalised.
+  If the preview's median is below 20 L* (most of the frame is black), its lit tones are matched
+  instead: the percentiles from 20 L* up, at least the brightest 15 % of the frame.
   On 40 D3100 files the preview's median lightness equals the camera JPEG's within 0.05 L*.
   Differences under 0.3 EV are not offered; brightening never adds more than 1 % near-white
   unclipped pixels.
@@ -278,7 +359,8 @@ worse); Sony A7 III/A6400 previews 0.34 → 0.12 EV (39, 17 offered); the Interv
 0.52 → 0.04 EV (19, 15 offered; Canon bodies +0.75 to +1.0, CCD-era −0.55 to −0.95). The last two
 are measured against the same previews the suggestion reads, so they show it reaches its target,
 not independent accuracy. Scene fallback, on daylight photos underexposed by 1/1.5/2 EV:
-+0.26/+0.51/+0.84 on average, never the wrong direction.
++0.26/+0.51/+0.84 on average, never the wrong direction. Matching the lit tones of dark previews
+(December 2026) left 95 % of the daylight suggestions as they were.
 
 **RAW image layers** develop with their own profile (`rawProfile` on the layer, Layers panel
 "RAW profile") through the same layer render path: new RAW layers Camera Natural, layers
@@ -286,8 +368,8 @@ saved before document version 15 legacy (no field, so their saved form is unchan
 
 Not compared with Lightroom or another converter, so no equivalence is claimed. Limits:
 one D65 matrix for every illuminant (tungsten colour less accurate than dual-illuminant
-profiles), no DCP or camera profiles, no lens corrections. Auto Exposure is not offered for
-RAW layers or merged HDR.
+profiles, only partly made up for by version 3), no DCP or camera profiles, no lens
+corrections. Auto Exposure is not offered for RAW layers or merged HDR.
 
 **Highlights.** Clipped sensor channels stay clipped, as in LibRaw mode 0; there is
 no reconstruction and so no "highlight recovery" control. Raising Exposure on a RAW
@@ -508,6 +590,14 @@ ghosts), outdoor scenes, Firefox and WebKit timings for genuine files.
   `premultiplyAlpha: 'none'` (transparent areas came back opaque in reduced-size decodes, found
   in Interval 12); a 2×2 PNG probe detects it, and affected browsers decode at the stored size
   and let the canvas scale. Decodes at the stored size never pass resize options.
+- **Adobe RGB camera JPEGs.** Some cameras save Adobe RGB without a profile (names starting with
+  `_`, EXIF interoperability index `R03`). Browsers show them as sRGB, up to about a quarter less
+  colourful (Playwright's Chromium, Firefox and WebKit all do), so the editor converts them after
+  decoding (`io/adobeRgb.mjs`, also used for the gallery's images; about 0.13 s for 24 MP). A probe
+  leaves the conversion out where the browser does it; Safari is not tested. Photos, image layers
+  and Merge HDR are covered; `npm run check:editor:engines` checks it in each browser. Edits saved
+  before version 21 keep the old reading; to give such a photo its real colours, remove it and add
+  it again.
 - **Preview**: a proxy of at most 4096 px on the long edge, capped by
   `MAX_TEXTURE_SIZE`, drawn by WebGL2 into a canvas of the same size. Zoom and
   pan are CSS transforms of the processed pixels; past the proxy's resolution
@@ -1451,6 +1541,8 @@ Browsers (`check:editor:layer-masks`, a Recover detail stroke over that antenna)
 result 1.1–1.5 s later (Chromium, Firefox); the PNG export equals the Node reference with the stroke
 applied in Chromium, Firefox, WebKit, iPhone 13 and Pixel 7 emulation and without WebGL2 (iPhone: 461 px).
 
+## Retouch (Remove, Spot Heal and Clone Stamp)
+
 `model/retouch.mjs` (data), `pipeline/retouch.mjs` (rendering), `ui/RetouchTool.jsx` (on the
 photo), `ui/RetouchPanel.jsx`. Edit document v12 adds `adjustments.retouch`; v11 and older read
 with none.
@@ -1572,7 +1664,7 @@ with none.
 8. Size and Hardness sliders and the Retouch header are easy to hit; Undo/Redo step repairs.
 9. Rotate 90° and crop, then export full size: repairs stay on their objects.
 
-
+## Masks and local adjustments
 
 **Using them** (Masks panel, below Layers; Adjust tab on phones). **New local adjustment →
 Brush, Linear or Radial** adds an empty local adjustment with that tool on: paint, or drag on the
@@ -2030,6 +2122,9 @@ Settings never change the text or typography.
   `sharpening`, `luminanceNoise`, `colorNoise`; older files open with Detail neutral.
 - Version 4 added merged HDR sources (see [Merge HDR](#merge-hdr)) and the HDR tone
   controls `hdrHighlights`, `hdrShadows`.
+- Version 21 added Camera Natural version 3 for new RAW imports (`raw.profileVersion: 3`) and
+  `adobeRgb: true` on photos and image layers read as Adobe RGB. Version 20 files read and render
+  unchanged; an Adobe RGB JPEG saved without edits is read as a new import.
 - Version 20 added `recover` (Recover Detail strokes) on selections (see
   [Recover Detail](#recover-detail-interval-243)); version 19 files read and render unchanged.
 - Version 19 added `refine` on selections (see [Edge refinement](#edge-refinement-interval-242)); version 18
@@ -2038,9 +2133,9 @@ Settings never change the text or typography.
 - Version 17 added layer groups (`type: 'group'`, a layer's `parent`), `clip` and selections in
   canvas layer masks (see [Groups and clipping](#groups-and-clipping-interval-24)); version 16 files
   read and render unchanged.
-- Version 15 added `raw.profileVersion` (2 for new imports; absent = 1), an accepted Auto
-  Exposure (`raw.autoExposure`, EV) and a RAW image layer's `rawProfile`; version 14 files
-  read and save unchanged.
+- Version 15 added `raw.profileVersion` (absent = 1), an accepted Auto Exposure
+  (`raw.autoExposure`, EV) and a RAW image layer's `rawProfile`; version 14 files read and save
+  unchanged.
 - Version 14 added the RAW rendering profile (`"raw": { "profile": "camera-natural" }`);
   RAW photos in older files read as `legacy` and render exactly as before.
 - Version 2 added curves, HSL and LUTs; version 3 RAW sources (`"format": "arw"`

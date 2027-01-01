@@ -11,16 +11,6 @@ const catalog = JSON.parse(text);
 const generated = JSON.parse(readFileSync(GENERATED_MANIFEST_PATH, 'utf8'));
 const derivatives = readdirSync(DERIVATIVES_DIRECTORY).sort();
 
-// Derivatives of earlier removals. They still ship (the folder is globbed) and are kept
-// until the owner approves deleting them; see docs/photography-catalog.md.
-const KNOWN_ORPHANS = [
-  'bird-in-bare-branches-viewer.jpg', 'genesee-gorge-kodak-tower-viewer.jpg', 'gorge-cascade-viewer.jpg',
-  'high-falls-rochester-viewer.jpg', 'impreza-through-the-fence-viewer.jpg', 'letchworth-gorge-wall-viewer.jpg',
-  'letchworth-upper-falls-viewer.jpg', 'orange-domes-viewer.jpg', 'rochester-skyline-dusk-viewer.jpg',
-  'rush-rhees-reading-room-viewer.jpg', 'shoreline-at-dusk-viewer.jpg', 'south-bristol-overlook-viewer.jpg',
-  'steel-over-white-water-viewer.jpg', 'waterfall-spring-runoff-viewer.jpg',
-];
-
 test('the catalog is valid and in canonical form', () => {
   expect(catalogErrors(catalog)).toEqual([]);
   expect(text.replace(/\r\n/g, '\n')).toBe(serializeCatalog(catalog));
@@ -40,8 +30,9 @@ test('camera-library sources are JPEG or PNG files of published photographs, nev
   }
 });
 
-test('the orphaned derivatives are preserved and accounted for', () => {
-  expect(assetReport(catalog, generated, derivatives).orphans).toEqual(KNOWN_ORPHANS);
+// The site publishes every JPEG in the folder, so a leftover would stay reachable.
+test('every derivative belongs to a published photograph', () => {
+  expect(assetReport(catalog, generated, derivatives).orphans).toEqual([]);
 });
 
 test('browser code reads the catalog only through the build-time public view', () => {

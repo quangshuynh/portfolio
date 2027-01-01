@@ -32,7 +32,7 @@ The existing 192×320 canvas texture now allocates **213px (66.6%) to code and 1
 
 All four WebP fallbacks were regenerated using the existing scene renderer and Sharp workflow. Monitor arms, rear-left blue car, speakers/rings, cables, keyboard/mouse, camera and PC are unchanged. Artwork stays on the existing front screen plane, with natural occlusion when viewing the monitor from the side/rear; it is not painted onto the rear casing.
 
-Screenshots: [monitor close-up](hero-scroll-music/right-monitor-close.webp), [front](hero-scroll-music/music-front.webp), [−60°](hero-scroll-music/music-left.webp), [+60°](hero-scroll-music/music-right.webp). The orbit capture set also covers both ±90° limits at all nine representative sizes.
+Screenshots: [monitor close-up](hero-scroll-music/right-monitor-close.webp), [front](hero-scroll-music/music-front.webp), [−60°](hero-scroll-music/music-left.webp), [+60°](hero-scroll-music/music-right.webp).
 
 ## Measured cost
 
@@ -66,7 +66,7 @@ Production build, scoped Prettier 3.6.2 checks and `git diff --check` pass. Ther
 
 The existing orbit driver, hero lifecycle browser suite, all-nine-size layout assertions and Photography regression driver **pass**. The orbit suite verifies actual mouse/touch drags, both ±90° limits, repeated clamping, drag click suppression, keyboard angle controls, selected-angle persistence through resize, return to hero, reduced motion, and unchanged navigation geometry. Photography verifies normal/direct-photo entry, image layout, previous/next, focus and scroll restoration, history and return through About to native homepage scrolling. Its homepage assertion now expects `none`, the intentional new scroll policy.
 
-[Lifecycle metrics](hero-scroll-music/browser/metrics.json) record **zero initial CLS, zero idle/offscreen extra frames, and no horizontal overflow at all nine sizes**: 1920×1080, 1440×900, 1366×768, 1440×650, 1280×800, 1024×768, 768×1024, 390×844 and 320×740. Desktop/laptop/tablet hero content fits; phones retain natural vertical flow. [Layout metrics](hero-scroll-music/layout/layout.json) and [orbit measurements](hero-scroll-music/orbit/metrics.json) accompany viewport screenshots. The lifecycle suite also covers lazy resources, orientation, DPR capping, pointer response, light mode, reduced motion, constrained capability, blocked import, WebGL initialization failure, actual context loss, focus, CTA anchors and About navigation.
+[Lifecycle metrics](hero-scroll-music/browser/metrics.json) record **zero initial CLS, zero idle/offscreen extra frames, and no horizontal overflow at all nine sizes**: 1920×1080, 1440×900, 1366×768, 1440×650, 1280×800, 1024×768, 768×1024, 390×844 and 320×740. Desktop/laptop/tablet hero content fits; phones retain natural vertical flow. See also the [layout metrics](hero-scroll-music/layout/layout.json) and [orbit measurements](hero-scroll-music/orbit/metrics.json). The lifecycle suite also covers lazy resources, orientation, DPR capping, pointer response, light mode, reduced motion, constrained capability, blocked import, WebGL initialization failure, actual context loss, focus, CTA anchors and About navigation.
 
 The zero-CLS result refers to initial layout in this local run. Small later values occur while the existing navigation collapses during scripted scrolling, as in earlier reports. No universal zero-CLS or real-network LCP claim is made.
 

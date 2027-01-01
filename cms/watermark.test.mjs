@@ -146,6 +146,12 @@ describe('bulk staging rules', () => {
     expect(watermarkTreatmentState({ ...staged, render: null }, mark).upToDate).toBe(false);
   });
 
+  test('reading a camera JPEG as Adobe RGB is no edit, but changes how an approved photo looks', () => {
+    const staged = { document: doc({ adobeRgb: true, watermark: mark }), approved: null, status: 'draft' };
+    expect(watermarkTreatmentState(staged, mark).unapprovedEdits).toBe(false);
+    expect(watermarkTreatmentState({ ...staged, approved: { document: doc({ watermark: mark }) } }, mark).unapprovedEdits).toBe(true);
+  });
+
   test('approved grading is kept and counts as approved; unapproved edits block staging', () => {
     const approvedDoc = doc({ exposure: 0.4, geometry: { angle: 2 } });
     const approved = { document: approvedDoc, approved: { document: approvedDoc }, status: 'approved' };

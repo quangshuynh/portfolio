@@ -24,7 +24,8 @@ export function exposureSummary(raw) {
 }
 
 const PROFILE_NOTES = {
-  'camera-natural': 'A natural starting point: a fixed rendering baseline and tone curve with highlight protection, the same for every camera. It does not imitate the camera\'s own JPEG.',
+  'camera-natural': 'A natural starting point: a fixed rendering baseline and tone curve with highlight protection, the same for every camera. Night photos and strong reds and oranges get a steeper curve, so they keep their depth and colour. It does not imitate the camera\'s own JPEG.',
+  'camera-natural@2': 'Camera Natural as it was in Interval 22.1, with one tone curve for every scene and colour. Kept so those edits look unchanged.',
   'camera-natural@1': 'Camera Natural as it was in Interval 22, without camera calibration. Kept so those edits look unchanged.',
   linear: 'Linear sensor values with no tone curve: a neutral, technical starting point for precise editing.',
   legacy: 'The rendering of edits saved before profiles existed (linear, without BaselineExposure). Kept so those edits look unchanged.',
@@ -40,8 +41,8 @@ function AutoExposure({ raw, samples, adjustments, disabled, dispatch }) {
   const settings = adjustments.raw;
   const suggestion = useMemo(() => {
     if (!samples) return null;
-    const { exposureEv, curve } = rawProfileParams(settings.profile, raw, settings.profileVersion);
-    return suggestExposure(samples, { baseEv: exposureEv, curve, raw });
+    const { exposureEv, curve, camera } = rawProfileParams(settings.profile, raw, settings.profileVersion);
+    return suggestExposure(samples, { baseEv: exposureEv, curve, camera, raw });
   }, [samples, raw, settings.profile, settings.profileVersion]);
   if (!suggestion) return null;
   const withAuto = (autoExposure) => ({ raw: { ...settings, autoExposure } });

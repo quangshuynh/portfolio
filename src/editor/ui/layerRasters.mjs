@@ -25,8 +25,9 @@ export function rasterBucket(layer, canvas, maxEdge = 4096) {
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 
-// A RAW layer's rendering profile changes its pixels as much as its settings do.
-const settingsKey = (layer) => JSON.stringify([compactLayerSettings(layer.settings), layer.rawProfile ?? null]);
+// A RAW layer's rendering profile, and reading a file as Adobe RGB, change its pixels as much as
+// its settings do.
+const settingsKey = (layer) => JSON.stringify([compactLayerSettings(layer.settings), layer.rawProfile ?? null, Boolean(layer.source.adobeRgb)]);
 
 /**
  * :param load: async (layer, size) => { width, height, data } RGBA8

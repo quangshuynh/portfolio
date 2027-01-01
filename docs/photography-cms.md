@@ -272,7 +272,7 @@ Only these paths, in a branch cut from the current `origin/main`:
 - `src/assets/photography/generated/`: derivatives created for newly
   published photographs from their private originals, and deleted for
   withdrawn ones. Deletion happens only in the branch; the live site keeps
-  serving them until the merge. The 14 orphan derivatives are never touched.
+  serving them until the merge.
   A published photograph with an **approved QuangEdit treatment** whose staged
   images differ from the base gets them under its existing names, so URLs and
   `/photography/#slug` links do not change; its manifest entry keeps the
@@ -367,7 +367,7 @@ use your git and GitHub credentials. The CMS adds no remote access.
   the original's record; no RAW, render master or workspace file in the branch; a
   render changed on disk stops publication.
 - `npm run check:cms:editor`: the flow in six browser environments (see
-  PROJECT_MAINTENANCE.md); on 2026-10-29 all passed, with a genuine A7 III ARW
+  [Commands](photography-editor.md#commands) in the editor guide); on 2026-10-29 all passed, with a genuine A7 III ARW
   (6024×4024) and a merged RAW HDR (6002×4018) in Chromium.
 - `cms/lib/github-preview.test.mjs`:
   - the GitHub client's auth, permission, validation and network errors;

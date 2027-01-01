@@ -47,7 +47,8 @@ export function watermarkTreatmentState(treatment, target = null) {
   const approvedWatermark = normalizeWatermark(approved?.adjustments.watermark ?? null);
   let unapprovedEdits = false;
   if (working) {
-    const reference = approved ? approved.adjustments : neutralAdjustments();
+    // Reading a camera's Adobe RGB JPEG as such is where an untouched photo starts, not an edit.
+    const reference = approved ? approved.adjustments : { ...neutralAdjustments(), adobeRgb: working.adjustments.adobeRgb };
     unapprovedEdits = !adjustmentsEqual(withoutMark(working.adjustments), withoutMark(reference)) || Boolean(approved && sourceKey(approved) !== sourceKey(working));
   }
   const fresh = Boolean(treatment?.document && treatment.render && treatment.render.documentHash === treatment.documentHash);

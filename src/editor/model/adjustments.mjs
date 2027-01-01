@@ -11,9 +11,10 @@
 // adjustment layers composited over the finished photo; model/layers.mjs) and `local` (masked local adjustments
 // over the finished photo, below the layers; model/masks.mjs) and `filter` (which Filter Library
 // filter set the Creative group, and at what strength; model/filters.mjs) and `watermark` (the HUYNH
-// Photography mark over the final output, or null; watermark/watermark.mjs). The `hdr` controls only act on
-// merged RAW HDR photos. Creative controls (pipeline/creative.mjs) carry a `section` for the
-// panel, and `scales` when a look's intensity scales them from neutral.
+// Photography mark over the final output, or null; watermark/watermark.mjs), and `adobeRgb` (true, or left out:
+// the camera's JPEG is read as Adobe RGB; io/adobeRgb.mjs). The `hdr` controls only act on merged RAW HDR
+// photos. Creative controls (pipeline/creative.mjs) carry a `section` for the panel, and `scales`
+// when a look's intensity scales them from neutral.
 
 import { CURVE_CHANNELS, curvesEqual, curvesNeutral, isNeutralCurve, neutralCurves, normalizeCurves } from '../pipeline/curves.mjs';
 import { MAX_LUT_SIZE, MIN_LUT_SIZE } from '../pipeline/lut.mjs';
@@ -207,8 +208,8 @@ export function normalizeFilterRef(input) {
 const filterRefsEqual = (a, b) => (a === null || b === null ? a === b : a.id === b.id && a.strength === b.strength);
 
 // Settings without a profile (every edit saved before document version 14) keep the legacy
-// rendering; new RAW imports start with Camera Natural version 2 (editorState.mjs). Camera Natural
-// without a version (Interval 22, document version 14) is version 1.
+// rendering; new RAW imports start with the current Camera Natural version (editorState.mjs).
+// Camera Natural without a version (Interval 22, document version 14) is version 1.
 export const RAW_DEFAULTS = Object.freeze({ whiteBalance: 'as-shot', profile: LEGACY_RAW_PROFILE, profileVersion: 1, autoExposure: null });
 
 /** Accepted Auto Exposure corrections are kept within ±3 EV in 0.05 EV steps. */
@@ -256,13 +257,14 @@ function compactRaw(raw) {
 }
 
 /**
- * Neutral settings that keep the photo's RAW rendering profile: what Reset gives and what
- * Before shows. The profile is the photo's starting point, not an edit.
+ * Neutral settings that keep the photo's RAW rendering profile, and reading its file as Adobe
+ * RGB: what Reset gives and what Before shows. They are the photo's starting point, not an edit.
  */
 export function developmentBase(current = null) {
   const neutral = neutralAdjustments();
   const { profile, profileVersion } = normalizeRawSettings(current?.raw);
   neutral.raw = { ...neutral.raw, profile, profileVersion };
+  if (current?.adobeRgb) neutral.adobeRgb = true;
   return neutral;
 }
 
@@ -304,6 +306,9 @@ export function normalizeAdjustments(input = {}) {
     watermark: normalizeWatermark(source.watermark),
     // Clone and heal operations on the source (documents before version 12 have none).
     retouch: normalizeRetouch(source.retouch),
+    // The camera's JPEG is read as Adobe RGB (io/adobeRgb.mjs); left out when it is not, as in
+    // every document before version 21.
+    ...(source.adobeRgb === true ? { adobeRgb: true } : {}),
   };
 }
 
@@ -313,7 +318,7 @@ const lutRefsEqual = (a, b) => (a === null || b === null ? a === b : a.sha256 ==
 export const adjustmentsEqual = (a, b) => ADJUSTMENT_KEYS.every((key) => a[key] === b[key])
   && curvesEqual(a.curves, b.curves) && lutRefsEqual(a.lut, b.lut) && rawEqual(a.raw ?? RAW_DEFAULTS, b.raw ?? RAW_DEFAULTS)
   && geometryEqual(a.geometry ?? NEUTRAL_GEOMETRY, b.geometry ?? NEUTRAL_GEOMETRY) && layersEqual(a.layers ?? [], b.layers ?? []) && localsEqual(a.local ?? [], b.local ?? []) && filterRefsEqual(a.filter ?? null, b.filter ?? null)
-  && watermarksEqual(a.watermark ?? null, b.watermark ?? null) && retouchEqual(a.retouch ?? [], b.retouch ?? []);
+  && watermarksEqual(a.watermark ?? null, b.watermark ?? null) && retouchEqual(a.retouch ?? [], b.retouch ?? []) && Boolean(a.adobeRgb) === Boolean(b.adobeRgb);
 
 const numericNeutral = (adjustments, keys) => keys.every((key) => (adjustments[key] ?? byKey.get(key).default) === byKey.get(key).default);
 
@@ -386,5 +391,6 @@ export function compactAdjustments(adjustments) {
   if (a.filter) out.filter = a.filter;
   if (a.watermark) out.watermark = a.watermark;
   if (a.retouch.length) out.retouch = a.retouch;
+  if (a.adobeRgb) out.adobeRgb = true;
   return out;
 }

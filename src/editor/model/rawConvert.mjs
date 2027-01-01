@@ -30,8 +30,8 @@ export function autoExposurePlan(photos) {
       skipped.push({ id: photo.id, reason: 'No exposure samples were read at import.' });
       continue;
     }
-    const { exposureEv, curve } = rawProfileParams(settings.profile, photo.raw, settings.profileVersion);
-    const suggestion = suggestExposure(photo.exposureSamples, { baseEv: exposureEv, curve, raw: photo.raw });
+    const { exposureEv, curve, camera } = rawProfileParams(settings.profile, photo.raw, settings.profileVersion);
+    const suggestion = suggestExposure(photo.exposureSamples, { baseEv: exposureEv, curve, camera, raw: photo.raw });
     if (suggestion.ev === null) {
       skipped.push({ id: photo.id, reason: suggestion.reason });
       continue;

@@ -245,12 +245,12 @@ async function main() {
     assert.equal(downloaded, false, 'a cancelled export saves nothing');
     const final = await a.exportPng('final');
 
-    result.step = 'save: version 20, strokes kept, nothing derived';
+    result.step = 'save: current version, strokes kept, nothing derived';
     const [edits] = await Promise.all([page.waitForEvent('download'), page.locator('button:visible', { hasText: 'Save edits' }).first().click()]);
     const text = readFileSync(await edits.path(), 'utf8');
     const doc = JSON.parse(text);
     assert.equal(doc.version, DOCUMENT_VERSION);
-    assert.equal(DOCUMENT_VERSION, 20);
+    assert.ok(DOCUMENT_VERSION >= 20);
     const component = doc.photos[0].adjustments.layers[0].mask.components[0];
     assert.equal(component.recover.strokes.length, 2);
     assert.ok(!('refinedKey' in component), 'no derived data saved');

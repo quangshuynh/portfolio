@@ -4,7 +4,7 @@
 // is tabulated per render, and 8-bit encoding uses code thresholds instead of a power.
 
 import { SRGB_TO_LINEAR_8BIT, linearToSrgb, srgbToLinear } from './colorMath.mjs';
-import { developRaw, exactProfileLuminance, exactToneLuminance, processDisplay, processLinear } from './spec.mjs';
+import { developRaw, exactCameraTone, exactProfileLuminance, exactToneLuminance, processDisplay, processLinear } from './spec.mjs';
 import { applyCreative } from './creative.mjs';
 
 // Tabulated transfer functions for the display stages (curves, HSL, LUT), linear between
@@ -86,6 +86,7 @@ export function prepareRender(params) {
     params,
     tone: params.toneActive ? toneTable(params.tone, maxLuminance(params)) : exactToneLuminance,
     profile: params.profileCurve ? luminanceTable(exactProfileLuminance, params, maxLuminance(params)) : exactProfileLuminance,
+    camera: params.profileCamera ? luminanceTable(exactCameraTone, params, maxLuminance(params)) : exactCameraTone,
   };
 }
 
@@ -104,7 +105,7 @@ export function renderRgba8(source, params, {
   flattenAlpha = false,
 } = {}) {
   const prepared = params.tone && params.params ? params : prepareRender(params);
-  const { params: p, tone, profile } = prepared;
+  const { params: p, tone, profile, camera } = prepared;
   assertPerPixel(p);
   const rgb = [0, 0, 0];
   for (let pixel = start; pixel < end; pixel += 1) {
@@ -119,7 +120,7 @@ export function renderRgba8(source, params, {
         rgb[0] = SRGB_TO_LINEAR_8BIT[source[i]];
         rgb[1] = SRGB_TO_LINEAR_8BIT[source[i + 1]];
         rgb[2] = SRGB_TO_LINEAR_8BIT[source[i + 2]];
-        processLinear(rgb, p, tone, profile);
+        processLinear(rgb, p, tone, profile, camera);
         rgb[0] = fastTransfer.toSrgb(rgb[0]); rgb[1] = fastTransfer.toSrgb(rgb[1]); rgb[2] = fastTransfer.toSrgb(rgb[2]);
       }
       processDisplay(rgb, p, fastTransfer);
@@ -131,7 +132,7 @@ export function renderRgba8(source, params, {
       rgb[0] = SRGB_TO_LINEAR_8BIT[source[i]];
       rgb[1] = SRGB_TO_LINEAR_8BIT[source[i + 1]];
       rgb[2] = SRGB_TO_LINEAR_8BIT[source[i + 2]];
-      processLinear(rgb, p, tone, profile);
+      processLinear(rgb, p, tone, profile, camera);
       target[i] = encodeSrgb8(rgb[0]);
       target[i + 1] = encodeSrgb8(rgb[1]);
       target[i + 2] = encodeSrgb8(rgb[2]);
@@ -178,7 +179,7 @@ export function renderRawRgba8(source, params, {
   end = source.length / 3,
 } = {}) {
   const prepared = params.tone && params.params ? params : prepareRender(params);
-  const { params: p, tone, profile } = prepared;
+  const { params: p, tone, profile, camera } = prepared;
   assertPerPixel(p);
   const rgb = [0, 0, 0];
   const scale = source instanceof Float32Array ? 1 : 1 / 65535;
@@ -186,7 +187,7 @@ export function renderRawRgba8(source, params, {
     const i = pixel * 3;
     const o = pixel * 4;
     developRaw(source[i] * scale, source[i + 1] * scale, source[i + 2] * scale, p.raw, rgb);
-    processLinear(rgb, p, tone, profile);
+    processLinear(rgb, p, tone, profile, camera);
     if (p.postActive) {
       rgb[0] = fastTransfer.toSrgb(rgb[0]); rgb[1] = fastTransfer.toSrgb(rgb[1]); rgb[2] = fastTransfer.toSrgb(rgb[2]);
       processDisplay(rgb, p, fastTransfer);

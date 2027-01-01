@@ -10,9 +10,9 @@ import { refinedMap, refinedState, refinementKey, registerRefined, textHash } fr
 export const newRefine = () => ({ version: REFINE_VERSION, radius: 0 });
 
 /** Owner of the photo's own selections: its file (a merged HDR has none, so it is not refined). */
-export const photoOwnerKey = (resource) => (resource?.sha256 && resource.file && !resource.hdr ? `photo|${resource.sha256}` : null);
+export const photoOwnerKey = (resource, adobeRgb = false) => (resource?.sha256 && resource.file && !resource.hdr ? `photo|${resource.sha256}${adobeRgb ? '|adobe-rgb' : ''}` : null);
 /** Owner of an image layer's own selections. */
-export const layerOwnerKey = (layer) => (layer?.type === 'image' && layer.source?.sha256 ? `layer|${layer.source.sha256}` : null);
+export const layerOwnerKey = (layer) => (layer?.type === 'image' && layer.source?.sha256 ? `layer|${layer.source.sha256}${layer.source.adobeRgb ? '|adobe-rgb' : ''}` : null);
 
 // Select Object's draft (shown while taps are added) is not refined until it is accepted.
 const refinable = (c) => c?.type === 'selection' && c.refine?.version === REFINE_VERSION && c.id !== 'object-draft';

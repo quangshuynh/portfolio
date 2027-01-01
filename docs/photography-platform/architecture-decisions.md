@@ -309,5 +309,5 @@ Status: **design**.
    checks?
 5. Should the editor also ship on the GitHub Pages mirror?
 6. May the 14 orphan derivatives (shipped but unused) be deleted in
-   Interval 1?
+   Interval 1? Answered: kept then, removed on 2026-12-31.
 7. Should any of the owner's Q-COLOR LUTs ship as built-in editor presets?

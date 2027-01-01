@@ -159,7 +159,7 @@ export function fillTransparentGuide(image) {
  *   column `x0` (default 0), `width` columns per row
  */
 function fillBase(image, prepared, x0, y0, w, h, planes) {
-  const { params: p, tone, profile } = prepared;
+  const { params: p, tone, profile, camera } = prepared;
   const channels = channelsOf(image);
   const firstRow = image.y0 ?? 0;
   const firstColumn = image.x0 ?? 0;
@@ -174,14 +174,14 @@ function fillBase(image, prepared, x0, y0, w, h, planes) {
       const s = image.data;
       if (raw) {
         developRaw(s[i] * scale, s[i + 1] * scale, s[i + 2] * scale, p.raw, rgb);
-        processLinear(rgb, p, tone, profile);
+        processLinear(rgb, p, tone, profile, camera);
         r[o] = fastTransfer.toSrgb(rgb[0]); g[o] = fastTransfer.toSrgb(rgb[1]); b[o] = fastTransfer.toSrgb(rgb[2]);
       } else {
         if (p.baseNeutral) {
           r[o] = s[i] / 255; g[o] = s[i + 1] / 255; b[o] = s[i + 2] / 255;
         } else {
           rgb[0] = SRGB_TO_LINEAR_8BIT[s[i]]; rgb[1] = SRGB_TO_LINEAR_8BIT[s[i + 1]]; rgb[2] = SRGB_TO_LINEAR_8BIT[s[i + 2]];
-          processLinear(rgb, p, tone, profile);
+          processLinear(rgb, p, tone, profile, camera);
           r[o] = fastTransfer.toSrgb(rgb[0]); g[o] = fastTransfer.toSrgb(rgb[1]); b[o] = fastTransfer.toSrgb(rgb[2]);
         }
         if (alpha) alpha[o] = s[i + 3] / 255;

@@ -99,7 +99,7 @@ try {
     assert.ok(about.closeVisible, `${label}: modal close button is reachable`);
     assert.ok(!about.pageOverflow, `${label}: About has no horizontal page overflow`);
 
-    for (const [gallery, heading] of [['cars', 'Cars'], ['gaming', 'Gaming']]) {
+    for (const [gallery, heading] of [['cars', 'Cars'], ['gaming', 'Gaming'], ['technology', 'Technology'], ['hiking', 'Hiking']]) {
       await enter('/about', "!!document.querySelector('.interest-card')");
       await evaluate(`[...document.querySelectorAll('.interest-card')].find(card => card.querySelector('h3').textContent.trim() === '${heading}').querySelector('.interest-view-more').click()`);
       await waitFor(`!!document.querySelector('.${gallery}-gallery img')`);

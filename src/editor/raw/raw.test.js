@@ -299,6 +299,28 @@ describe('RAW worker tasks', () => {
     await expect(handlers.inspect({ file: dngFile(new Uint8Array()), thumbnailEdge: 16 }, vi.fn())).rejects.toMatchObject({ code: 'corrupt' });
   });
 
+  test('inspect keeps the median and the tones of the embedded preview for Auto Exposure, never its pixels', async () => {
+    // The synthetic file holds no preview, so the decoder is made to report one: 60% black, 40% white.
+    class WithPreview {
+      constructor() { this.raw = new Module.LibRaw(); }
+      open(...args) { this.raw.open(...args); }
+      metadata(full) { return { ...this.raw.metadata(full), thumb_width: 1616, thumb_height: 1080 }; }
+      thumbnailData() { return { format: 'jpeg', data: Uint8Array.of(0xff, 0xd8) }; }
+      imageData() { return this.raw.imageData(); }
+      delete() { this.raw.delete(); }
+    }
+    const decodePreview = async () => ({ width: 10, height: 10, data: Uint8ClampedArray.from({ length: 400 }, (_, i) => (i < 240 && i % 4 < 3 ? 0 : 255)) });
+    const previewed = createRawHandlers(async () => Object.assign(Object.create(Module), { LibRaw: WithPreview }), { decodePreview });
+    const file = dngFile(createSyntheticDng({ scene }));
+    const { result: { exposureSamples } } = await previewed.inspect({ file, thumbnailEdge: 16 }, vi.fn());
+    expect(exposureSamples.previewLightness).toBe(0);
+    expect(exposureSamples.previewTones).toHaveLength(99);
+    expect([exposureSamples.previewTones[0], exposureSamples.previewTones[98]]).toEqual([0, 100]);
+    expect(Object.keys(exposureSamples).sort()).toEqual(['clipped', 'height', 'previewLightness', 'previewTones', 'width', 'y']);
+    const { result: plain } = await handlers.inspect({ file, thumbnailEdge: 16 }, vi.fn());
+    expect(plain.exposureSamples).toMatchObject({ previewLightness: null, previewTones: null });
+  });
+
   test('export renders bands from the RAW data at the requested size, matching the preview renderer', async () => {
     const bytes = createSyntheticDng({ scene });
     const { info, image } = decodeRaw(Module, bytes, { format: 'dng' });

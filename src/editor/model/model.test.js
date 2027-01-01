@@ -1,4 +1,4 @@
-import { ADJUSTMENTS, clampAdjustment, compactAdjustments, formatAdjustment, neutralAdjustments, normalizeAdjustments } from './adjustments.mjs';
+import { ADJUSTMENTS, clampAdjustment, compactAdjustments, formatAdjustment, isNeutral, neutralAdjustments, normalizeAdjustments } from './adjustments.mjs';
 import { DEFAULT_SYNC_GROUPS, SYNC_GROUPS, planSync } from './sync.mjs';
 import { PRESET_GROUPS, createPreset } from './presets.mjs';
 import { RECIPE_GROUPS, recipeFromAdjustments } from './recipes.mjs';
@@ -197,6 +197,52 @@ describe('editor state', () => {
     expect(state.photos[2]).toMatchObject({ restored: true });
     expect(state.photos[2].history.present).toEqual(withValue('blacks', 9));
     expect(state.pendingEdits).toHaveLength(0);
+  });
+});
+
+describe('camera JPEGs in Adobe RGB without a profile', () => {
+  const hash = 'a'.repeat(64);
+  const file = { id: 'a', name: '_DSC0001.JPG', size: 100, lastModified: 1 };
+  const add = (state, info = {}) => editorReducer(editorReducer(state, { type: 'photosAdded', photos: [file] }), {
+    type: 'importSucceeded', id: 'a', info: { format: 'jpeg', width: 40, height: 30, orientation: 1, sha256: hash, adobeRgb: true, ...info },
+  });
+  const present = (state) => state.photos[0].history.present;
+  const savedBefore = (adjustments) => parseEditDocument(JSON.stringify({ type: DOCUMENT_TYPE, version: 20, photos: [{ source: { name: file.name, size: 100, sha256: hash }, adjustments }] }));
+  const load = (state, adjustments) => editorReducer(state, { type: 'loadDocument', document: savedBefore(adjustments) });
+
+  test('a new import is read as Adobe RGB, which is no edit and stays after Reset', () => {
+    let state = add(initialEditorState());
+    expect(present(state).adobeRgb).toBe(true);
+    expect(isNeutral(present(state))).toBe(true);
+    state = editorReducer(state, { type: 'setAdjustment', key: 'saturation', value: 20 });
+    state = editorReducer(state, { type: 'resetAll' });
+    expect(present(state).adobeRgb).toBe(true);
+    expect(present(add(initialEditorState(), { adobeRgb: false }))).toEqual(neutral);
+  });
+
+  test('edits saved before version 21 keep the look they had', () => {
+    // Waiting for the file, and loaded onto the open photo, where Undo brings both back.
+    expect(present(add(load(initialEditorState(), { saturation: 30 })))).toEqual(withValue('saturation', 30));
+    let state = load(add(initialEditorState()), { saturation: 30 });
+    expect(present(state)).toEqual(withValue('saturation', 30));
+    state = editorReducer(state, { type: 'undo' });
+    expect(present(state).adobeRgb).toBe(true);
+  });
+
+  test('a photo saved without edits has no look to keep', () => {
+    expect(present(add(load(initialEditorState(), {}))).adobeRgb).toBe(true);
+    expect(present(load(add(initialEditorState()), {})).adobeRgb).toBe(true);
+  });
+
+  test('it is saved with the edits, and never copied to another photo', () => {
+    const adjustments = present(add(initialEditorState()));
+    expect(adjustments.adobeRgb).toBe(true);
+    expect(compactAdjustments(neutral)).not.toHaveProperty('adobeRgb');
+    const text = serializeEditDocument(createEditDocument([{ ...file, sha256: hash, adjustments }], {}));
+    expect(parseEditDocument(text).photos[0].adjustments).toEqual(adjustments);
+    const other = { id: 'b', name: 'b.jpg', status: 'ready', history: history.createHistory(neutral) };
+    const { items } = planSync(adjustments, [other], { groups: SYNC_GROUPS.map(({ id }) => id) });
+    expect(items[0].after).toEqual(neutral);
   });
 });
 

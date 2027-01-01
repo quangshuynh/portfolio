@@ -9,6 +9,7 @@ import {
 } from './recipes.mjs';
 import { EXAMPLE_RECIPES, recipeReference } from './recipeReference.mjs';
 import { planRecipe } from './sync.mjs';
+import { NATURAL_VERSION } from '../raw/rawProfiles.mjs';
 
 const LUT = { sha256: 'b'.repeat(64), name: 'night.cube', title: 'Night', size: 33 };
 const base = (fields = {}) => ({ format: RECIPE_FORMAT, version: RECIPE_VERSION, name: 'Test', ...fields });
@@ -307,7 +308,7 @@ describe('batches, history and compatibility', () => {
     expect(plan.errors).toEqual([]);
     expect(plan.changedCount).toBe(3);
     // b is a RAW photo: imported with the Camera Natural profile.
-    expect(present(state, 'b')).toEqual(normalizeAdjustments({ raw: { profile: 'camera-natural', profileVersion: 2 } }));
+    expect(present(state, 'b')).toEqual(normalizeAdjustments({ raw: { profile: 'camera-natural', profileVersion: NATURAL_VERSION } }));
     const next = editorReducer(state, { type: 'applyBatch', label: 'recipe', changes: plan.items.map(({ id, after }) => ({ id, after })) });
     expect(present(next, 'a').geometry).toEqual(SOURCE_SPECIFIC.geometry);
     expect(present(next, 'a').contrast).toBe(8);
